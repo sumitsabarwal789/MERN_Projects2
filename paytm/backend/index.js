@@ -8,4 +8,6 @@ app.use(express.json()); //Used to parse JSON bodies
 
 app.use("/api/v1", rootRouter);
 
-app.listen(process.env.PORT);
+app.listen(3000, () => {
+  console.log("Connected successfully to the server on port 3000");
+});
