@@ -10,7 +10,7 @@ const contactBody = z.object({
   email: z.string().email(),
 });
 
-router.post("/detail", async (req, res) => {
+router.post("/putDetails", async (req, res) => {
   // Validate the request body
   const validation = contactBody.safeParse(req.body);
   if (!validation.success) {
@@ -46,6 +46,12 @@ router.post("/detail", async (req, res) => {
       error: error.message,
     });
   }
+});
+
+router.get("/getDetails", async (req, res) => {
+  User.find()
+    .then((result) => res.json(result))
+    .catch((err) => res.json(err));
 });
 
 export default router;
