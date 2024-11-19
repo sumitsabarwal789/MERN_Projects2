@@ -1,12 +1,14 @@
 import React from "react";
 import Navbar from "./components/Navbar";
-import "bootstrap/dist/css/bootstrap.min.css";
 import Card from "./components/Card";
+import InputCard from "./components/InputCard";
 
 function App() {
   return (
     <>
+      <div className="w-100"></div>
       <Navbar />
+      <InputCard />
       <Card />
     </>
   );
