@@ -25,6 +25,10 @@ const contactSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  company: {
+    type: String,
+    required: true,
+  },
 });
 
 const User = mongoose.model("User", contactSchema);

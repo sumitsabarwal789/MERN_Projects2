@@ -8,6 +8,7 @@ const contactBody = z.object({
   fullName: z.string().min(1, "Full name is required"),
   number: z.number().min(10),
   email: z.string().email(),
+  company: z.string().min(1),
 });
 
 router.post("/putDetails", async (req, res) => {
@@ -26,6 +27,7 @@ router.post("/putDetails", async (req, res) => {
       fullName: req.body.fullName,
       number: req.body.number,
       email: req.body.email,
+      company: req.body.company,
     });
 
     // Respond if the detail was created successfully
