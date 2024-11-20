@@ -5,7 +5,8 @@ import User from "../db.js";
 const router = express.Router();
 
 const contactBody = z.object({
-  fullName: z.string().min(1, "Full name is required"),
+  firstName: z.string().min(1, "first name is required"),
+  lastName: z.string().min(1, "last name is required"),
   number: z.number().min(10),
   email: z.string().email(),
   company: z.string().min(1),
@@ -24,7 +25,8 @@ router.post("/putDetails", async (req, res) => {
   try {
     // Create a new contact in the database
     const detail = await User.create({
-      fullName: req.body.fullName,
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
       number: req.body.number,
       email: req.body.email,
       company: req.body.company,
