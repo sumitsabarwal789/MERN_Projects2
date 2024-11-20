@@ -6,10 +6,12 @@ import InputCard from "./components/InputCard";
 function App() {
   return (
     <>
-      <div className="w-100"></div>
-      <Navbar />
-      <InputCard />
-      <Card />
+      <div className=" bg-gray-900">
+        <Navbar />
+        <InputCard />
+        <hr />
+        <Card />
+      </div>
     </>
   );
 }
