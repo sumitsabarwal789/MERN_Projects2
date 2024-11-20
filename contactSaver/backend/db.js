@@ -13,7 +13,11 @@ mongoose
   .catch((err) => console.error("MongoDB connection error:", err));
 
 const contactSchema = new mongoose.Schema({
-  fullName: {
+  firstName: {
+    type: String,
+    required: true,
+  },
+  lastName: {
     type: String,
     required: true,
   },
