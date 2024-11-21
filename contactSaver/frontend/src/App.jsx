@@ -1,6 +1,5 @@
 import React from "react";
 import Navbar from "./components/Navbar";
-import Card from "./components/Card";
 import InputCard from "./components/InputCard";
 
 function App() {
@@ -10,7 +9,6 @@ function App() {
         <Navbar />
         <InputCard />
         <hr />
-        <Card />
       </div>
     </>
   );
