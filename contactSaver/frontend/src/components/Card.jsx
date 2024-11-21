@@ -11,6 +11,17 @@ function Card({ refreshData }) {
       .catch((err) => console.log("Error while fetching the details:", err));
   }, [refreshData]);
 
+  const handleDelete = (id) => {
+    axios
+      .delete(`http://localhost:3000/api/v1/delete/${id}`)
+      .then(() =>
+        setItems((prevItems) =>
+          prevItems.filter((contacts) => contacts._id !== id)
+        )
+      )
+      .catch((err) => console.log("Error while deleting user contact", err));
+  };
+
   return (
     <>
       <h1 className="text-white text-3xl text-center py-5">Contacts</h1>
@@ -35,10 +46,17 @@ function Card({ refreshData }) {
               <p className="font-normal text-gray-500 dark:text-gray-400">
                 Email : {item.email}
               </p>
+
+              <button
+                className="text-white bg-red-500 text-xs mt-4 px-3 py-2 rounded-lg"
+                onClick={() => handleDelete(item._id)}
+              >
+                Delete
+              </button>
             </a>
           ))
         ) : (
-          <p className="text-center text-gray-400">No contacts available.</p>
+          <p className="text-center text-gray-400 ">No contacts available.</p>
         )}
       </section>
     </>
