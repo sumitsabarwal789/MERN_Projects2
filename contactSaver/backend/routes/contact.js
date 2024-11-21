@@ -58,4 +58,24 @@ router.get("/getDetails", async (req, res) => {
     .catch((err) => res.json(err));
 });
 
+router.delete("/delete/:_id", async (req, res) => {
+  const contactId = req.params._id;
+  try {
+    const handleRequest = await User.findByIdAndDelete(contactId);
+    if (handleRequest) {
+      console.log("Contact deleted successfully");
+      res.status(200).json({ msg: "Contact deleted successfully" });
+    } else {
+      console.log("Todo not found");
+      res.status(400).json({ msg: "Todo not found" });
+    }
+  } catch (error) {
+    console.log("Error while deleting the contact", error);
+    res.status(400).json({
+      msg: "Error while deleting the contact",
+      error: error.message,
+    });
+  }
+});
+
 export default router;
