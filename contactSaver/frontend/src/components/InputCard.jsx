@@ -53,7 +53,7 @@ function InputCard() {
 
   return (
     <>
-      <form onSubmit={sendDataToServer} className="py-5 px-4 md:px-32">
+      <form onSubmit={sendDataToServer} className=" md:py-5 px-4 md:px-32">
         <h1 className="text-center text-white text-3xl pb-8">
           Enter your details
         </h1>
