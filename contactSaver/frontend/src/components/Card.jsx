@@ -25,9 +25,9 @@ function Card({ refreshData }) {
   return (
     <>
       <h1 className="text-white text-3xl text-center py-5">Contacts</h1>
-      <section className="py-10 md:px-32 px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
-        {items.length > 0 ? (
-          items.map((item, index) => (
+      {items.length > 0 ? (
+        items.map((item, index) => (
+          <section className="py-10 md:px-32 px-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3  md:gap-6 ">
             <a
               key={index}
               href="#"
@@ -54,11 +54,13 @@ function Card({ refreshData }) {
                 Delete
               </button>
             </a>
-          ))
-        ) : (
-          <p className="text-center text-gray-400 ">No contacts available.</p>
-        )}
-      </section>
+          </section>
+        ))
+      ) : (
+        <p className="text-gray-400 pl-4 md:pl-10 text-3xl pb-96">
+          No contacts available
+        </p>
+      )}
     </>
   );
 }
