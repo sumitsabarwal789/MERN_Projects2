@@ -76,4 +76,26 @@ router.delete("/delete/:_id", async (req, res) => {
   }
 });
 
+router.get("/search", async (req, res) => {
+  const contactName = req.query.firstName; // Read the first name from query parameters
+  if (!contactName) {
+    return res.status(400).json({ msg: "First name is required for search" });
+  }
+  try {
+    // Perform case-insensitive search using regex
+    const results = await User.find({
+      firstName: { $regex: new RegExp(contactName, "i") },
+    });
+    if (results.length === 0) {
+      return res.status(404).json({ msg: "No contacts found" });
+    }
+    res.status(200).json(results);
+  } catch (error) {
+    console.error("Error while searching for contact:", error);
+    res
+      .status(500)
+      .json({ msg: "Internal server error", error: error.message });
+  }
+});
+
 export default router;
