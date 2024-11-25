@@ -1,0 +1,5 @@
+"firstName": "Sumit",
+"lastName": "Singh",
+"password": "Sumit1234",
+"email" : "sumitsabarwal5@gmail.com"
+
