@@ -8,10 +8,6 @@ app.use(express.json());
 
 app.use("/", rootRouter);
 
-app.get("/", (req, res) => {
-  res.send("Hello word");
-});
-
 app.listen(3000, () => {
   console.log("Successfully connected to the server on port");
 });

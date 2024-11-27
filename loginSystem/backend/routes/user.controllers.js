@@ -59,6 +59,7 @@ router.post("/signUp", async (req, res) => {
   }
 });
 
+// only for testing
 router.get("/user", async (req, res) => {
   try {
     const users = await User.find(); // Wait for the query to resolve
