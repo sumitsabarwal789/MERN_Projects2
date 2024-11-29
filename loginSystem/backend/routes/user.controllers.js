@@ -3,6 +3,9 @@ import z from "zod";
 import jwt from "jsonwebtoken";
 import User from "../db.js";
 import bcrypt from "bcryptjs";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const router = express.Router();
 
@@ -47,7 +50,7 @@ router.post("/signUp", async (req, res) => {
     // Generate JWT token
     const token = jwt.sign(
       { id: newUser._id, email: newUser.email },
-      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
     );
 
@@ -75,34 +78,6 @@ router.get("/user", async (req, res) => {
     res.status(500).send({ error: "An error occurred while fetching users." });
   }
 });
-
-// router.get("/signIn", async (req, res) => {
-//   const validation = signInBody.safeParse(req.body);
-//   if (!validation.success) {
-//     res.status(400).json({
-//       msg: "Email or username already taken",
-//       error: validation.error.errors,
-//     });
-
-//     try {
-//       const user = await User.findOne({
-//         email: req.body.email,
-//         password: req.body.password,
-//       });
-//       if (user) {
-//         const token = jwt.sign(
-//           { userId: user._id },
-//           "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-//         );
-//         return res.json({ token });
-//       }
-//     } catch (error) {
-//       res.status(400).json({
-//         msg: "Error while logging in ",
-//       });
-//     }
-//   }
-// });
 
 router.post("/signIn", async (req, res) => {
   // Validate request body
@@ -132,7 +107,7 @@ router.post("/signIn", async (req, res) => {
     // Generate JWT token
     const token = jwt.sign(
       { userId: user._id },
-      "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", // Replace with a strong secret
+      process.env.JWT_SECRET, // Replace with a strong secret
       { expiresIn: "1h" } // Optional: Set token expiration
     );
 

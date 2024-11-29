@@ -1,4 +1,7 @@
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const jwtMiddleware = (req, res, next) => {
   // Extract the token from the Authorization header
