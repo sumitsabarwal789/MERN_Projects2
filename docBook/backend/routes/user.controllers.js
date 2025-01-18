@@ -73,44 +73,6 @@ router.post("/signUp", async (req, res) => {
   }
 });
 
-router.post("/verify", async (req, res) => {
-  try {
-    const { code } = req.body;
-
-    if (!code) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Code is required" });
-    }
-
-    const user = await User.findOne({
-      verificationToken: code,
-      verificationTokenExpiresAt: { $gt: Date.now() },
-    });
-
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid or expired verification code",
-      });
-    }
-
-    user.isVerified = true;
-    user.verificationToken = undefined;
-    user.verficationTokenExpiresAt = undefined;
-    await user.save();
-
-    return res
-      .status(200)
-      .json({ success: true, message: "Email verified successfully" });
-  } catch (error) {
-    console.error("Error during email verification:", error);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
-  }
-});
-
 // only for testing
 router.get("/user", async (req, res) => {
   try {
@@ -161,7 +123,5 @@ router.post("/signIn", async (req, res) => {
     return res.status(500).json({ msg: "Internal server error" });
   }
 });
-
-
 
 export default router;
