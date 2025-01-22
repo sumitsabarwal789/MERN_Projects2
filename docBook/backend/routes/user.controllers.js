@@ -4,7 +4,6 @@ import jwt from "jsonwebtoken";
 import User from "../db.js";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
-import sendVerificationCode from "../middleware/email.js";
 
 dotenv.config();
 
@@ -25,6 +24,7 @@ const signInBody = z.object({
 
 // Signup route
 router.post("/signUp", async (req, res) => {
+  // Validate request body
   const validation = signUpBody.safeParse(req.body);
   if (!validation.success) {
     return res.status(400).json({
@@ -36,40 +36,35 @@ router.post("/signUp", async (req, res) => {
   const { firstName, lastName, email, password } = validation.data;
 
   try {
+    // Check if the user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return res
-        .status(400)
-        .json({ msg: "User with this email already exists" });
+      return res.status(400).json({
+        msg: "User with this email already exists",
+      });
     }
 
-    const verificationToken = Math.floor(
-      100000 + Math.random() * 900000
-    ).toString();
+    // Create the new user (password will be hashed automatically by the schema middleware)
+    const newUser = await User.create({ firstName, lastName, email, password });
 
-    const newUser = await User.create({
-      firstName,
-      lastName,
-      email,
-      password,
-      verificationToken,
-      verficationTokenExpiresAt: Date.now() + 24 * 60 * 60 * 1000,
-    });
-
-    await sendVerificationCode(newUser.email, verificationToken); // Modified function
-
+    // Generate JWT token
     const token = jwt.sign(
       { id: newUser._id, email: newUser.email },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
     );
 
-    res.status(201).json({ msg: "New user created successfully", token });
+    // Respond with success
+    res.status(201).json({
+      msg: "New user created successfully",
+      token,
+    });
   } catch (error) {
     console.error("Error during signup:", error);
-    res
-      .status(500)
-      .json({ msg: "Server error occurred", error: error.message });
+    res.status(500).json({
+      msg: "Server error occurred",
+      error: error.message,
+    });
   }
 });
 
@@ -117,7 +112,7 @@ router.post("/signIn", async (req, res) => {
     );
 
     // Respond with token
-    return res.status(200).json({ token, msg: "Signed in successfully" });
+    return res.json({ token });
   } catch (error) {
     console.error("Error while logging in:", error);
     return res.status(500).json({ msg: "Internal server error" });

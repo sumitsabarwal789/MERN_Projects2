@@ -3,9 +3,11 @@ import { BrowserRouter, Routes, Route } from "react-router"; // Note: Corrected 
 import "./index.css";
 import App from "./App.jsx";
 import AuthLayout from "./components/AuthLayout/AuthLayout.jsx";
+import Navbars from "./components/Navbars.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
+    <Navbars />
     <Routes>
       {/* Main App Route */}
       <Route path="/" element={<App />} />

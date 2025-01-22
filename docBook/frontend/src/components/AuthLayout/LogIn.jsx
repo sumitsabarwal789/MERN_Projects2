@@ -1,154 +1,145 @@
-import React from "react";
+import React, { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router";
 
-function SignUp2() {
+function Login() {
+  const [userData, setUserData] = useState({
+    email: "",
+    password: "",
+  });
+  const [error, setError] = useState(""); // Manage error state
+  const navigate = useNavigate();
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setUserData({ ...userData, [name]: value });
+  };
+
+  const sendDataToServer = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post(
+        "http://localhost:3000/api/login", // Use the correct login endpoint
+        userData
+      );
+      console.log("Login successful:", response.data);
+
+      // Redirect to the home page on success
+      navigate("/");
+
+      // Clear the form and error state
+      setUserData({
+        email: "",
+        password: "",
+      });
+      setError(""); // Clear any previous errors
+    } catch (error) {
+      console.error("Login error:", error);
+
+      // Display a user-friendly error message
+      setError(
+        error.response?.data?.message ||
+          "Invalid email or password. Please try again."
+      );
+    }
+  };
+
   return (
-    <>
-      <section>
-        /* From Uiverse.io by ParasSalunke */
-        <div class="flex justify-center items-center h-full w-full">
-          <div class="grid gap-8">
-            <section
-              id="back-div"
-              class="bg-gradient-to-r from-blue-500 to-purple-500 rounded-3xl"
-            >
-              <div class="border-8 border-transparent rounded-xl bg-white dark:bg-gray-900 shadow-xl p-8 m-2">
-                <h1 class="text-5xl font-bold text-center cursor-default dark:text-gray-300 text-gray-900">
-                  Log in
-                </h1>
-                <form action="#" method="post" class="space-y-6">
-                  <div>
-                    <label
-                      for="email"
-                      class="block mb-2 text-lg dark:text-gray-300"
-                    >
-                      Email
-                    </label>
-                    <input
-                      id="email"
-                      class="border p-3 shadow-md dark:bg-indigo-700 dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
-                      type="email"
-                      placeholder="Email"
-                      required=""
-                    />
-                  </div>
-                  <div>
-                    <label
-                      for="password"
-                      class="block mb-2 text-lg dark:text-gray-300"
-                    >
-                      Password
-                    </label>
-                    <input
-                      id="password"
-                      class="border p-3 shadow-md dark:bg-indigo-700 dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
-                      type="password"
-                      placeholder="Password"
-                      required=""
-                    />
-                  </div>
+    <section className="pt-20 bg-gray-900 flex h-screen w-screen justify-center">
+      <div className="flex justify-start items-start h-full w-full md:mt-8 md:ml-20 pb-20">
+        <div className="grid gap-4">
+          <section
+            id="back-div"
+            className="bg-gradient-to-r to-[#28783C] from-green-500 rounded-3xl"
+          >
+            <div className="border-8 border-transparent rounded-xl bg-white dark:bg-gray-900 shadow-xl p-8 m-2">
+              <h1 className="text-3xl font-bold text-center cursor-default dark:text-gray-300 text-gray-900">
+                Sign In
+              </h1>
+              <form className="space-y-6" onSubmit={sendDataToServer}>
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block mb-2 text-md dark:text-gray-300"
+                  >
+                    Email
+                  </label>
+                  <input
+                    className="border p-2 text-sm shadow-md dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
+                    name="email"
+                    onChange={handleInputChange}
+                    value={userData.email}
+                    required
+                    placeholder="Enter your email"
+                    type="email"
+                  />
+                </div>
+                <div>
+                  <label className="block mb-2 text-md dark:text-gray-300">
+                    Password
+                  </label>
+                  <input
+                    className="border p-2 text-sm shadow-md dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
+                    name="password"
+                    onChange={handleInputChange}
+                    value={userData.password}
+                    required
+                    placeholder="Enter your password"
+                    type="password"
+                  />
+                </div>
+                {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+                <button
+                  className="w-full p-2 mt-4 text-white bg-gradient-to-r to-[#28783C] from-green-500 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  type="submit"
+                >
+                  Sign In
+                </button>
+              </form>
+              <div className="flex flex-col mt-4 text-sm text-center dark:text-gray-300">
+                <p>
+                  Create a new account?{" "}
+                  <a
+                    href="/SignUp"
+                    className="text-blue-400 transition hover:underline"
+                  >
+                    Sign Up
+                  </a>
+                </p>
+              </div>
+              <div className="mt-4 text-center text-sm text-gray-500">
+                <p>
+                  By signing in, you agree to our{" "}
                   <a
                     href="#"
-                    class="text-blue-400 text-sm transition hover:underline"
+                    className="text-blue-400 transition hover:underline"
                   >
-                    Forget your password?
+                    Terms
+                  </a>{" "}
+                  and{" "}
+                  <a
+                    href="#"
+                    className="text-blue-400 transition hover:underline"
+                  >
+                    Privacy Policy
                   </a>
-                  <button
-                    class="w-full p-3 mt-4 text-white bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    type="submit"
-                  >
-                    LOG IN
-                  </button>
-                </form>
-                <div class="flex flex-col mt-4 text-sm text-center dark:text-gray-300">
-                  <p>
-                    Don't have an account?
-                    <a
-                      href="#"
-                      class="text-blue-400 transition hover:underline"
-                    >
-                      Sign Up
-                    </a>
-                  </p>
-                </div>
-                <div
-                  id="third-party-auth"
-                  class="flex justify-center gap-4 mt-5"
-                >
-                  <button class="p-2 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg">
-                    <img
-                      class="w-6 h-6"
-                      loading="lazy"
-                      src="https://ucarecdn.com/8f25a2ba-bdcf-4ff1-b596-088f330416ef/"
-                      alt="Google"
-                    />
-                  </button>
-                  <button class="p-2 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg">
-                    <img
-                      class="w-6 h-6"
-                      loading="lazy"
-                      src="https://ucarecdn.com/95eebb9c-85cf-4d12-942f-3c40d7044dc6/"
-                      alt="LinkedIn"
-                    />
-                  </button>
-                  <button class="p-2 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg">
-                    <img
-                      class="w-6 h-6 dark:invert"
-                      loading="lazy"
-                      src="https://ucarecdn.com/be5b0ffd-85e8-4639-83a6-5162dfa15a16/"
-                      alt="GitHub"
-                    />
-                  </button>
-                  <button class="p-2 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg">
-                    <img
-                      class="w-6 h-6"
-                      loading="lazy"
-                      src="https://ucarecdn.com/6f56c0f1-c9c0-4d72-b44d-51a79ff38ea9/"
-                      alt="Facebook"
-                    />
-                  </button>
-                  <button class="p-2 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg">
-                    <img
-                      class="w-6 h-6"
-                      loading="lazy"
-                      src="https://ucarecdn.com/82d7ca0a-c380-44c4-ba24-658723e2ab07/"
-                      alt="Twitter"
-                    />
-                  </button>
-                  <button class="p-2 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg">
-                    <img
-                      class="w-6 h-6"
-                      loading="lazy"
-                      src="https://ucarecdn.com/3277d952-8e21-4aad-a2b7-d484dad531fb/"
-                      alt="Apple"
-                    />
-                  </button>
-                </div>
-                <div class="mt-4 text-center text-sm text-gray-500">
-                  <p>
-                    By signing in, you agree to our
-                    <a
-                      href="#"
-                      class="text-blue-400 transition hover:underline"
-                    >
-                      Terms
-                    </a>
-                    and
-                    <a
-                      href="#"
-                      class="text-blue-400 transition hover:underline"
-                    >
-                      Privacy Policy
-                    </a>
-                    .
-                  </p>
-                </div>
+                  .
+                </p>
               </div>
-            </section>
-          </div>
+            </div>
+          </section>
         </div>
-      </section>
-    </>
+      </div>
+      <div className="logo">
+        <h1 className="text-white text-7xl hidden lg:block text-center md:mt-40 sm:mx-20 md:mr-28 lg:mr-48">
+          Login to{" "}
+          <span className="bg-gradient-to-r to-[#28783C] from-green-500 bg-clip-text text-transparent">
+            DocBook
+          </span>
+        </h1>
+      </div>
+    </section>
   );
 }
 
-export default SignUp2;
+export default Login;
