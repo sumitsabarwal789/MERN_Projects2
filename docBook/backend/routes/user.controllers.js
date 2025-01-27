@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import User from "../db.js";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
+import jwtMiddleware from "../middleware.js";
 
 dotenv.config();
 
@@ -69,13 +70,18 @@ router.post("/signUp", async (req, res) => {
 });
 
 // only for testing
-router.get("/user", async (req, res) => {
+router.get("/user", jwtMiddleware, async (req, res) => {
   try {
-    const users = await User.find(); // Wait for the query to resolve
-    res.status(200).send(users); // Send the resolved users data
+    // User data is already available in req.user from jwtMiddleware
+    const { email, firstName, lastName } = req.user;
+
+    // Send the user data (only email, firstName, lastName)
+    res.status(200).json({ email, firstName, lastName });
   } catch (error) {
-    console.error("Error fetching users:", error);
-    res.status(500).send({ error: "An error occurred while fetching users." });
+    console.error("Error fetching user:", error);
+    res
+      .status(500)
+      .json({ error: "An error occurred while fetching the user." });
   }
 });
 
@@ -108,7 +114,7 @@ router.post("/signIn", async (req, res) => {
     const token = jwt.sign(
       { userId: user._id },
       process.env.JWT_SECRET, // Replace with a strong secret
-      { expiresIn: "1h" } // Optional: Set token expiration
+      { expiresIn: "5h" } // Optional: Set token expiration
     );
 
     // Respond with token
