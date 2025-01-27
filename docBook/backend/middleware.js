@@ -1,25 +1,29 @@
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
+import User from "./db.js"; // Replace with your user model
 
-dotenv.config();
-
-const jwtMiddleware = (req, res, next) => {
-  // Extract the token from the Authorization header
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ message: "Authorization token is required" });
-  }
-
-  const token = authHeader.split(" ")[1]; // Get the token after "Bearer"
-
+const jwtMiddleware = async (req, res, next) => {
   try {
-    // Verify the token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // Attach the decoded user info to the request
+    // Extract token from Authorization header
+    const token = req.header("Authorization")?.replace("Bearer ", ""); // Removing 'Bearer ' part
+
+    if (!token) {
+      return res.status(401).json({ error: "No token provided" });
+    }
+
+    // Decode the token and verify it
+    const decoded = jwt.verify(token, process.env.JWT_SECRET); // Replace with your JWT secret
+
+    // Attach the user information to the request
+    req.user = await User.findById(decoded.userId); // Assuming 'userId' is stored in the JWT payload
+
+    if (!req.user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
     next(); // Proceed to the next middleware or route handler
   } catch (error) {
-    return res.status(401).json({ message: "Invalid or expired token" });
+    console.error("JWT verification error:", error);
+    res.status(401).json({ error: "Invalid or expired token" });
   }
 };
 

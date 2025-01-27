@@ -3,7 +3,7 @@ import React from "react";
 function Card({ heading, image, description }) {
   return (
     <>
-      <div className="max-w-md lg:max-w-[19rem] bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 mb-10">
+      <div className="max-w-md lg:max-w-[19rem] bg-white border border-gray-200 rounded-lg  dark:bg-gray-800 dark:border-gray-700 mb-10 shadow-md shadow-gray-500 ">
         <a href="#">
           <img className="rounded-t-lg w-screen h-40" src={image} alt="" />
         </a>

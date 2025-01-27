@@ -34,7 +34,7 @@ function SignUp() {
 
       setShowAlert(true);
       setTimeout(() => {
-        navigate("/");
+        navigate("/SignIn");
       }, 3000);
 
       // Clear the form and error state on success
