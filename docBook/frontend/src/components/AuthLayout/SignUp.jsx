@@ -27,7 +27,7 @@ function SignUp() {
     setLoading(true); // Show loader immediately
     try {
       const response = await axios.post(
-        "http://localhost:3000/api/signUp",
+        "http://localhost:3000/api/user/signUp",
         userData
       );
       console.log("Response from server:", response.data);
