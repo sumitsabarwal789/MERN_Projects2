@@ -25,7 +25,7 @@ function Login() {
     setLoading(true); // Show loader when request starts
     try {
       const response = await axios.post(
-        "http://localhost:3000/api/signIn", // Ensure this endpoint is correct
+        "http://localhost:3000/api/user/signIn", // Ensure this endpoint is correct
         userData
       );
 

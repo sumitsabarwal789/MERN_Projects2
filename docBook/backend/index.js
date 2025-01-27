@@ -10,7 +10,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/", rootRouter);
+app.use("/api", rootRouter);
 
 app.listen(PORT, () => {
   console.log("Successfully connected to the server on port", PORT);

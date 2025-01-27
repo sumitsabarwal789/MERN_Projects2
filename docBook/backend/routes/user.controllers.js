@@ -70,7 +70,7 @@ router.post("/signUp", async (req, res) => {
 });
 
 // only for testing
-router.get("/user", jwtMiddleware, async (req, res) => {
+router.get("/users", jwtMiddleware, async (req, res) => {
   try {
     // User data is already available in req.user from jwtMiddleware
     const { email, firstName, lastName } = req.user;
