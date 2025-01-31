@@ -1,9 +1,10 @@
 import React from "react";
+import ValueData from "./ValueData";
 
 export default function SearchInput() {
   return (
     <>
-      <section className="bg-gray-900 h-screen w-screen pt-24">
+      <section className="bg-gray-900 h-full w-screen pt-24">
         <form className="max-w-3xl mx-auto">
           <label
             htmlFor="default-search"
@@ -44,6 +45,9 @@ export default function SearchInput() {
             </button>
           </div>
         </form>
+        <section>
+          <ValueData />
+        </section>
       </section>
     </>
   );
