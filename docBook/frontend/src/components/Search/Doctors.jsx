@@ -117,7 +117,7 @@ export default function Doctors() {
                   {/* Book Appointment Button */}
                   {user ? (
                     <Link
-                      to="/book"
+                      to="/thanks"
                       className={`inline-flex items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
                         selectedTimings[hospital.id] // Check if a timing is selected for this doctor
                           ? "bg-green-600 hover:bg-green-800 text-white"
