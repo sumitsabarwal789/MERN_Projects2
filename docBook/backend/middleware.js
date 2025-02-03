@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import User from "./db.js"; // Replace with your user model
+import { User } from "./db.js"; // Replace with your user model
 
 const jwtMiddleware = async (req, res, next) => {
   try {
@@ -20,7 +20,7 @@ const jwtMiddleware = async (req, res, next) => {
       return res.status(404).json({ error: "User not found" });
     }
 
-    next(); // Proceed to the next middleware or route handler
+    next();
   } catch (error) {
     console.error("JWT verification error:", error);
     res.status(401).json({ error: "Invalid or expired token" });
