@@ -1,16 +1,20 @@
 {
   "woodland": [
     {
+      "id": 1,
       "name": "Dr. Pankaj Jain",
       "specialization": "General Surgeon",
       "qualification": "MBBS, MS",
-      "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy"
+      "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
+      "timings": ["11AM-1PM", "5PM-8PM"]
     },
     {
+      "id": 2,
       "name": "Dr. Pallab Paul ",
       "specialization": "Pediatrician",
       "qualification": "MBBS, MD (Pediatrics)",
-      "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy"
+      "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
+      "timings": ["11AM-1PM", "5PM-8PM"]
     }
   ]
 }

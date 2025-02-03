@@ -15,7 +15,7 @@ function Navbars() {
               <img src="/logo.png" className="h-8" alt="Flowbite Logo" />
               <span className="self-center text-2xl font-semibold whitespace-nowrap dark:text-white">
                 Doc
-                <span className="text-green-500">Hub</span>
+                <span className="text-green-500">Book</span>
               </span>
             </NavLink>
 
