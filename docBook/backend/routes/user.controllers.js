@@ -1,7 +1,7 @@
 import express from "express";
 import z from "zod";
 import jwt from "jsonwebtoken";
-import User from "../db.js";
+import { User } from "../db.js";
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 import jwtMiddleware from "../middleware.js";

@@ -40,18 +40,38 @@ const userSchema = new mongoose.Schema({
   verificationTokenExpiresAt: Date,
 });
 
+const patientSchema = new mongoose.Schema({
+  id: {
+    type: mongoose.Schema.Types.ObjectId
+  },
+  fullname: {
+    type: String,
+    required: true
+  },
+  age: {
+    type: Number,
+    required: true
+  },
+  contact: {
+    type: String,
+    required: true
+  }
+})
+
 userSchema.pre("save", async function (next) {
-  // Check if the password field is modified
   if (!this.isModified("password")) {
     return next();
   }
 
-  // Generate salt and hash the password
+
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });
 
-const User = mongoose.model("User", userSchema);
 
-export default User;
+const User = mongoose.model("User", userSchema);
+const Patient = mongoose.model("Patient", patientSchema);
+
+
+export { User, Patient };
