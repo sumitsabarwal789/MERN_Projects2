@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import Accordion from "./Accordian";
 
 export default function Doctors() {
+  const location = useLocation();
   const [data, setData] = useState(null);
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
-  const [selectedTimings, setSelectedTimings] = useState({}); // Object to track selected timings for each doctor
+  const [selectedTimings, setSelectedTimings] = useState({});
+  const { hospitalName } = location.state || {};
 
   // Fetch user details on component mount
   useEffect(() => {
@@ -26,9 +28,7 @@ export default function Doctors() {
         );
         setUser(response.data); // Set user details after successful login
       } catch (error) {
-        setError(
-          error.response?.data?.message || "Failed to fetch user details."
-        );
+        setError(error.response?.data?.message || "");
       }
     };
     fetchUserDetails();
@@ -59,7 +59,7 @@ export default function Doctors() {
   return (
     <div className="text-white p-5 px-10 pt-20 bg-gray-900">
       <h2 className="text-3xl font-bold mb-4">
-        List of available doctors in Woodland Hospital:
+        List of available doctors in {hospitalName}:
       </h2>
       {error && <p className="text-red-500 font-semibold">{error}</p>}
       {data ? (

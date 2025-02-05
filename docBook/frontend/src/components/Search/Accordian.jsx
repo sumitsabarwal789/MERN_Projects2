@@ -13,6 +13,7 @@ const Accordion = () => {
   const [openIndex, setOpenIndex] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [showAlert, setShowAlert] = useState(false); // ✅ Fixed: Added state for alert
 
   const toggleAccordion = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -23,7 +24,7 @@ const Accordion = () => {
 
     setPatientData({
       ...patientData,
-      [name]: name === "age" ? Number(value) : value, // Ensure age is a number
+      [name]: name === "age" ? Math.max(0, Number(value)) : value, // ✅ Prevent negative age
     });
   };
 
@@ -36,9 +37,14 @@ const Accordion = () => {
         "http://localhost:3000/api/patients",
         patientData
       );
+
       console.log("Response from server:", response.data);
+      const { token } = response.data;
+
+      localStorage.setItem("jwtToken", token);
 
       setIsSubmitted(true);
+      setShowAlert(true); // ✅ Show alert on success
     } catch (error) {
       console.error("Error sending data to the server:", error);
       setErrorMessage("Failed to submit. Please try again.");
@@ -58,7 +64,7 @@ const Accordion = () => {
         <div key={index} className="border border-gray-300 rounded-lg">
           <button
             onClick={() => toggleAccordion(index)}
-            className="w-full text-left font-semibold text-sm flex p-4  focus:outline-none"
+            className="w-full text-left font-semibold text-sm flex p-4 focus:outline-none"
           >
             {item.title}
             <span>
@@ -67,25 +73,25 @@ const Accordion = () => {
           </button>
 
           {openIndex === index && (
-            <div className="p-4 ">
+            <div className="p-4">
               <form onSubmit={sendDataToServer}>
                 <div className="grid gap-4 mb-4">
                   <div>
                     <label className="block mb-2 text-sm font-medium text-white">
-                      Full name
+                      Full Name
                     </label>
                     <input
                       onChange={handleInputChange}
                       value={patientData.fullname}
                       type="text"
                       name="fullname"
-                      className=" border bg-gray-900 text-white border-gray-300  text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                      className="border bg-gray-900 text-white border-gray-300 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
                       placeholder="John Doe"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block mb-2 text-sm font-medium ">
+                    <label className="block mb-2 text-sm font-medium text-white">
                       Age
                     </label>
                     <input
@@ -93,32 +99,33 @@ const Accordion = () => {
                       value={patientData.age}
                       type="number"
                       name="age"
-                      className=" border border-gray-300 bg-gray-900 text-white  text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                      className="border border-gray-300 bg-gray-900 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
                       placeholder="21"
                       required
+                      min="0" // ✅ Prevents negative input
                     />
                   </div>
                   <div>
-                    <label className="block mb-2 text-sm font-medium ">
-                      Phone number
+                    <label className="block mb-2 text-sm font-medium text-white">
+                      Phone Number
                     </label>
                     <input
                       onChange={handleInputChange}
                       value={patientData.contact}
                       type="tel"
                       name="contact"
-                      className=" border border-gray-300 bg-gray-900 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                      className="border border-gray-300 bg-gray-900 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
                       placeholder="123-456-7890"
                       required
                     />
                   </div>
                 </div>
 
-                {/* Show success message or submit button */}
-                {isSubmitted ? (
+                {/* ✅ Success Message */}
+                {isSubmitted && showAlert ? (
                   <GreenAlert
-                    successText="Details Updated . Now click on book to confirm your apointment"
-                    onClose={() => setShowAlert(false)}
+                    successText="Details Updated. Now click on Book to confirm your appointment."
+                    onClose={() => setShowAlert(false)} // ✅ Fixed error
                   />
                 ) : (
                   <button
@@ -129,7 +136,7 @@ const Accordion = () => {
                   </button>
                 )}
 
-                {/* Show error message if submission fails */}
+                {/* ❌ Show error message if submission fails */}
                 {errorMessage && (
                   <p className="text-red-500 mt-2">{errorMessage}</p>
                 )}
