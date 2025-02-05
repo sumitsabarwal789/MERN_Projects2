@@ -73,10 +73,10 @@ router.post("/patients", async (req, res) => {
 router.get("/patients", jwtMiddleware, async (req, res) => {
     try {
         // Patient data is available in req.patient from jwtMiddleware
-        const { fullname, age, contact } = req.patient;
+        const { fullname, age, contact, patientNo } = req.patient;
 
         // Send the patient data (only fullname, age, and contact)
-        res.status(200).json({ fullname, age, contact });
+        res.status(200).json({ fullname, age, contact, patientNo });
     } catch (error) {
         console.error("Error fetching patient:", error);
         res.status(500).json({ error: "An error occurred while fetching the patient." });

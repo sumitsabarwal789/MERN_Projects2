@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
+import axios from "axios";
 
 const ThankYou = () => {
-  const [showConfetti, setShowConfetti] = useState(true); // State to control confetti visibility
+  const [showConfetti, setShowConfetti] = useState(true);
+  const [user, setUser] = useState(null);
+  const [error, setError] = useState(null);
 
   const generateConfetti = (numPieces) => {
     return Array.from({ length: numPieces }, (_, index) => ({
@@ -15,13 +18,39 @@ const ThankYou = () => {
 
   const confettiPieces = generateConfetti(50);
 
-  // Hide confetti after 5 seconds
   useEffect(() => {
     const timer = setTimeout(() => {
-      setShowConfetti(false); // Hide the confetti
-    }, 5000); // 5000ms = 5 seconds
+      setShowConfetti(false);
+    }, 5000);
 
-    return () => clearTimeout(timer); // Clean up the timer on component unmount
+    return () => clearTimeout(timer);
+  }, []);
+
+  const fetchUserDetails = async () => {
+    const token = localStorage.getItem("jwtToken");
+
+    if (!token) {
+      setError("No user available. Please log in.");
+      return;
+    }
+
+    try {
+      const response = await axios.get("http://localhost:3000/api/patients", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setUser(response.data);
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Failed to fetch user details."
+      );
+    }
+  };
+
+  useEffect(() => {
+    fetchUserDetails();
   }, []);
 
   return (
@@ -44,24 +73,47 @@ const ThankYou = () => {
             )}
           </div>
         )}
-        <div className="space-y-2 text-white">
-          <h2 className="heading-primary text-center">Thank You!</h2>
+
+        <div className="space-y-2 text-white text-center">
+          <h2 className="heading-primary">Thank You!</h2>
           <p className="paragraph text-3xl font-bold">
             Your appointment has been Booked
           </p>
-          <p className="paragraph">
-            <span className="text-green-500 font-semibold text-lg">
-              Patient No :
-            </span>{" "}
-            : 12
-          </p>
-          <p className="paragraph">
-            {" "}
-            <span className="text-green-500 font-semibold text-lg">
-              Payment ID :
-            </span>{" "}
-            gghgfththdbghtr12343
-          </p>
+
+          {error ? (
+            <p className="text-red-500">{error}</p>
+          ) : user ? (
+            <div className="paragraph text-left">
+              <p>
+                <span className="text-green-500 font-semibold text-lg">
+                  Patient Name:
+                </span>{" "}
+                {user.fullname}
+              </p>
+              <div className="flex space-x-5">
+                <p>
+                  <span className="text-green-500 font-semibold text-lg">
+                    Patient Age:
+                  </span>{" "}
+                  {user.age}
+                </p>
+                <p>
+                  <span className="text-green-500 font-semibold text-lg">
+                    Patient No:
+                  </span>{" "}
+                  {user.patientNo}
+                </p>
+              </div>
+              <p>
+                <span className="text-green-500 font-semibold text-lg">
+                  Payment ID:
+                </span>{" "}
+                {user.paymentId || "N/A"}
+              </p>
+            </div>
+          ) : (
+            <p className="text-gray-400">Loading patient details...</p>
+          )}
         </div>
       </div>
     </StyledWrapper>
@@ -70,13 +122,10 @@ const ThankYou = () => {
 
 const StyledWrapper = styled.div`
   height: 100vh;
-  margin: 0;
-  padding: 0;
-  background-color: rgb(17 24 39);
   display: flex;
   justify-content: center;
   align-items: center;
-  flex-direction: column;
+  background-color: rgb(17 24 39);
 
   .results-summary-container {
     font-family: "Hanken Grotesk", sans-serif;
@@ -84,25 +133,19 @@ const StyledWrapper = styled.div`
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
     padding: 50px;
-    border-radius: 50px;
-    box-shadow: 10px 20px 20px rgba(22, 163, 74, 0.3);
+    border-radius: 20px;
+    box-shadow: 0px 4px 10px rgba(22, 163, 74, 0.3);
     background-color: rgb(17 24 39);
-    position: relative;
-    z-index: 1;
-    margin-top: -17%; /* This moves the "Thank You!" a little higher */
+    text-align: center;
   }
 
   .heading-primary {
     font-size: 36px;
     font-weight: 600;
-    color: #ffffff;
     background-image: linear-gradient(to right, #f7bb97, #dd5e89);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-transform: uppercase;
-    letter-spacing: 1px;
   }
 
   .confetti {
@@ -117,7 +160,6 @@ const StyledWrapper = styled.div`
     align-items: flex-start;
     pointer-events: none;
     overflow: hidden;
-    z-index: 1000;
   }
 
   .confetti-piece {
