@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { Link, useLocation } from "react-router";
 import Accordion from "./Accordian";
+import Error from "../../utilities/Error";
 
 export default function Doctors() {
   const location = useLocation();
@@ -9,9 +10,15 @@ export default function Doctors() {
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
   const [selectedTimings, setSelectedTimings] = useState({});
+  const [hospitalDoctor, setHospitalDoctor] = useState("");
   const { hospitalName } = location.state || {};
 
-  // Fetch user details on component mount
+  useEffect(() => {
+    if (hospitalName) {
+      setHospitalDoctor(hospitalName);
+    }
+  }, [hospitalName]);
+
   useEffect(() => {
     const fetchUserDetails = async () => {
       const token = localStorage.getItem("jwtToken");
@@ -55,7 +62,6 @@ export default function Doctors() {
       [doctorId]: time, // Store the selected time for this specific doctor
     }));
   };
-
   return (
     <div className="text-white p-5 px-10 pt-20 bg-gray-900">
       <h2 className="text-3xl font-bold mb-4">
@@ -64,8 +70,8 @@ export default function Doctors() {
       {error && <p className="text-red-500 font-semibold">{error}</p>}
       {data ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Array.isArray(data.woodland) ? (
-            data.woodland.map((hospital) => (
+          {Array.isArray(data[hospitalDoctor]) ? (
+            data[hospitalDoctor].map((hospital) => (
               <div
                 key={hospital.id}
                 className="max-w-sm bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 shadow-lg shadow-gray-500"
@@ -146,7 +152,9 @@ export default function Doctors() {
               </div>
             ))
           ) : (
-            <p className="text-xl">No doctors available.</p>
+            <p className="md:w-[25rem] lg:w-[40rem]">
+              <Error />
+            </p>
           )}
         </div>
       ) : (
