@@ -5,6 +5,7 @@ import Login from "./AuthLayout/LogIn";
 import SearchInput from "./Search/SearchInput";
 import Doctors from "./Search/Doctors";
 import ThankYou from "./thankyou/ThankYou";
+import Checkout from "./Search/Checkout";
 
 function AuthLayout() {
   return (
@@ -15,6 +16,7 @@ function AuthLayout() {
         <Route path="/search" element={<SearchInput />}></Route>
         <Route path="/doctors" element={<Doctors />}></Route>
         <Route path="/thanks" element={<ThankYou />}></Route>
+        <Route path="/payment" element={<Checkout />}></Route>
       </Routes>
     </>
   );

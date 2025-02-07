@@ -1,11 +1,27 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import axios from "axios";
+import { useLocation } from "react-router";
+import { FaCopy } from "react-icons/fa";
 
 const ThankYou = () => {
   const [showConfetti, setShowConfetti] = useState(true);
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const location = useLocation();
+  const { paymentId } = location.state || {};
+  console.log(paymentId);
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(paymentId);
+    setCopied(true);
+
+    // Hide message after 2 seconds
+    setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  };
 
   const generateConfetti = (numPieces) => {
     return Array.from({ length: numPieces }, (_, index) => ({
@@ -43,9 +59,7 @@ const ThankYou = () => {
 
       setUser(response.data);
     } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to fetch user details."
-      );
+      setError(error.response?.data?.message || "User details were not given.");
     }
   };
 
@@ -104,12 +118,21 @@ const ThankYou = () => {
                   {user.patientNo}
                 </p>
               </div>
-              <p>
+              <p className="text-white">
                 <span className="text-green-500 font-semibold text-lg">
                   Payment ID:
                 </span>{" "}
-                {user.paymentId || "N/A"}
+                {paymentId}{" "}
+                <FaCopy
+                  className="inline cursor-pointer text-gray-400 hover:text-gray-200 mx-1 mb-1"
+                  onClick={copyToClipboard}
+                />
               </p>
+              {copied && (
+                <p className="text-sm text-green-400 mt-2 transition-opacity duration-300">
+                  ✅ Copied to clipboard!
+                </p>
+              )}
             </div>
           ) : (
             <p className="text-gray-400">Loading patient details...</p>

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import Accordion from "./Accordian";
 import Error from "../../utilities/Error";
 
 export default function Doctors() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
@@ -88,6 +89,9 @@ export default function Doctors() {
                   <p className="mb-3 font-bold text-gray-700 dark:text-gray-400">
                     {hospital.specialization}
                   </p>
+                  <p className="mb-3 font-bold text-gray-700 dark:text-gray-400">
+                    <span>Fee : </span> &#8377; {hospital.fee}.00
+                  </p>
                   <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">
                     Qualification: {hospital.qualification}
                   </p>
@@ -115,15 +119,17 @@ export default function Doctors() {
 
                   {/* Book Appointment Button */}
                   {user ? (
-                    <Link
-                      to="/thanks"
+                    <button
                       className={`inline-flex items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
                         selectedTimings[hospital.id] // Check if a timing is selected for this doctor
                           ? "bg-green-600 hover:bg-green-800 text-white"
                           : "bg-gray-500 cursor-not-allowed"
                       }`}
-                      onClick={(e) => {
-                        if (!selectedTimings[hospital.id]) e.preventDefault(); // Prevent navigating if no timing selected
+                      disabled={!selectedTimings[hospital.id]}
+                      onClick={() => {
+                        navigate("/payment", {
+                          state: { amount: hospital.fee },
+                        });
                       }}
                     >
                       Book an Appointment
@@ -142,7 +148,7 @@ export default function Doctors() {
                           d="M1 5h12m0 0L9 1m4 4L9 9"
                         />
                       </svg>
-                    </Link>
+                    </button>
                   ) : (
                     <p className="text-red-500 font-semibold mt-2">
                       Please log in to book an appointment.
