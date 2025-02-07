@@ -6,7 +6,8 @@
       "specialization": "General Surgeon",
       "qualification": "MBBS, MS",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"]
+      "timings": ["11AM-1PM", "5PM-8PM"],
+      "fee": 477.0
     },
     {
       "id": 2,
@@ -14,7 +15,8 @@
       "specialization": "Pediatrician",
       "qualification": "MBBS, MD (Pediatrics)",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"]
+      "timings": ["11AM-1PM", "5PM-8PM"],
+      "fee": 477.0
     }
   ],
 
@@ -25,7 +27,8 @@
       "specialization": " Physiotherapy",
       "qualification": "B.P.T, MSc",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"]
+      "timings": ["11AM-1PM", "5PM-8PM"],
+      "fee": 477
     },
     {
       "id": 2,
@@ -33,7 +36,8 @@
       "specialization": "B.P.T, PGDT",
       "qualification": "MBBS, MD (Pediatrics)",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"]
+      "timings": ["11AM-1PM", "5PM-8PM"],
+      "fee": 477
     },
     {
       "id": 3,
@@ -41,7 +45,8 @@
       "specialization": "MBBS, MS (Surgery), FMAS, EBS",
       "qualification": "Surgical Oncology",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"]
+      "timings": ["11AM-1PM", "5PM-8PM"],
+      "fee": 477
     }
   ]
 }

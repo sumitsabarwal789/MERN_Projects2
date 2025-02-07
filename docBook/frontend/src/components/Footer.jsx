@@ -112,7 +112,7 @@ function Footer() {
           </div>
           <div className="px-4 py-6 bg-gray-100 dark:bg-gray-700 md:flex md:items-center md:justify-between">
             <span className="text-sm text-gray-500 dark:text-gray-300 sm:text-center">
-              © 2025 <a href="https://flowbite.com/">DocHub™</a>. All Rights
+              © 2025 <a href="https://flowbite.com/">DocBook™</a>. All Rights
               Reserved.
             </span>
             <div className="flex mt-4 sm:justify-center md:mt-0 space-x-5 rtl:space-x-reverse">
@@ -170,7 +170,7 @@ function Footer() {
                 <span className="sr-only">Twitter page</span>
               </a>
               <a
-                href="#"
+                href="https://github.com/sumitsabarwal789?tab=repositories"
                 className="text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
                 <svg
