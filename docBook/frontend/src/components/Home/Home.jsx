@@ -1,6 +1,7 @@
 import React from "react";
 import { ImCheckmark } from "react-icons/im";
 import Card from "./ Card";
+import { NavLink } from "react-router";
 
 function Home() {
   return (
@@ -37,8 +38,8 @@ function Home() {
             </p>
           </div>
           <div className="flex flex-col space-y-4 sm:flex-row  sm:space-y-0">
-            <a
-              href="#"
+            <NavLink
+              to={"/search"}
               className="inline-flex justify-center items-center py-3  text-base font-medium text-center text-white rounded-lg bg-green-600 hover:bg-green-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900 px-4"
             >
               Book Now
@@ -57,7 +58,7 @@ function Home() {
                   d="M1 5h12m0 0L9 1m4 4L9 9"
                 />
               </svg>
-            </a>
+            </NavLink>
             <a
               href="#"
               className="py-3 px-5 sm:ms-4 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
