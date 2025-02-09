@@ -7,7 +7,7 @@
       "qualification": "MBBS, MS",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
       "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 477.0
+      "fee": 47778
     },
     {
       "id": 2,
@@ -16,7 +16,7 @@
       "qualification": "MBBS, MD (Pediatrics)",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
       "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 477.0
+      "fee": 66943
     }
   ],
 
@@ -28,7 +28,7 @@
       "qualification": "B.P.T, MSc",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
       "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 477
+      "fee": 78232
     },
     {
       "id": 2,
@@ -37,7 +37,7 @@
       "qualification": "MBBS, MD (Pediatrics)",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
       "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 477
+      "fee": 45623
     },
     {
       "id": 3,
@@ -46,7 +46,7 @@
       "qualification": "Surgical Oncology",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
       "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 477
+      "fee": 68932
     }
   ]
 }

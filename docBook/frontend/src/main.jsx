@@ -4,6 +4,7 @@ import "./index.css";
 import App from "./App.jsx";
 import AuthLayout from "./components/Layout.jsx";
 import Navbars from "./components/Navbars.jsx";
+import Footer from "./Footer/Footer.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>

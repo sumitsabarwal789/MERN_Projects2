@@ -1,7 +1,7 @@
 import React from "react";
 
 import Home from "./components/Home/Home";
-import Footer from "./components/Footer";
+import Footer from "./Footer/Footer";
 
 function App() {
   return (

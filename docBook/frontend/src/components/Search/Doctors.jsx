@@ -90,7 +90,7 @@ export default function Doctors() {
                     {hospital.specialization}
                   </p>
                   <p className="mb-3 font-bold text-gray-700 dark:text-gray-400">
-                    <span>Fee : </span> &#8377; {hospital.fee}.00
+                    <span>Fee : </span> &#8377; {hospital.fee}
                   </p>
                   <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">
                     Qualification: {hospital.qualification}

@@ -1,4 +1,5 @@
 import React from "react";
+import { NavLink } from "react-router";
 
 function Footer() {
   return (
@@ -12,9 +13,9 @@ function Footer() {
               </h2>
               <ul className="text-gray-500 dark:text-gray-400 font-medium">
                 <li className="mb-4">
-                  <a href="#" className=" hover:underline">
+                  <NavLink to={"/about"} className=" hover:underline">
                     About
-                  </a>
+                  </NavLink>
                 </li>
                 <li className="mb-4">
                   <a href="#" className="hover:underline">
@@ -66,19 +67,19 @@ function Footer() {
               </h2>
               <ul className="text-gray-500 dark:text-gray-400 font-medium">
                 <li className="mb-4">
-                  <a href="#" className="hover:underline">
+                  <NavLink to={"/policy"} className="hover:underline">
                     Privacy Policy
-                  </a>
+                  </NavLink>
                 </li>
                 <li className="mb-4">
-                  <a href="#" className="hover:underline">
+                  <NavLink to={"/license"} className="hover:underline">
                     Licensing
-                  </a>
+                  </NavLink>
                 </li>
                 <li className="mb-4">
-                  <a href="#" className="hover:underline">
+                  <NavLink to={"/terms"} className="hover:underline">
                     Terms &amp; Conditions
-                  </a>
+                  </NavLink>
                 </li>
               </ul>
             </div>

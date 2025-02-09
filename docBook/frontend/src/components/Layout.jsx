@@ -6,17 +6,31 @@ import SearchInput from "./Search/SearchInput";
 import Doctors from "./Search/Doctors";
 import ThankYou from "./thankyou/ThankYou";
 import Checkout from "./Search/Checkout";
+import Terms from "../Footer/Terms";
+import PrivacyPolicy from "../Footer/PrivacyPolicy";
+import Licensing from "../Footer/License";
+import AboutDocBook from "../Footer/About";
 
 function AuthLayout() {
   return (
     <>
       <Routes>
+        {/* Routres for auth */}
         <Route path="/SignUp" element={<SignUp />}></Route>
         <Route path="/SignIn" element={<Login />}></Route>
+        {/* Routes to get hospital and doctors */}
         <Route path="/search" element={<SearchInput />}></Route>
         <Route path="/doctors" element={<Doctors />}></Route>
+
+        {/* Route for payment and redirect to thankYou */}
         <Route path="/thanks" element={<ThankYou />}></Route>
         <Route path="/payment" element={<Checkout />}></Route>
+
+        {/* Routs for Footer */}
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/policy" element={<PrivacyPolicy />} />
+        <Route path="/license" element={<Licensing />} />
+        <Route path="/about" element={<AboutDocBook />} />
       </Routes>
     </>
   );

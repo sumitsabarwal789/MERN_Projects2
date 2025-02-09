@@ -65,9 +65,6 @@ export default function Checkout() {
           );
 
           const jsonRes = await validateRes.json();
-          // setTimeout(() => {
-          //   navigate("/thanks");
-          // }, 5000);
           console.log(jsonRes);
         },
         prefill: {
