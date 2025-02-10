@@ -10,6 +10,7 @@ export default function Doctors() {
   const [data, setData] = useState(null);
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [selectedTimings, setSelectedTimings] = useState({});
   const [hospitalDoctor, setHospitalDoctor] = useState("");
   const { hospitalName } = location.state || {};
@@ -96,7 +97,7 @@ export default function Doctors() {
                     Qualification: {hospital.qualification}
                   </p>
 
-                  <Accordion />
+                  <Accordion onFormSubmit={setIsSubmitted} />
 
                   {/* Timing Selection */}
                   <p className="mb-3 font-normal text-gray-700 dark:text-gray-400 flex items-center">
@@ -121,11 +122,11 @@ export default function Doctors() {
                   {user ? (
                     <button
                       className={`inline-flex items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
-                        selectedTimings[hospital.id] // Check if a timing is selected for this doctor
+                        selectedTimings[hospital.id] && isSubmitted // Check if a timing is selected for this doctor
                           ? "bg-green-600 hover:bg-green-800 text-white"
                           : "bg-gray-500 cursor-not-allowed"
                       }`}
-                      disabled={!selectedTimings[hospital.id]}
+                      disabled={!selectedTimings[hospital.id] || !isSubmitted}
                       onClick={() => {
                         navigate("/payment", {
                           state: { amount: hospital.fee },

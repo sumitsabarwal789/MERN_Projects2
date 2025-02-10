@@ -3,7 +3,7 @@ import axios from "axios";
 import { MdOutlineKeyboardArrowDown } from "react-icons/md";
 import { GreenAlert } from "../../utilities/Alert";
 
-const Accordion = () => {
+const Accordion = ({ onFormSubmit }) => {
   const [patientData, setPatientData] = useState({
     fullname: "",
     age: "",
@@ -44,6 +44,7 @@ const Accordion = () => {
       localStorage.setItem("jwtToken", token);
 
       setIsSubmitted(true);
+      onFormSubmit(true);
       setShowAlert(true); // ✅ Show alert on success
     } catch (error) {
       console.error("Error sending data to the server:", error);
@@ -74,7 +75,9 @@ const Accordion = () => {
 
           {openIndex === index && (
             <div className="p-4">
-              <form onSubmit={sendDataToServer}>
+              <form
+                onSubmit={(e) => sendDataToServer(e, { isSubmitted: true })}
+              >
                 <div className="grid gap-4 mb-4">
                   <div>
                     <label className="block mb-2 text-sm font-medium text-white">
