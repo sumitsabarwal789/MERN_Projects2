@@ -75,9 +75,27 @@ function Home() {
       <hr className="h-px  bg-gray-200 border-0 dark:bg-gray-700" />
 
       <section className="card pt-16 grid md:grid-cols-2 lg:grid-cols-3 justify-center ">
-        <Card heading={"Best gay app"} image={"./image2.jpg"} />
-        <Card heading={"Best app"} image={"./image1.png"} />
-        <Card heading={""} image={"./image3.jpeg"} />
+        <Card
+          heading={"Variety of Hospitals to choose from  "}
+          image={"./image2.jpg"}
+          description={
+            "When selecting a hospital for business collaboration or investment, it's essential to consider the variety of hospital types available. General hospitals offer a broad range of services, making them a stable and high-demand choice. Specialized hospitals, such as cardiology or oncology centers, cater to niche markets with advanced treatments. Teaching hospitals provide cutting-edge research and training opportunities, ideal for innovation-driven partnerships. Private hospitals focus on premium healthcare experiences, attracting high-value patients, while public hospitals serve large populations with government support. Understanding these options helps businesses align their strategies with the right healthcare institutions for maximum growth and impact."
+          }
+        />
+        <Card
+          heading={"Availability of Doctors all over India"}
+          image={"./image1.png"}
+          description={
+            "The availability of doctors across India presents both challenges and business opportunities in the healthcare sector. Urban centers have a surplus of medical professionals, leading to a competitive private healthcare market, while rural areas face a shortage, creating demand for innovative solutions like telemedicine, mobile clinics, and healthcare startups. Businesses investing in digital health platforms, AI-driven diagnostics, and hospital expansion in underserved regions can tap into a growing market. Government initiatives and public-private partnerships further open avenues for collaboration, making healthcare accessibility a lucrative and socially impactful business opportunity in India."
+          }
+        />
+        <Card
+          heading={"Consult a Doctor online at ease"}
+          image={"./image3.jpg"}
+          description={
+            "Busy. No Problem , Our business is transforming healthcare accessibility by offering seamless online doctor consultations. Through our platform, patients can connect with qualified doctors across specialties, anytime and anywhere. We provide a scalable and cost-effective model, including subscription plans, on-demand consultations, and corporate healthcare solutions. Leveraging AI-driven diagnostics and a user-friendly interface, we enhance patient experience while optimizing operational efficiency. With government support for digital healthcare and growing demand for telemedicine, our platform is set to redefine medical accessibility, making quality healthcare more convenient and affordable for everyone."
+          }
+        />
       </section>
     </>
   );

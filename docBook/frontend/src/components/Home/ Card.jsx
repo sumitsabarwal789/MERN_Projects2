@@ -1,6 +1,11 @@
 import React from "react";
+import { NavLink } from "react-router";
 
 function Card({ heading, image, description }) {
+  const truncateText = (text, limit) => {
+    if (!text) return ""; // Ensure text is always defined
+    return text.length > limit ? text.substring(0, limit) + "..." : text;
+  };
   return (
     <>
       <div className="max-w-md lg:max-w-[19rem] bg-white border border-gray-200 rounded-lg  dark:bg-gray-800 dark:border-gray-700 mb-10 shadow-md shadow-gray-500 ">
@@ -14,11 +19,10 @@ function Card({ heading, image, description }) {
             </h5>
           </a>
           <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">
-            Here are the biggest enterprise technology acquisitions of 2021 so
-            far, in reverse chronological order.
+            {truncateText(description, 100)}
           </p>
-          <a
-            href="#"
+          <NavLink
+            to={"/blog"}
             className="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-white bg-green-600 rounded-lg hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-blue-300  dark:focus:ring-green-800"
           >
             Read more
@@ -37,7 +41,7 @@ function Card({ heading, image, description }) {
                 d="M1 5h12m0 0L9 1m4 4L9 9"
               />
             </svg>
-          </a>
+          </NavLink>
         </div>
       </div>
     </>
