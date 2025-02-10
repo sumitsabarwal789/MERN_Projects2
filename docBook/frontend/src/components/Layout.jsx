@@ -10,6 +10,7 @@ import Terms from "../Footer/Terms";
 import PrivacyPolicy from "../Footer/PrivacyPolicy";
 import Licensing from "../Footer/License";
 import AboutDocBook from "../Footer/About";
+import Blog from "../Footer/Blog";
 
 function AuthLayout() {
   return (
@@ -31,6 +32,7 @@ function AuthLayout() {
         <Route path="/policy" element={<PrivacyPolicy />} />
         <Route path="/license" element={<Licensing />} />
         <Route path="/about" element={<AboutDocBook />} />
+        <Route path="/blog" element={<Blog />} />
       </Routes>
     </>
   );
