@@ -8,8 +8,8 @@ const router = express.Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const filePath = path.join(__dirname, "../../common/list.json");
-const filePathDoc = path.join(__dirname, "../../common/woodland.json");
+const filePath = path.join(__dirname, "../list.json");
+const filePathDoc = path.join(__dirname, "../woodland.json");
 
 router.get("/data", (req, res) => {
   fs.readFile(filePath, "utf8", (err, data) => {
