@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import axios from "axios";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { FaCopy } from "react-icons/fa";
+import { IoArrowBackCircleOutline } from "react-icons/io5";
 
 const ThankYou = () => {
   const [showConfetti, setShowConfetti] = useState(true);
@@ -10,6 +11,7 @@ const ThankYou = () => {
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { paymentId } = location.state || {};
   console.log(paymentId);
 
@@ -69,7 +71,7 @@ const ThankYou = () => {
 
   return (
     <StyledWrapper>
-      <div className="results-summary-container">
+      <div className="results-summary-container ">
         {showConfetti && (
           <div className="confetti">
             {confettiPieces.map(
@@ -133,6 +135,14 @@ const ThankYou = () => {
                   ✅ Copied to clipboard!
                 </p>
               )}
+              <button
+                onClick={() => navigate("/")}
+                type="button"
+                className="text-white bg-green-600 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-xs px-3 py-1.5 me-2 text-center inline-flex items-center mt-3"
+              >
+                <IoArrowBackCircleOutline className="w-5 h-5 px-1 text-white" />
+                Back to Home
+              </button>
             </div>
           ) : (
             <p className="text-gray-400">Loading patient details...</p>
