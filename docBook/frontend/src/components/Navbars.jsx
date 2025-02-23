@@ -27,7 +27,7 @@ function Navbars() {
                 <li>
                   <NavLink
                     to={"/"}
-                    className="block py-2 px-3 text-white rounded md:bg-transparent  md:p-0 hover:text-green-600"
+                    className="block py-2 px-3 text-white rounded md:bg-transparent  md:p-0 hover:text-green-600 hover:underline "
                     aria-current="page"
                   >
                     Home
