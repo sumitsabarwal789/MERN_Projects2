@@ -2,6 +2,7 @@ import React from "react";
 import { ImCheckmark } from "react-icons/im";
 import Card from "./ Card";
 import { NavLink } from "react-router";
+import styles from "./Home.module.css";
 
 function Home() {
   return (
@@ -73,6 +74,17 @@ function Home() {
       </section>
 
       <hr className="h-px  bg-gray-200 border-0 dark:bg-gray-700" />
+
+      <div className="flex  items-center justify-center mt-10">
+        <div className="w-max">
+          <h1
+            className={`${styles.typingText} overflow-hidden whitespace-nowrap border-r-4 border-r-white pr-5 text-5xl text-white font-bold`}
+          >
+            Simplifying Healthcare for{" "}
+            <span className="text-green-600">You</span>
+          </h1>
+        </div>
+      </div>
 
       <section className="card pt-16 grid md:grid-cols-2 lg:grid-cols-3 justify-center ">
         <Card

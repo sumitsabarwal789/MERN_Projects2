@@ -6,7 +6,7 @@ function Footer() {
     <>
       <footer className="bg-white dark:bg-gray-900">
         <div className="mx-auto w-full ">
-          <div className="grid grid-cols-2 gap-8 px-4 py-6 lg:py-8 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-8 px-4 py-6 lg:py-8 md:grid-cols-4 lg:mx-40">
             <div>
               <h2 className="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white">
                 Company
@@ -171,7 +171,7 @@ function Footer() {
                 <span className="sr-only">Twitter page</span>
               </a>
               <a
-                href="https://github.com/sumitsabarwal789?tab=repositories"
+                href="https://twitter.com/sumitsabarwal5"
                 className="text-gray-400 hover:text-gray-900 dark:hover:text-white"
               >
                 <svg

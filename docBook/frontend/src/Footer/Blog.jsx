@@ -7,7 +7,7 @@ export default function Blog() {
       <div className="w-full max-w-6xl mx-auto">
         {/* Blog Heading */}
         <h1 className="text-gray-300 text-3xl text-center pb-8 font-bold">
-          Blog :
+          Blogs :
         </h1>
 
         {/* Responsive Blog Cards */}
