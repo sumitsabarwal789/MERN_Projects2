@@ -40,7 +40,7 @@ function Home() {
           <div className="flex flex-col space-y-4 sm:flex-row  sm:space-y-0">
             <NavLink
               to={"/search"}
-              className="inline-flex justify-center items-center py-3  text-base font-medium text-center text-white rounded-lg bg-green-600 hover:bg-green-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900 px-4"
+              className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-green-600 rounded-lg shadow-md transition-all duration-300 hover:bg-green-800 focus:ring-4 focus:ring-green-900"
             >
               Book Now
               <svg
@@ -59,12 +59,12 @@ function Home() {
                 />
               </svg>
             </NavLink>
-            <a
-              href="#"
+            <NavLink
+              to={"/about"}
               className="py-3 px-5 sm:ms-4 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700"
             >
               Learn more
-            </a>
+            </NavLink>
           </div>
         </div>
         <div className="hidden md:block pt-0 md:pt-20 lg:pt-0">
