@@ -7,7 +7,7 @@ import { IoArrowBackCircleOutline } from "react-icons/io5";
 
 const ThankYou = () => {
   const [showConfetti, setShowConfetti] = useState(true);
-  const [user, setUser] = useState(null);
+  const [patient, setPatient] = useState(null);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const location = useLocation();
@@ -44,11 +44,11 @@ const ThankYou = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  const fetchUserDetails = async () => {
+  const fetchPatientDetails = async () => {
     const token = localStorage.getItem("jwtToken");
 
     if (!token) {
-      setError("No user available. Please log in.");
+      setError("No patient available. Please log in.");
       return;
     }
 
@@ -59,14 +59,16 @@ const ThankYou = () => {
         },
       });
 
-      setUser(response.data);
+      setPatient(response.data);
     } catch (error) {
-      setError(error.response?.data?.message || "User details were not given.");
+      setError(
+        error.response?.data?.message || "patient details were not given."
+      );
     }
   };
 
   useEffect(() => {
-    fetchUserDetails();
+    fetchPatientDetails();
   }, []);
 
   return (
@@ -98,26 +100,26 @@ const ThankYou = () => {
 
           {error ? (
             <p className="text-red-500">{error}</p>
-          ) : user ? (
+          ) : patient ? (
             <div className="paragraph text-left">
               <p>
                 <span className="text-green-500 font-semibold text-lg">
                   Patient Name:
                 </span>{" "}
-                {user.fullname}
+                {patient.fullname}
               </p>
               <div className="flex space-x-5">
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
                     Patient Age:
                   </span>{" "}
-                  {user.age}
+                  {patient.age}
                 </p>
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
                     Patient No:
                   </span>{" "}
-                  {user.patientNo}
+                  {patient.patientNo}
                 </p>
               </div>
               <p className="text-white">

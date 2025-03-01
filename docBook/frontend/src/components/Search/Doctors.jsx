@@ -65,7 +65,7 @@ export default function Doctors() {
     }));
   };
   return (
-    <div className="text-white p-5 px-10 pt-20 bg-gray-900">
+    <div className="text-white p-5 px-10 pt-20 bg-gray-900 ">
       <h2 className="text-3xl font-bold mb-4">
         List of available doctors in {hospitalName}:
       </h2>
