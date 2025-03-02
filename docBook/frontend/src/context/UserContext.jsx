@@ -6,13 +6,18 @@ export const UserContext = createContext();
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [patient, setPatient] = useState(null);
+  const [doctorsData, setDoctorsData] = useState(null);
 
   useEffect(() => {
     const fetchUserDetails = async () => {
       const token = localStorage.getItem("jwtToken");
 
       if (!token) {
+        setUser(null);
         setError("No user available. Please log in.");
+        setLoading(false);
         return;
       }
 
@@ -24,20 +29,71 @@ export const UserProvider = ({ children }) => {
           }
         );
 
-        console.log("Fetched User Data:", response.data); // ✅ Debug log
-        setUser(response.data);
+        // console.log("Fetched User Data:", response.data);
+        setUser(response.data || null); // Ensure default value if API response is missing
       } catch (err) {
         setError(
           err.response?.data?.message || "Failed to fetch user details."
         );
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchUserDetails();
   }, []);
 
+  useEffect(() => {
+    const fetchPatientDetails = async () => {
+      const token = sessionStorage.getItem("jwtToken");
+
+      if (!token) {
+        setError("No patient available. Please log in.");
+        return;
+      }
+
+      try {
+        const response = await axios.get("http://localhost:3000/api/patients", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        setPatient(response.data);
+      } catch (error) {
+        setError(
+          error.response?.data?.message || "patient details were not given."
+        );
+      }
+    };
+
+    fetchPatientDetails();
+  }, []);
+
+  useEffect(() => {
+    const getDataFromServer = async () => {
+      try {
+        const response = await axios.get("http://localhost:3000/api/doctors");
+        console.log(response.data);
+        setDoctorsData(response.data); // Set doctor data
+      } catch (error) {
+        console.error("Error fetching data:", error);
+        setError("Failed to load doctors data.");
+      }
+    };
+    getDataFromServer();
+  }, []);
   return (
-    <UserContext.Provider value={{ user, setUser, error }}>
+    <UserContext.Provider
+      value={{
+        email: user?.email || "",
+        firstName: user?.firstName || "",
+        lastName: user?.lastName || "",
+        patientName: patient?.fullname || "",
+        age: patient?.age || "",
+        patientNo: patient?.patientNo || "",
+      }}
+    >
       {children}
     </UserContext.Provider>
   );

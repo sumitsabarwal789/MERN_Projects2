@@ -3,6 +3,7 @@ import axios from "axios";
 import { Link, useLocation, useNavigate } from "react-router";
 import Accordion from "./Accordian";
 import Error from "../../utilities/Error";
+import ThankYou from "../thankyou/ThankYou";
 
 export default function Doctors() {
   const location = useLocation();

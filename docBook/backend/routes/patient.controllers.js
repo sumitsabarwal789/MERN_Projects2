@@ -6,7 +6,6 @@ import jwtMiddleware from "../middleware2.js";
 
 const router = express.Router();
 
-// Improved validation schema
 const patientDetail = z.object({
   fullname: z.string().min(1, "Full name is required"),
   age: z
@@ -19,12 +18,9 @@ const patientDetail = z.object({
     .regex(/^\d+$/, "Contact number must be digits only"),
 });
 
-// Patient route to create a new patient
 router.post("/patients", async (req, res) => {
-  // Validate the request body using zod
   const validation = patientDetail.safeParse(req.body);
 
-  // If validation fails, return a 400 response with errors
   if (!validation.success) {
     return res.status(400).json({
       msg: "Validation error",
@@ -32,7 +28,6 @@ router.post("/patients", async (req, res) => {
     });
   }
 
-  // Destructure the validated data
   const { fullname, age, contact } = validation.data;
 
   try {

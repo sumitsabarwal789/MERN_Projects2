@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { NavLink, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 export default function ValueData() {
   const [data, setData] = useState(null);

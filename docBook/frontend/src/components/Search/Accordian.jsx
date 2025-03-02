@@ -41,7 +41,7 @@ const Accordion = ({ onFormSubmit }) => {
       console.log("Response from server:", response.data);
       const { token } = response.data;
 
-      localStorage.setItem("jwtToken", token);
+      sessionStorage.setItem("jwtToken", token);
 
       setIsSubmitted(true);
       onFormSubmit(true);

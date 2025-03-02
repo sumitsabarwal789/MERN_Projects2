@@ -6,7 +6,7 @@ import AutoIncrementFactory from "mongoose-sequence";
 dotenv.config();
 
 mongoose
-  .connect("mongodb+srv://sumitsabarwal5:Sumit1234@cluster0.56ipt.mongodb.net", {
+  .connect(process.env.DB_URL, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
     serverSelectionTimeoutMS: 20000,
@@ -16,17 +16,20 @@ mongoose
 
 const AutoIncrement = AutoIncrementFactory(mongoose);
 
-const userSchema = new mongoose.Schema({
-  firstName: { type: String, required: true },
-  lastName: { type: String, required: true },
-  password: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  isVerified: { type: Boolean, default: false },
-  resetPasswordToken: String,
-  resetPasswordExpiresAt: Date,
-  verificationToken: String,
-  verificationTokenExpiresAt: Date,
-});
+const userSchema = new mongoose.Schema(
+  {
+    firstName: { type: String, required: true },
+    lastName: { type: String, required: true },
+    password: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    isVerified: { type: Boolean, default: false },
+    resetPasswordToken: String,
+    resetPasswordExpiresAt: Date,
+    verificationToken: String,
+    verificationTokenExpiresAt: Date,
+  },
+  { timestamps: true }
+);
 
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();

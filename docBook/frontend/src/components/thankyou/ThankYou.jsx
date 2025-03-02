@@ -1,20 +1,22 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import styled from "styled-components";
-import axios from "axios";
 import { useLocation, useNavigate } from "react-router";
 import { FaCopy } from "react-icons/fa";
 import { IoArrowBackCircleOutline } from "react-icons/io5";
+import emailjs from "@emailjs/browser";
+import { UserContext } from "../../context/UserContext";
 
 const ThankYou = () => {
+  const form = useRef();
   const [showConfetti, setShowConfetti] = useState(true);
-  const [patient, setPatient] = useState(null);
+  const { email, patientName, age, patientNo } = useContext(UserContext);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { paymentId } = location.state || {};
   console.log(paymentId);
-
+  console.log(email);
   const copyToClipboard = () => {
     navigator.clipboard.writeText(paymentId);
     setCopied(true);
@@ -44,114 +46,129 @@ const ThankYou = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  const fetchPatientDetails = async () => {
-    const token = localStorage.getItem("jwtToken");
-
-    if (!token) {
-      setError("No patient available. Please log in.");
+  const sendEmail = () => {
+    if (!email) {
+      console.error("User email is missing, cannot send email.");
       return;
     }
 
-    try {
-      const response = await axios.get("http://localhost:3000/api/patients", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    console.log("Sending email to:", email);
 
-      setPatient(response.data);
-    } catch (error) {
-      setError(
-        error.response?.data?.message || "patient details were not given."
+    emailjs
+      .sendForm("service_xlebmkm", "template_uivog5s", form.current, {
+        publicKey: "wVA7BqmWrXOSlI8ew",
+      })
+      .then(
+        (response) => {
+          console.log("SUCCESS!", response);
+        },
+        (error) => {
+          console.log("FAILED...", error.text);
+        }
       );
-    }
   };
 
   useEffect(() => {
-    fetchPatientDetails();
-  }, []);
+    sendEmail();
+  });
 
   return (
-    <StyledWrapper>
-      <div className="results-summary-container ">
-        {showConfetti && (
-          <div className="confetti">
-            {confettiPieces.map(
-              ({ id, left, animationDelay, animationDuration }) => (
-                <div
-                  key={id}
-                  className="confetti-piece"
-                  style={{
-                    left,
-                    animationDelay,
-                    animationDuration,
-                  }}
-                />
-              )
+    <>
+      <form ref={form} style={{ display: "none" }}>
+        {/* Hidden Form (EmailJS requires a form) */}
+        <input type="text" name="to_name" value={patientName} readOnly />
+        <input type="email" name="to_email" value={email || ""} readOnly />
+        <input type="text" name="patient_no" value={patientNo || ""} readOnly />
+        <input type="text" name="Payment_ID" value={paymentId || ""} readOnly />
+      </form>
+
+      <StyledWrapper>
+        <div className="results-summary-container ">
+          {showConfetti && (
+            <div className="confetti">
+              {confettiPieces.map(
+                ({ id, left, animationDelay, animationDuration }) => (
+                  <div
+                    key={id}
+                    className="confetti-piece"
+                    style={{
+                      left,
+                      animationDelay,
+                      animationDuration,
+                    }}
+                  />
+                )
+              )}
+            </div>
+          )}
+
+          <div className="space-y-2 text-white text-center">
+            <h2 className="heading-primary">Thank You!</h2>
+            <p className="paragraph text-3xl font-bold">
+              Your appointment has been Booked
+            </p>
+
+            {error ? (
+              <p className="text-red-500">{error}</p>
+            ) : email ? (
+              <div className="paragraph text-left">
+                <p>
+                  <span className="text-green-500 font-semibold text-lg">
+                    Patient Name:
+                  </span>{" "}
+                  {patientName}
+                </p>
+                <p>
+                  <span className="text-green-500 font-semibold text-lg">
+                    Patient email:
+                  </span>{" "}
+                  {email}
+                </p>
+                <div className="flex space-x-5">
+                  <p>
+                    <span className="text-green-500 font-semibold text-lg">
+                      Patient Age:
+                    </span>{" "}
+                    {age}
+                  </p>
+                  <p>
+                    <span className="text-green-500 font-semibold text-lg">
+                      Patient No:
+                    </span>{" "}
+                    {patientNo}
+                  </p>
+                </div>
+                <p className="text-white">
+                  <span className="text-green-500 font-semibold text-lg">
+                    Payment ID:
+                  </span>{" "}
+                  {paymentId}{" "}
+                  <FaCopy
+                    className="inline cursor-pointer text-gray-400 hover:text-gray-200 mx-1 mb-1"
+                    onClick={copyToClipboard}
+                  />
+                </p>
+                {copied && (
+                  <p className="text-sm text-green-400 mt-2 transition-opacity duration-300">
+                    ✅ Copied to clipboard!
+                  </p>
+                )}
+                <button
+                  onClick={() => navigate("/")}
+                  type="button"
+                  className="text-white bg-green-600 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-xs px-3 py-1.5 me-2 text-center inline-flex items-center mt-3"
+                >
+                  <IoArrowBackCircleOutline className="w-5 h-5 px-1 text-white" />
+                  Back to Home
+                </button>
+              </div>
+            ) : (
+              <p className="text-gray-400">Loading patient details...</p>
             )}
           </div>
-        )}
-
-        <div className="space-y-2 text-white text-center">
-          <h2 className="heading-primary">Thank You!</h2>
-          <p className="paragraph text-3xl font-bold">
-            Your appointment has been Booked
-          </p>
-
-          {error ? (
-            <p className="text-red-500">{error}</p>
-          ) : patient ? (
-            <div className="paragraph text-left">
-              <p>
-                <span className="text-green-500 font-semibold text-lg">
-                  Patient Name:
-                </span>{" "}
-                {patient.fullname}
-              </p>
-              <div className="flex space-x-5">
-                <p>
-                  <span className="text-green-500 font-semibold text-lg">
-                    Patient Age:
-                  </span>{" "}
-                  {patient.age}
-                </p>
-                <p>
-                  <span className="text-green-500 font-semibold text-lg">
-                    Patient No:
-                  </span>{" "}
-                  {patient.patientNo}
-                </p>
-              </div>
-              <p className="text-white">
-                <span className="text-green-500 font-semibold text-lg">
-                  Payment ID:
-                </span>{" "}
-                {paymentId}{" "}
-                <FaCopy
-                  className="inline cursor-pointer text-gray-400 hover:text-gray-200 mx-1 mb-1"
-                  onClick={copyToClipboard}
-                />
-              </p>
-              {copied && (
-                <p className="text-sm text-green-400 mt-2 transition-opacity duration-300">
-                  ✅ Copied to clipboard!
-                </p>
-              )}
-              <button
-                onClick={() => navigate("/")}
-                type="button"
-                className="text-white bg-green-600 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-xs px-3 py-1.5 me-2 text-center inline-flex items-center mt-3"
-              >
-                <IoArrowBackCircleOutline className="w-5 h-5 px-1 text-white" />
-                Back to Home
-              </button>
-            </div>
-          ) : (
-            <p className="text-gray-400">Loading patient details...</p>
-          )}
         </div>
-      </div>
-    </StyledWrapper>
+      </StyledWrapper>
+    </>
   );
 };
 
