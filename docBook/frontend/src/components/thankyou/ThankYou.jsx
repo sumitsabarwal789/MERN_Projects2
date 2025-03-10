@@ -5,10 +5,13 @@ import { FaCopy } from "react-icons/fa";
 import { IoArrowBackCircleOutline } from "react-icons/io5";
 import emailjs from "@emailjs/browser";
 import { UserContext } from "../../context/UserContext";
+import { useHospitalDoctorStore } from "../store";
 
 const ThankYou = () => {
+  const { hospitalName, doctorName } = useHospitalDoctorStore();
   const form = useRef();
   const [showConfetti, setShowConfetti] = useState(true);
+  const [sentEmail, setSentEmail] = useState(false);
   const { email, patientName, age, patientNo } = useContext(UserContext);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -16,7 +19,6 @@ const ThankYou = () => {
   const navigate = useNavigate();
   const { paymentId } = location.state || {};
   console.log(paymentId);
-  console.log(email);
   const copyToClipboard = () => {
     navigator.clipboard.writeText(paymentId);
     setCopied(true);
@@ -69,8 +71,18 @@ const ThankYou = () => {
   };
 
   useEffect(() => {
-    sendEmail();
-  });
+    if (!sentEmail) {
+      sendEmail();
+      setSentEmail(true);
+
+      // Remove the "sentEmail" message after 4 seconds
+      const timer = setTimeout(() => {
+        setSentEmail(false);
+      }, 8000);
+
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   return (
     <>
@@ -104,8 +116,9 @@ const ThankYou = () => {
 
           <div className="space-y-2 text-white text-center">
             <h2 className="heading-primary">Thank You!</h2>
-            <p className="paragraph text-3xl font-bold">
-              Your appointment has been Booked
+            <p className="paragraph text-3xl font-bold text-wrap">
+              Your appointment has been Booked with {doctorName} at{" "}
+              {hospitalName}
             </p>
 
             {error ? (
@@ -142,7 +155,7 @@ const ThankYou = () => {
                   <span className="text-green-500 font-semibold text-lg">
                     Payment ID:
                   </span>{" "}
-                  {paymentId}{" "}
+                  {paymentId}
                   <FaCopy
                     className="inline cursor-pointer text-gray-400 hover:text-gray-200 mx-1 mb-1"
                     onClick={copyToClipboard}
@@ -161,6 +174,16 @@ const ThankYou = () => {
                   <IoArrowBackCircleOutline className="w-5 h-5 px-1 text-white" />
                   Back to Home
                 </button>
+
+                {sentEmail && (
+                  <div
+                    className="mt-4
+                "
+                  >
+                    A mail has been sent to your emailID with your Booking
+                    Details ✅
+                  </div>
+                )}
               </div>
             ) : (
               <p className="text-gray-400">Loading patient details...</p>
