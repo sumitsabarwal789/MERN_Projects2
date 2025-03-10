@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router";
+import { useHospitalDoctorStore } from "../store";
 
 export default function ValueData() {
   const [data, setData] = useState(null);
   const navigate = useNavigate();
-
+  const { setHospitalName } = useHospitalDoctorStore();
   const getDataFromServer = async () => {
     try {
       const response = await axios.get("http://localhost:3000/api/data");
@@ -53,11 +54,12 @@ export default function ValueData() {
                     Pin: {hospital.pin_code} Contact: {hospital.mobile_number}
                   </p>
                   <button
-                    onClick={() =>
+                    onClick={() => {
+                      setHospitalName(hospital.facility_name);
                       navigate("/doctors", {
                         state: { hospitalName: hospital.facility_name },
-                      })
-                    }
+                      });
+                    }}
                     className="inline-flex items-center px-3 py-2 text-sm font-medium text-center text-white bg-green-600 rounded-lg hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-blue-300  dark:focus:ring-green-800"
                   >
                     Check available Doctors

@@ -83,6 +83,7 @@ export const UserProvider = ({ children }) => {
     };
     getDataFromServer();
   }, []);
+
   return (
     <UserContext.Provider
       value={{

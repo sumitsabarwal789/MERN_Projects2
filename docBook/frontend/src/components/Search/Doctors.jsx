@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import Accordion from "./Accordian";
 import Error from "../../utilities/Error";
-import ThankYou from "../thankyou/ThankYou";
+import { useHospitalDoctorStore } from "../store";
 
 export default function Doctors() {
+  const { setDoctorName } = useHospitalDoctorStore();
   const location = useLocation();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -66,36 +67,35 @@ export default function Doctors() {
     }));
   };
   return (
-    <div className="text-white p-5 px-10 pt-20 bg-gray-900 ">
+    <div className="text-white p-5 px-10 pt-20 bg-gray-900 h-[65rem] ">
       <h2 className="text-3xl font-bold mb-4">
         List of available doctors in {hospitalName}:
       </h2>
-      {error && <p className="text-red-500 font-semibold">{error}</p>}
       {data ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.isArray(data[hospitalDoctor]) ? (
-            data[hospitalDoctor].map((hospital) => (
+            data[hospitalDoctor].map((doctors) => (
               <div
-                key={hospital.id}
+                key={doctors.id}
                 className="max-w-sm bg-white border border-gray-200 rounded-lg dark:bg-gray-800 dark:border-gray-700 shadow-lg shadow-gray-500"
               >
                 <img
                   className="rounded-t-lg w-full h-40 object-cover"
                   src={"/image1.png"}
-                  alt={hospital.name}
+                  alt={doctors.name}
                 />
                 <div className="p-5">
                   <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                    {hospital.name}
+                    {doctors.name}
                   </h5>
                   <p className="mb-3 font-bold text-gray-700 dark:text-gray-400">
-                    {hospital.specialization}
+                    {doctors.specialization}
                   </p>
                   <p className="mb-3 font-bold text-gray-700 dark:text-gray-400">
-                    <span>Fee : </span> &#8377; {hospital.fee}
+                    <span>Fee : </span> &#8377; {doctors.fee}
                   </p>
                   <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">
-                    Qualification: {hospital.qualification}
+                    Qualification: {doctors.qualification}
                   </p>
 
                   <Accordion onFormSubmit={setIsSubmitted} />
@@ -103,13 +103,13 @@ export default function Doctors() {
                   {/* Timing Selection */}
                   <p className="mb-3 font-normal text-gray-700 dark:text-gray-400 flex items-center">
                     Timings:
-                    {hospital.timings?.map((time, idx) => (
+                    {doctors.timings?.map((time, idx) => (
                       <span
                         key={idx}
-                        onClick={() => handleSelectTiming(hospital.id, time)} // Only update this doctor
+                        onClick={() => handleSelectTiming(doctors.id, time)} // Only update this doctor
                         className={`border border-white mx-1 p-1 text-sm rounded cursor-pointer transition 
                           ${
-                            selectedTimings[hospital.id] === time
+                            selectedTimings[doctors.id] === time
                               ? "bg-green-600 text-white"
                               : "hover:bg-green-600"
                           }`}
@@ -123,14 +123,15 @@ export default function Doctors() {
                   {user ? (
                     <button
                       className={`inline-flex items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
-                        selectedTimings[hospital.id] && isSubmitted // Check if a timing is selected for this doctor
+                        selectedTimings[doctors.id] && isSubmitted // Check if a timing is selected for this doctor
                           ? "bg-green-600 hover:bg-green-800 text-white"
                           : "bg-gray-500 cursor-not-allowed"
                       }`}
-                      disabled={!selectedTimings[hospital.id] || !isSubmitted}
+                      disabled={!selectedTimings[doctors.id] || !isSubmitted}
                       onClick={() => {
+                        setDoctorName(doctors.name);
                         navigate("/payment", {
-                          state: { amount: hospital.fee },
+                          state: { amount: doctors.fee },
                         });
                       }}
                     >

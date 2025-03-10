@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import axios from "axios";
 import { MdOutlineKeyboardArrowDown } from "react-icons/md";
 import { GreenAlert } from "../../utilities/Alert";
+import { UserContext } from "../../context/UserContext";
 
 const Accordion = ({ onFormSubmit }) => {
   const [patientData, setPatientData] = useState({
@@ -9,7 +10,7 @@ const Accordion = ({ onFormSubmit }) => {
     age: "",
     contact: "",
   });
-
+  const { email } = useContext(UserContext);
   const [openIndex, setOpenIndex] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -105,7 +106,7 @@ const Accordion = ({ onFormSubmit }) => {
                       className="border border-gray-300 bg-gray-900 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
                       placeholder="21"
                       required
-                      min="0" // ✅ Prevents negative input
+                      min="0"
                     />
                   </div>
                   <div>
@@ -124,22 +125,25 @@ const Accordion = ({ onFormSubmit }) => {
                   </div>
                 </div>
 
-                {/* ✅ Success Message */}
+                {/*  Success Message */}
                 {isSubmitted && showAlert ? (
                   <GreenAlert
                     successText="Details Updated. Now click on Book to confirm your appointment."
-                    onClose={() => setShowAlert(false)} // ✅ Fixed error
+                    onClose={() => setShowAlert(false)}
                   />
                 ) : (
                   <button
+                    disabled={!email}
                     type="submit"
-                    className="w-full text-white bg-green-600 hover:bg-green-800 font-medium rounded-lg text-sm px-5 py-2.5"
+                    className={`w-full text-white bg-green-600 hover:bg-green-800 font-medium rounded-lg text-sm px-5 py-2.5 ${
+                      !email ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
                   >
                     Submit
                   </button>
                 )}
 
-                {/* ❌ Show error message if submission fails */}
+                {/*  Show error message if submission fails */}
                 {errorMessage && (
                   <p className="text-red-500 mt-2">{errorMessage}</p>
                 )}
