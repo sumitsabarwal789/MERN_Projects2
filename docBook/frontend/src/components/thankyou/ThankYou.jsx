@@ -92,6 +92,18 @@ const ThankYou = () => {
         <input type="email" name="to_email" value={email || ""} readOnly />
         <input type="text" name="patient_no" value={patientNo || ""} readOnly />
         <input type="text" name="Payment_ID" value={paymentId || ""} readOnly />
+        <input
+          type="text"
+          name="doctor_name"
+          value={doctorName || ""}
+          readOnly
+        />
+        <input
+          type="text"
+          name="hospital_name"
+          value={hospitalName || ""}
+          readOnly
+        />
       </form>
 
       <StyledWrapper>
