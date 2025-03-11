@@ -78,7 +78,7 @@ function Home() {
       <div className="flex  items-center justify-center mt-10">
         <div className="w-max">
           <h1
-            className={`${styles.typingText} overflow-hidden whitespace-nowrap border-r-4 border-r-white pr-5 text-5xl text-white font-bold`}
+            className={`${styles.typingText} overflow-hidden whitespace-nowrap border-r-4 border-r-white text-2xl lg:pr-5 lg:text-5xl text-white font-bold`}
           >
             Simplifying Healthcare for{" "}
             <span className="text-green-600">You</span>
