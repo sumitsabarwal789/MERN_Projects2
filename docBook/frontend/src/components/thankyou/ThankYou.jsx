@@ -13,7 +13,6 @@ const ThankYou = () => {
   const selectedTime = useHospitalDoctorStore((state) =>
     state.getSelectedTime(doctorId)
   );
-
   const form = useRef();
   const [showConfetti, setShowConfetti] = useState(true);
   const [sentEmail, setSentEmail] = useState(false);
@@ -27,8 +26,6 @@ const ThankYou = () => {
   const copyToClipboard = () => {
     navigator.clipboard.writeText(paymentId);
     setCopied(true);
-
-    // Hide message after 2 seconds
     setTimeout(() => {
       setCopied(false);
     }, 2000);
@@ -89,6 +86,15 @@ const ThankYou = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const hasReloaded = sessionStorage.getItem("hasReloaded");
+
+    if (!hasReloaded) {
+      sessionStorage.setItem("hasReloaded", "true");
+      window.location.reload();
+    }
+  }, []);
+
   return (
     <>
       <form ref={form} style={{ display: "none" }}>
@@ -97,6 +103,8 @@ const ThankYou = () => {
         <input type="email" name="to_email" value={email || ""} readOnly />
         <input type="text" name="patient_no" value={patientNo || ""} readOnly />
         <input type="text" name="Payment_ID" value={paymentId || ""} readOnly />
+        <input type="text" name="date" value={passDate || ""} readOnly />
+        <input type="text" name="time" value={selectedTime || ""} readOnly />
         <input
           type="text"
           name="doctor_name"

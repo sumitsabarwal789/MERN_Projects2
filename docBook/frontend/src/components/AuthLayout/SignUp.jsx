@@ -4,6 +4,7 @@ import axios from "axios";
 import { NavLink, useNavigate } from "react-router";
 import { GreenAlert } from "../../utilities/Alert";
 import Loader from "../../utilities/Loader";
+import { Eye, EyeOff } from "lucide-react";
 
 function SignUp() {
   const [userData, setUserData] = useState({
@@ -13,9 +14,10 @@ function SignUp() {
     email: "",
   });
   const navigate = useNavigate();
-  const [error, setError] = useState(""); // Manage error state
+  const [error, setError] = useState("");
   const [showAlert, setShowAlert] = useState(false);
-  const [loading, setLoading] = useState(false); // Loading state
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -24,7 +26,7 @@ function SignUp() {
 
   const sendDataToServer = async (e) => {
     e.preventDefault();
-    setLoading(true); // Show loader immediately
+    setLoading(true);
     try {
       const response = await axios.post(
         "http://localhost:3000/api/user/signUp",
@@ -75,7 +77,7 @@ function SignUp() {
                         First Name
                       </label>
                       <input
-                        className="border p-2 shadow-md dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300 text-sm"
+                        className="border p-2 shadow-md dark:text-black dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300 text-sm"
                         name="firstName"
                         onChange={handleInputChange}
                         value={userData.firstName}
@@ -89,7 +91,7 @@ function SignUp() {
                         Last Name
                       </label>
                       <input
-                        className="border p-2 shadow-md dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300 text-sm"
+                        className="border p-2 shadow-md dark:text-black dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300 text-sm"
                         name="lastName"
                         onChange={handleInputChange}
                         value={userData.lastName}
@@ -107,7 +109,7 @@ function SignUp() {
                       Email
                     </label>
                     <input
-                      className="border p-2 text-sm shadow-md  dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
+                      className="border p-2 text-sm shadow-md  dark:text-black dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
                       name="email"
                       onChange={handleInputChange}
                       value={userData.email}
@@ -116,19 +118,26 @@ function SignUp() {
                       type="email"
                     />
                   </div>
-                  <div>
+                  <div className="relative">
                     <label className="block mb-2 text-md dark:text-gray-300">
                       Password
                     </label>
                     <input
-                      className="border p-2 text-sm shadow-md  dark:text-gray-300 dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
+                      className="border p-2 text-sm shadow-md dark:text-black dark:border-gray-700 border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 transition transform hover:scale-105 duration-300"
                       name="password"
                       onChange={handleInputChange}
                       value={userData.password}
                       required
-                      placeholder=" "
-                      type="password"
+                      placeholder="Enter your password"
+                      type={showPassword ? "text" : "password"}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-9 text-gray-500 hover:text-gray-700 mt-[6px]"
+                    >
+                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </button>
                   </div>
                   <button
                     className="w-full p-2 mt-4 text-white bg-gradient-to-r to-[#28783C] from-green-500 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center"
@@ -181,7 +190,7 @@ function SignUp() {
           </div>
         </div>
         <div className="logo">
-          <h1 className="text-white text-7xl hidden md:block text-center md:mt-28 sm:mx-20 md:mr-28 lg:mr-48">
+          <h1 className="text-white text-7xl hidden lg:block text-center md:mt-28 sm:mx-20 md:mr-28 lg:mr-48">
             Sign Up to{" "}
             <span className="bg-gradient-to-r to-[#28783C] from-green-500 bg-clip-text text-transparent">
               DocBook
