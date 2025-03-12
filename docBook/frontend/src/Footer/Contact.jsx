@@ -1,0 +1,75 @@
+import {
+  FaPhoneAlt,
+  FaEnvelope,
+  FaMapMarkerAlt,
+  FaFacebook,
+  FaTwitter,
+  FaInstagram,
+  FaLinkedin,
+} from "react-icons/fa";
+import { NavLink } from "react-router";
+
+const ContactUs = () => {
+  return (
+    <div className="bg-gray-900 py-10 px-6 md:px-12 lg:px-24 pt-28 h-screen ">
+      <div className="max-w-3xl mx-auto  p-8 rounded-2xl shadow-lg bg-gray-900 border border-gray-600">
+        <h2 className="text-3xl font-bold text-gray-300 text-center mb-6">
+          Contact Us
+        </h2>
+
+        <div className="space-y-6">
+          <div className="flex items-center space-x-4">
+            <FaMapMarkerAlt className="text-green-600 text-xl" />
+            <p className="text-gray-300">
+              ICFAI University, Malki Shillong, Meghalaya, 793001
+            </p>
+          </div>
+
+          <div className="flex items-center space-x-4">
+            <FaPhoneAlt className="text-green-600 text-xl" />
+            <p className="text-gray-300">+91 1234567890</p>
+          </div>
+
+          <div className="flex items-center space-x-4">
+            <FaEnvelope className="text-green-600 text-xl" />
+            <p className="text-gray-300">support@docbook.com</p>
+          </div>
+
+          <div className="text-gray-300">
+            <p>
+              <strong>Support Hours:</strong>
+            </p>
+            <p>Monday - Friday: 9:00 AM - 6:00 PM (EST)</p>
+            <p>Saturday - Sunday: 10:00 AM - 4:00 PM (EST)</p>
+          </div>
+
+          <div className="flex justify-center space-x-6 text-green-600 text-2xl">
+            <a href="#" aria-label="Facebook">
+              <FaFacebook />
+            </a>
+            <a href="#" aria-label="Twitter">
+              <FaTwitter />
+            </a>
+            <a href="#" aria-label="Instagram">
+              <FaInstagram />
+            </a>
+            <a href="#" aria-label="LinkedIn">
+              <FaLinkedin />
+            </a>
+          </div>
+
+          <div className="text-center mt-2">
+            <NavLink
+              to={"/search"}
+              className="bg-green-600 text-white px-6 py-3 rounded-full shadow-md hover:bg-green-700 transition"
+            >
+              Book an Appointment
+            </NavLink>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ContactUs;

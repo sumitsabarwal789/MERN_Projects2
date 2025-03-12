@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { IoMdContact } from "react-icons/io";
 import SearchBar from "./SearchBar";
 import { UserContext } from "../../context/UserContext";
@@ -8,6 +8,7 @@ function DropdownMenu() {
   const { email, firstName, lastName } = useContext(UserContext);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const navigate = useNavigate();
 
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
@@ -46,7 +47,11 @@ function DropdownMenu() {
         aria-expanded={dropdownOpen}
       >
         <span className="sr-only">Open user menu</span>
-        <IoMdContact className="w-8 h-8 rounded-full fill-green-500" />
+        {email ? (
+          <IoMdContact className="w-8 h-8 rounded-full fill-green-500" />
+        ) : (
+          <IoMdContact className="w-8 h-8 rounded-full fill-red-500" />
+        )}
       </button>
 
       {dropdownOpen && (
@@ -68,40 +73,53 @@ function DropdownMenu() {
               No user data available.
             </p>
           )}
-          <ul className="py-2" aria-labelledby="user-menu-button">
+          <ul className="py-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
             <li>
               <NavLink
                 to="/search"
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
+                className="block px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition"
               >
-                Search
+                🔍 Search
               </NavLink>
             </li>
             <li>
-              <NavLink
-                to="/settings"
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
+              <button
+                disabled={!email}
+                onClick={() => navigate("/settings")}
+                className={`block w-full px-4 py-2 text-sm font-medium rounded-md transition ${
+                  !email
+                    ? "text-gray-400 bg-gray-100 dark:bg-gray-700 cursor-not-allowed opacity-50"
+                    : "text-white bg-gray-600 hover:bg-gray-700 dark:bg-gray-500 dark:hover:bg-gray-600"
+                }`}
               >
-                Settings
-              </NavLink>
+                ⚙️ Settings
+              </button>
             </li>
             <li>
-              <NavLink
-                to="/signup"
-                className={({ isActive }) =>
-                  `block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 
-                  dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white 
-                  ${isActive ? "font-bold" : ""}`
-                }
+              <button
+                disabled={email}
+                onClick={() => navigate("/signup")}
+                className={`block w-full px-4 py-2 text-sm font-medium rounded-md transition ${
+                  email
+                    ? "text-gray-400 bg-gray-100 dark:bg-gray-700 cursor-not-allowed opacity-50"
+                    : "text-white bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600"
+                }`}
               >
-                SignUp
-              </NavLink>
+                ✨ Sign Up
+              </button>
             </li>
-            <li
-              onClick={handleLogout}
-              className="block px-4 py-2 text-sm text-gray-700 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
-            >
-              Logout
+            <li>
+              <button
+                disabled={!email}
+                onClick={handleLogout}
+                className={`block w-full px-4 py-2 text-sm font-medium rounded-md transition ${
+                  !email
+                    ? "text-gray-400 bg-gray-100 dark:bg-gray-700 cursor-not-allowed opacity-50"
+                    : "text-white bg-gray-600 hover:bg-gray-700 dark:bg-gray-500 dark:hover:bg-gray-600 hover:text-red-500"
+                }`}
+              >
+                🚪 Logout
+              </button>
             </li>
           </ul>
         </div>

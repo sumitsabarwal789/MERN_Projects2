@@ -55,9 +55,9 @@ function Footer() {
                   </a>
                 </li>
                 <li className="mb-4">
-                  <a href="#" className="hover:underline">
+                  <NavLink to={"/contacts"} className="hover:underline">
                     Contact Us
-                  </a>
+                  </NavLink>
                 </li>
               </ul>
             </div>
