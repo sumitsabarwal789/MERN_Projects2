@@ -8,7 +8,12 @@ import { UserContext } from "../../context/UserContext";
 import { useHospitalDoctorStore } from "../store";
 
 const ThankYou = () => {
-  const { hospitalName, doctorName } = useHospitalDoctorStore();
+  const { hospitalName, doctorName, passDate, doctorId } =
+    useHospitalDoctorStore();
+  const selectedTime = useHospitalDoctorStore((state) =>
+    state.getSelectedTime(doctorId)
+  );
+
   const form = useRef();
   const [showConfetti, setShowConfetti] = useState(true);
   const [sentEmail, setSentEmail] = useState(false);
@@ -161,6 +166,17 @@ const ThankYou = () => {
                       Patient No:
                     </span>{" "}
                     {patientNo}
+                  </p>
+                  <p>
+                    <span className="text-green-500 font-semibold text-lg">
+                      Date:
+                    </span>{" "}
+                    {passDate}{" "}
+                    <span className="text-green-500 font-semibold text-lg">
+                      {" "}
+                      Time:{" "}
+                    </span>{" "}
+                    {selectedTime}
                   </p>
                 </div>
                 <p className="text-white">

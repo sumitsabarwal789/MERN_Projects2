@@ -4,16 +4,17 @@ import { useLocation, useNavigate } from "react-router";
 import Accordion from "./Accordian";
 import Error from "../../utilities/Error";
 import { useHospitalDoctorStore } from "../store";
+import NextThreeDaysPicker from "./Date";
 
 export default function Doctors() {
-  const { setDoctorName } = useHospitalDoctorStore();
+  const { setDoctorName, selectedTime, setSelectedTime, setDoctorId } =
+    useHospitalDoctorStore();
   const location = useLocation();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [selectedTimings, setSelectedTimings] = useState({});
   const [hospitalDoctor, setHospitalDoctor] = useState("");
   const { hospitalName } = location.state || {};
 
@@ -59,15 +60,8 @@ export default function Doctors() {
     getDataFromServer();
   }, []);
 
-  // Handle timing selection for each doctor
-  const handleSelectTiming = (doctorId, time) => {
-    setSelectedTimings((prevTimings) => ({
-      ...prevTimings,
-      [doctorId]: time, // Store the selected time for this specific doctor
-    }));
-  };
   return (
-    <div className="text-white p-5 px-10 pt-20 bg-gray-900 h-[65rem] ">
+    <div className="text-white p-5 px-10 pt-20 bg-gray-900 py-10 ">
       <h2 className="text-3xl font-bold mb-4">
         List of available doctors in {hospitalName}:
       </h2>
@@ -100,16 +94,17 @@ export default function Doctors() {
 
                   <Accordion onFormSubmit={setIsSubmitted} />
 
+                  <NextThreeDaysPicker />
                   {/* Timing Selection */}
-                  <p className="mb-3 font-normal text-gray-700 dark:text-gray-400 flex items-center">
+                  <p className="mb-3 font-normal text-gray-700 dark:text-gray-400 flex items-center mt-5">
                     Timings:
                     {doctors.timings?.map((time, idx) => (
                       <span
                         key={idx}
-                        onClick={() => handleSelectTiming(doctors.id, time)} // Only update this doctor
+                        onClick={() => setSelectedTime(doctors.id, time)}
                         className={`border border-white mx-1 p-1 text-sm rounded cursor-pointer transition 
                           ${
-                            selectedTimings[doctors.id] === time
+                            selectedTime[doctors.id] === time
                               ? "bg-green-600 text-white"
                               : "hover:bg-green-600"
                           }`}
@@ -123,12 +118,13 @@ export default function Doctors() {
                   {user ? (
                     <button
                       className={`inline-flex items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
-                        selectedTimings[doctors.id] && isSubmitted // Check if a timing is selected for this doctor
+                        selectedTime[doctors.id] && isSubmitted // Check if a timing is selected for this doctor
                           ? "bg-green-600 hover:bg-green-800 text-white"
                           : "bg-gray-500 cursor-not-allowed"
                       }`}
-                      disabled={!selectedTimings[doctors.id] || !isSubmitted}
+                      disabled={!selectedTime[doctors.id] || !isSubmitted}
                       onClick={() => {
+                        setDoctorId(doctors.id);
                         setDoctorName(doctors.name);
                         navigate("/payment", {
                           state: { amount: doctors.fee },
