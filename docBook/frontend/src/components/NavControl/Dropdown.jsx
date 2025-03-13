@@ -30,7 +30,7 @@ function DropdownMenu() {
   const handleLogout = () => {
     localStorage.removeItem("jwtToken");
     setDropdownOpen(false);
-    window.location.reload(); // Refresh the page to clear state
+    window.location.reload();
   };
 
   return (
@@ -69,9 +69,7 @@ function DropdownMenu() {
               </span>
             </div>
           ) : (
-            <p className="px-4 py-2 text-sm text-red-500">
-              No user data available.
-            </p>
+            <p className="px-4 py-2 text-sm text-red-500">Please Login.</p>
           )}
           <ul className="py-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
             <li>

@@ -12,6 +12,8 @@ import Licensing from "../Footer/License";
 import AboutDocBook from "../Footer/About";
 import Blog from "../Footer/Blog";
 import ContactUs from "../Footer/Contact";
+import Confirm from "../screens/Confirm";
+import Room from "../screens/Room";
 
 function AuthLayout() {
   return (
@@ -35,6 +37,10 @@ function AuthLayout() {
         <Route path="/about" element={<AboutDocBook />} />
         <Route path="/blog" element={<Blog />} />
         <Route path="/contacts" element={<ContactUs />} />
+
+        {/* Routes for Video chat */}
+        <Route path="/confirm" element={<Confirm />} />
+        <Route path="/room/:roomId" element={<Room />} />
       </Routes>
     </>
   );

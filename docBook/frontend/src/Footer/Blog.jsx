@@ -5,12 +5,10 @@ export default function Blog() {
   return (
     <div className="bg-gray-900 flex justify-center items-center min-h-screen pt-24">
       <div className="w-full max-w-6xl mx-auto">
-        {/* Blog Heading */}
         <h1 className="text-gray-300 text-3xl text-center pb-8 font-bold">
           Blogs :
         </h1>
 
-        {/* Responsive Blog Cards */}
         <div className="flex flex-wrap justify-center gap-6">
           <BlogCard
             heading={"Variety of Hospitals to Choose From"}

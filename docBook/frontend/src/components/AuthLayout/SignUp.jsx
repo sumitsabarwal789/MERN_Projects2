@@ -39,27 +39,25 @@ function SignUp() {
         navigate("/SignIn");
       }, 3000);
 
-      // Clear the form and error state on success
       setUserData({
         firstName: "",
         lastName: "",
         password: "",
         email: "",
       });
-      setError(""); // Clear error on successful response
+      setError("");
     } catch (error) {
       console.error("Error sending data to the server:", error);
 
-      // Extract the error message from the server's response
       setError(error.response?.data?.message || "User already exists!");
     } finally {
-      setLoading(false); // Hide loader once the request completes
+      setLoading(false);
     }
   };
 
   return (
     <>
-      <section className="pt-20 bg-gray-900 flex ">
+      <section className="pt-20 bg-gray-900 flex h-screen">
         <div className="flex justify-start items-start h-full w-full md:mt-8 md:ml-20 pb-20">
           <div className="grid gap-4">
             <section

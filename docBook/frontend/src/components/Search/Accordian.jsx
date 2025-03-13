@@ -14,7 +14,7 @@ const Accordion = ({ onFormSubmit }) => {
   const [openIndex, setOpenIndex] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
-  const [showAlert, setShowAlert] = useState(false); // ✅ Fixed: Added state for alert
+  const [showAlert, setShowAlert] = useState(false);
 
   const toggleAccordion = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -25,7 +25,7 @@ const Accordion = ({ onFormSubmit }) => {
 
     setPatientData({
       ...patientData,
-      [name]: name === "age" ? Math.max(0, Number(value)) : value, // ✅ Prevent negative age
+      [name]: name === "age" ? Math.max(0, Number(value)) : value,
     });
   };
 
@@ -46,7 +46,7 @@ const Accordion = ({ onFormSubmit }) => {
 
       setIsSubmitted(true);
       onFormSubmit(true);
-      setShowAlert(true); // ✅ Show alert on success
+      setShowAlert(true);
     } catch (error) {
       console.error("Error sending data to the server:", error);
       setErrorMessage("Failed to submit. Please try again.");
