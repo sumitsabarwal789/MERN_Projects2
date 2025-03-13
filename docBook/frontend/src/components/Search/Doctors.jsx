@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
-import { useLocation, useNavigate } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import Accordion from "./Accordian";
 import Error from "../../utilities/Error";
 import { useHospitalDoctorStore } from "../store";
 import NextThreeDaysPicker from "./Date";
+import { UserContext } from "../../context/UserContext";
 
 export default function Doctors() {
   const { setDoctorName, selectedTime, setSelectedTime, setDoctorId } =
     useHospitalDoctorStore();
+  const { email } = useContext(UserContext);
   const location = useLocation();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -46,7 +48,6 @@ export default function Doctors() {
     fetchUserDetails();
   }, []);
 
-  // Fetch doctors data on component mount
   useEffect(() => {
     const getDataFromServer = async () => {
       try {
@@ -117,8 +118,8 @@ export default function Doctors() {
                   {/* Book Appointment Button */}
                   {user ? (
                     <button
-                      className={`inline-flex items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
-                        selectedTime[doctors.id] && isSubmitted // Check if a timing is selected for this doctor
+                      className={`inline-flex w-full justify-center items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
+                        selectedTime[doctors.id] && isSubmitted
                           ? "bg-green-600 hover:bg-green-800 text-white"
                           : "bg-gray-500 cursor-not-allowed"
                       }`}
@@ -149,10 +150,24 @@ export default function Doctors() {
                       </svg>
                     </button>
                   ) : (
-                    <p className="text-red-500 font-semibold mt-2">
+                    <p className="text-red-500 font-semibold mt-4 text-center">
                       Please log in to book an appointment.
                     </p>
                   )}
+                </div>
+                <div className="text-center font-bold">Or</div>
+                <div className="text-gray-300 p-2 text-center">
+                  <button
+                    onClick={() => email && navigate("/confirm")}
+                    className={` ${
+                      email
+                        ? "hover:underline cursor-pointer"
+                        : "cursor-not-allowed"
+                    }`}
+                    disabled={!email} // Optional: prevents clicking when email is falsy
+                  >
+                    Request a One on One Online Consultancy ?
+                  </button>
                 </div>
               </div>
             ))

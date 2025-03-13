@@ -1,21 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router"; // Import useNavigate
-import ThankYou from "../thankyou/ThankYou";
+import { useLocation, useNavigate } from "react-router";
 
 export default function Checkout() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate(); // Initialize navigate
-  const amount = location.state?.amount || 500; // Safe fallback value
+  const navigate = useNavigate();
+  const amount = location.state?.amount || 500;
   const currency = "INR";
   const receiptId = "qwsaq1";
 
-  // Automatically open modal when component loads
   useEffect(() => {
     setIsOpen(true);
   }, []);
-
-  const closeModal = () => setIsOpen(false);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -131,13 +127,6 @@ export default function Checkout() {
                   Cancel
                 </button>
               </div>
-
-              {/* {paymentId && (
-                <div className="mt-4 text-center text-green-600 font-semibold ">
-                  Payment ID: <span className="text-black">{paymentId}</span>
-                  <ThankYou paymentId={paymentId} />
-                </div>
-              )} */}
             </div>
           </div>
         </div>

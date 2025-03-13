@@ -1,7 +1,15 @@
-import React, { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect, useContext } from "react";
 import axios from "axios";
+import { io } from "socket.io-client";
+import { useMemo } from "react";
 
 export const UserContext = createContext();
+export const SocketContext = createContext();
+
+export const useSocket = () => {
+  const socket = useContext(SocketContext);
+  return socket;
+};
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -9,6 +17,8 @@ export const UserProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [patient, setPatient] = useState(null);
   const [doctorsData, setDoctorsData] = useState(null);
+
+  const socket = useMemo(() => io("http://localhost:3000"), []);
 
   useEffect(() => {
     const fetchUserDetails = async () => {
@@ -30,7 +40,7 @@ export const UserProvider = ({ children }) => {
         );
 
         // console.log("Fetched User Data:", response.data);
-        setUser(response.data || null); // Ensure default value if API response is missing
+        setUser(response.data || null);
       } catch (err) {
         setError(
           err.response?.data?.message || "Failed to fetch user details."
@@ -85,17 +95,20 @@ export const UserProvider = ({ children }) => {
   }, []);
 
   return (
-    <UserContext.Provider
-      value={{
-        email: user?.email || "",
-        firstName: user?.firstName || "",
-        lastName: user?.lastName || "",
-        patientName: patient?.fullname || "",
-        age: patient?.age || "",
-        patientNo: patient?.patientNo || "",
-      }}
-    >
-      {children}
-    </UserContext.Provider>
+    <SocketContext.Provider value={socket}>
+      <UserContext.Provider
+        value={{
+          email: user?.email || "",
+          firstName: user?.firstName || "",
+          lastName: user?.lastName || "",
+          patientName: patient?.fullname || "",
+          age: patient?.age || "",
+          patientNo: patient?.patientNo || "",
+          room: 1,
+        }}
+      >
+        {children}
+      </UserContext.Provider>
+    </SocketContext.Provider>
   );
 };

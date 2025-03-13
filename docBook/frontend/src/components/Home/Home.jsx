@@ -17,7 +17,7 @@ function Home() {
           </h1>
           <p className="mb-8 text-lg font-normal  lg:text-xl   text-white">
             Find the right <span className="font-bold">doctor, {""}</span>
-            Book appointments instantly, Health made hassle-free with Dochub.
+            Book appointments instantly, Health made hassle-free with DocBook.
           </p>
           <div className="check-list pb-10  space-y-3">
             <p className="flex text-white ">
