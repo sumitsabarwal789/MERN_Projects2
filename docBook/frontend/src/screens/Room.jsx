@@ -1,12 +1,15 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useSocket } from "../context/UserContext";
 import peer from "../service/peer";
+import Loader from "../utilities/Loader";
 
 export default function Room() {
   const socket = useSocket();
   const [remoteSocketId, setRemoteSocketId] = useState(null);
   const [myStream, setMyStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isdisabled, setIsDisabled] = useState(false);
 
   const myVideoRef = useRef();
   const remoteVideoRef = useRef();
@@ -29,26 +32,40 @@ export default function Room() {
   }, []);
 
   const handleCallUser = useCallback(async () => {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
-      video: true,
-    });
-    setMyStream(stream);
-    const offer = await peer.getOffer();
-    socket.emit("user:call", { to: remoteSocketId, offer });
-  }, [remoteSocketId, socket]);
-
-  const handleIncomingCall = useCallback(
-    async ({ from, offer }) => {
-      setRemoteSocketId(from);
+    try {
+      setIsLoading(true); // Start loading
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
         video: true,
       });
       setMyStream(stream);
-      console.log(`Incoming Call`, from, offer);
-      const ans = await peer.getAnswer(offer);
-      socket.emit("call:accepted", { to: from, ans });
+      const offer = await peer.getOffer();
+      socket.emit("user:call", { to: remoteSocketId, offer });
+    } catch (error) {
+      console.error("Error getting user media:", error);
+    } finally {
+      setIsLoading(false); // Stop loading
+    }
+  }, [remoteSocketId, socket]);
+
+  const handleIncomingCall = useCallback(
+    async ({ from, offer }) => {
+      try {
+        setIsLoading(true); // Start loading
+        setRemoteSocketId(from);
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: true,
+        });
+        setMyStream(stream);
+        console.log(`Incoming Call`, from, offer);
+        const ans = await peer.getAnswer(offer);
+        socket.emit("call:accepted", { to: from, ans });
+      } catch (error) {
+        console.error("Error handling incoming call:", error);
+      } finally {
+        setIsLoading(false); // Stop loading
+      }
     },
     [socket]
   );
@@ -66,6 +83,7 @@ export default function Room() {
       peer.setLocalDescription(ans);
       console.log("Call Accepted!");
       sendStreams();
+      setIsDisabled(true);
     },
     [sendStreams]
   );
@@ -132,6 +150,14 @@ export default function Room() {
           <span className="text-xl text-green-600 font-bold">Status: </span>{" "}
           {remoteSocketId ? "Connected" : "No one in room"}
         </h4>
+
+        {/* Loading Indicator */}
+        {isLoading && (
+          <div className="text-center text-yellow-400 my-4 text-lg">
+            Loading... Please wait.
+          </div>
+        )}
+
         <div className="flex flex-col lg:flex-row w-full justify-between mt-10 lg:space-x-6">
           <div className="flex justify-center flex-col space-y-2">
             <h1 className="text-center">My Stream</h1>
@@ -152,21 +178,25 @@ export default function Room() {
           </div>
         </div>
 
-        <div className="py-6 space-x-4 ">
+        <div className="py-6 space-x-4">
           {myStream && (
             <button
               className="bg-green-600 hover:bg-green-700 text-white rounded-md px-2 py-1"
               onClick={sendStreams}
+              disabled={isLoading}
             >
-              Send Stream
+              {isLoading ? <Loader /> : "Send Stream"}
             </button>
           )}
           {remoteSocketId && (
             <button
-              className="bg-green-600 hover:bg-green-700 text-white rounded-md px-2 py-1"
+              className={`bg-green-600 hover:bg-green-700 text-white rounded-md px-2 py-1 ${
+                isdisabled ? "opacity-50 cursor-not-allowed" : ""
+              }`}
               onClick={handleCallUser}
+              disabled={isLoading || isdisabled}
             >
-              Call
+              {isLoading ? <Loader /> : "Call"}
             </button>
           )}
         </div>

@@ -57,7 +57,7 @@ function SignUp() {
 
   return (
     <>
-      <section className="pt-20 bg-gray-900 flex h-screen">
+      <section className="py-40 lg:py-20 bg-gray-900 flex h-full ">
         <div className="flex justify-start items-start h-full w-full md:mt-8 md:ml-20 pb-20">
           <div className="grid gap-4">
             <section
