@@ -2,6 +2,8 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useSocket } from "../context/UserContext";
 import peer from "../service/peer";
 import Loader from "../utilities/Loader";
+import { HiSpeakerXMark } from "react-icons/hi2";
+import { HiSpeakerWave } from "react-icons/hi2";
 
 export default function Room() {
   const socket = useSocket();
@@ -10,9 +12,18 @@ export default function Room() {
   const [remoteStream, setRemoteStream] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isdisabled, setIsDisabled] = useState(false);
-
   const myVideoRef = useRef();
   const remoteVideoRef = useRef();
+  const [isMuted, setIsMuted] = useState(false);
+
+  const toggleMute = () => {
+    if (myStream) {
+      myStream.getAudioTracks().forEach((track) => {
+        track.enabled = !track.enabled;
+      });
+      setIsMuted((prev) => !prev);
+    }
+  };
 
   useEffect(() => {
     if (myStream && myVideoRef.current) {
@@ -143,7 +154,7 @@ export default function Room() {
   ]);
 
   return (
-    <div className="bg-gray-900 text-white pt-20 px-28 h-full">
+    <div className="bg-gray-900 text-white pt-20 px-4 lg:px-40   h-full">
       <h1 className="text-center font-bold text-3xl">Live Consultancy</h1>
       <section>
         <h4 className=" text-start my-10 text-md">
@@ -159,26 +170,31 @@ export default function Room() {
         )}
 
         <div className="flex flex-col lg:flex-row w-full justify-between mt-10 lg:space-x-6">
-          <div className="flex justify-center flex-col space-y-2">
-            <h1 className="text-center">My Stream</h1>
+          <div className="flex justify-center flex-col space-y-2 bg-black rounded-lg border border-gray-700  shadow-gray-700 shadow-md items-center">
+            <h1 className="text-center pt-5 text-2xl">My Stream</h1>
             <video
               ref={myVideoRef}
               autoPlay
-              muted
-              className="h-[400px] w-[400px] md:w-[650px] lg:[400px] bg-black rounded-lg border border-gray-700  shadow-gray-700 shadow-md"
+              className="h-[360px] w-[500px] md:w-[650px] lg:w-[400px] bg-black rounded-xl "
             />
+            <button
+              className=" text-white rounded-md lg:pl-3 pb-3"
+              onClick={toggleMute}
+            >
+              {isMuted ? <HiSpeakerXMark /> : <HiSpeakerWave />}
+            </button>
           </div>
-          <div className="flex flex-col justify-center space-y-2 mt-6 lg:mt-0">
-            <h1 className="text-center">Remote Stream</h1>
+          <div className="flex flex-col bg-black justify-center space-y-2 mt-6 lg:mt-0 border border-gray-700 shadow-gray-700 shadow-md items-center">
+            <h1 className="text-center text-2xl pt-5">Remote Stream</h1>
             <video
               ref={remoteVideoRef}
               autoPlay
-              className="h-[400px] w-[400px] md:w-[650px] lg:[400px] bg-black rounded-lg border border-gray-700 shadow-gray-700 shadow-md"
+              className="h-[370px] w-[500px] md:w-[650px] lg:w-[400px] bg-black rounded-xl pb-10"
             />
           </div>
         </div>
 
-        <div className="py-6 space-x-4">
+        <div className=" py-6 space-x-4">
           {myStream && (
             <button
               className="bg-green-600 hover:bg-green-700 text-white rounded-md px-2 py-1"

@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { io } from "socket.io-client";
+
 import { useMemo } from "react";
 
 export const UserContext = createContext();
@@ -104,7 +105,6 @@ export const UserProvider = ({ children }) => {
           patientName: patient?.fullname || "",
           age: patient?.age || "",
           patientNo: patient?.patientNo || "",
-          room: 1,
         }}
       >
         {children}
