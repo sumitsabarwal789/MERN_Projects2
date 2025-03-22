@@ -1,8 +1,8 @@
 import React from "react";
 import { ImCheckmark } from "react-icons/im";
-import Card from "./ Card";
 import { NavLink } from "react-router";
 import styles from "./Home.module.css";
+import Card from "./Card";
 
 function Home() {
   return (
