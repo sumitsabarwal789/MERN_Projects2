@@ -36,6 +36,17 @@ class PeerService {
       return offer;
     }
   }
+
+  endCall() {
+    if (this.peer) {
+      this.peer.getSenders().forEach((sender) => {
+        if (sender.track) sender.track.stop();
+      });
+
+      this.peer.close();
+      this.peer = null;
+    }
+  }
 }
 
 export default new PeerService();

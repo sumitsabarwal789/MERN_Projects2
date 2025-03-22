@@ -26,9 +26,9 @@ type HospitalDoctorStore = {
   setSelectedTime: (doctorId: string, time: string) => void;
   getSelectedTime: (doctorId: string) => string | null;
   doctorId: number;
-  setDoctorId: (id:  number) => void;
-  secretKey: string;
-  setSecretKey: (id: string) => void;
+  setDoctorId: (id: number) => void;
+  joiningCode: string | null;
+  setJoiningCode: (key: string) => void;
 };
 
 export const useHospitalDoctorStore = create<HospitalDoctorStore>()(
@@ -57,12 +57,13 @@ export const useHospitalDoctorStore = create<HospitalDoctorStore>()(
       doctorId: 0,
       setDoctorId: (id) => set({ doctorId: id }),
 
-      secretKey: sessionStorage.getItem("secretKey") || "",
-      setSecretKey: (key) => {
-        set(() => ({ secretKey: key })); 
-        sessionStorage.setItem("secretKey", key); 
+      joiningCode: sessionStorage.getItem("joiningCode") || null,
+      setJoiningCode: (key) => {
+        set(() => ({ joiningCode: key }));
+        sessionStorage.setItem("joiningCode", key);
         console.log("✅ Secret Key Updated in Zustand & sessionStorage:", key);
       },
+
     }),
     {
       name: "hospital-doctor-store",

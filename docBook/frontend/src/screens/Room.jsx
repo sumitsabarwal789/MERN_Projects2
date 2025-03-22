@@ -4,8 +4,9 @@ import peer from "../service/peer";
 import Loader from "../utilities/Loader";
 import { HiSpeakerXMark } from "react-icons/hi2";
 import { HiSpeakerWave } from "react-icons/hi2";
-
+import { useLocation } from "react-router";
 export default function Room() {
+  const location = useLocation();
   const socket = useSocket();
   const [remoteSocketId, setRemoteSocketId] = useState(null);
   const [myStream, setMyStream] = useState(null);
@@ -15,6 +16,9 @@ export default function Room() {
   const myVideoRef = useRef();
   const remoteVideoRef = useRef();
   const [isMuted, setIsMuted] = useState(false);
+  const [isCallEnded, setIsCallEnded] = useState(false);
+  const [isStreamSent, setIsStreamSent] = useState(false);
+  const { code } = location.state || {};
 
   const toggleMute = () => {
     if (myStream) {
@@ -87,6 +91,7 @@ export default function Room() {
         peer.peer.addTrack(track, myStream);
       }
     }
+    setIsStreamSent(true);
   }, [myStream]);
 
   const handleCallAccepted = useCallback(
@@ -95,6 +100,7 @@ export default function Room() {
       console.log("Call Accepted!");
       sendStreams();
       setIsDisabled(true);
+      setIsCallAccepted(true);
     },
     [sendStreams]
   );
@@ -105,9 +111,14 @@ export default function Room() {
   }, [remoteSocketId, socket]);
 
   useEffect(() => {
+    if (!peer.peer) return;
+
     peer.peer.addEventListener("negotiationneeded", handleNegoNeeded);
+
     return () => {
-      peer.peer.removeEventListener("negotiationneeded", handleNegoNeeded);
+      if (peer.peer) {
+        peer.peer.removeEventListener("negotiationneeded", handleNegoNeeded);
+      }
     };
   }, [handleNegoNeeded]);
 
@@ -130,12 +141,34 @@ export default function Room() {
     });
   }, []);
 
+  const handleEndCall = () => {
+    if (myStream) {
+      myStream.getTracks().forEach((track) => track.stop());
+      setMyStream(null);
+    }
+
+    if (remoteStream) {
+      remoteStream.getTracks().forEach((track) => track.stop());
+      setRemoteStream(null);
+    }
+
+    if (peer.peer) {
+      peer.peer.ontrack = null; // Remove event listener
+      peer.endCall();
+    }
+
+    socket.emit("call:end", { to: remoteSocketId });
+    setRemoteSocketId(null);
+    setIsCallEnded(true);
+  };
+
   useEffect(() => {
     socket.on("user:joined", handleUserJoined);
     socket.on("incomming:call", handleIncomingCall);
     socket.on("call:accepted", handleCallAccepted);
     socket.on("peer:nego:needed", handleNegoNeedIncoming);
     socket.on("peer:nego:final", handleNegoNeedFinal);
+    socket.on("call:ended", handleEndCall);
 
     return () => {
       socket.off("user:joined", handleUserJoined);
@@ -143,6 +176,7 @@ export default function Room() {
       socket.off("call:accepted", handleCallAccepted);
       socket.off("peer:nego:needed", handleNegoNeedIncoming);
       socket.off("peer:nego:final", handleNegoNeedFinal);
+      socket.off("call:ended", handleEndCall);
     };
   }, [
     socket,
@@ -151,6 +185,7 @@ export default function Room() {
     handleCallAccepted,
     handleNegoNeedIncoming,
     handleNegoNeedFinal,
+    handleEndCall,
   ]);
 
   return (
@@ -159,7 +194,13 @@ export default function Room() {
       <section>
         <h4 className=" text-start my-10 text-md">
           <span className="text-xl text-green-600 font-bold">Status: </span>{" "}
-          {remoteSocketId ? "Connected" : "No one in room"}
+          {remoteSocketId ? "Connected" : "Waiting for other person to Join"}
+        </h4>
+        <h4 className=" text-start my-10 text-md">
+          <span className="text-xl text-green-600 font-bold">
+            Joining Code:{" "}
+          </span>{" "}
+          {code}
         </h4>
 
         {/* Loading Indicator */}
@@ -170,26 +211,46 @@ export default function Room() {
         )}
 
         <div className="flex flex-col lg:flex-row w-full justify-between mt-10 lg:space-x-6">
-          <div className="flex justify-center flex-col space-y-2 bg-black rounded-lg border border-gray-700  shadow-gray-700 shadow-md items-center">
-            <h1 className="text-center pt-5 text-2xl">My Stream</h1>
+          {/* My Stream */}
+          <div className="flex flex-col items-center space-y-2 w-full max-w-[640px]">
+            <h1 className="text-center pt-5  pb-3 text-2xl font-semibold">
+              My Stream
+            </h1>
             <video
               ref={myVideoRef}
               autoPlay
-              className="h-[360px] w-[500px] md:w-[650px] lg:w-[400px] bg-black rounded-xl "
+              className="h-[360px] w-full max-w-[640px] rounded-2xl "
             />
-            <button
-              className=" text-white rounded-md lg:pl-3 pb-3"
-              onClick={toggleMute}
-            >
-              {isMuted ? <HiSpeakerXMark /> : <HiSpeakerWave />}
-            </button>
+            <div className="flex space-x-5 mt-2 py-5">
+              <button
+                className="text-white bg-gray-700 p-2 rounded-md"
+                onClick={toggleMute}
+                aria-label={isMuted ? "Unmute audio" : "Mute audio"}
+              >
+                {isMuted ? <HiSpeakerXMark /> : <HiSpeakerWave />}
+              </button>
+              <button
+                className={`text-white px-3 py-1 rounded-md ${
+                  isCallEnded ? "bg-gray-500 cursor-not-allowed" : "bg-red-500"
+                }`}
+                onClick={handleEndCall}
+                aria-label="End call"
+                disabled={isCallEnded}
+              >
+                {isCallEnded ? "Call Ended" : "End Call"}
+              </button>
+            </div>
           </div>
-          <div className="flex flex-col bg-black justify-center space-y-2 mt-6 lg:mt-0 border border-gray-700 shadow-gray-700 shadow-md items-center">
-            <h1 className="text-center text-2xl pt-5">Remote Stream</h1>
+
+          {/* Remote Stream */}
+          <div className="flex flex-col items-center space-y-2 w-full max-w-[640px] mt-5 md:mt-0">
+            <h1 className="text-center text-2xl pb-3 font-semibold">
+              Remote Stream
+            </h1>
             <video
               ref={remoteVideoRef}
               autoPlay
-              className="h-[370px] w-[500px] md:w-[650px] lg:w-[400px] bg-black rounded-xl pb-10"
+              className="h-[360px] w-full max-w-[640px] rounded-xl"
             />
           </div>
         </div>
@@ -197,17 +258,23 @@ export default function Room() {
         <div className=" py-6 space-x-4">
           {myStream && (
             <button
-              className="bg-green-600 hover:bg-green-700 text-white rounded-md px-2 py-1"
+              className={` text-white rounded-md px-2 py-1 ${
+                isStreamSent
+                  ? "bg-gray-500 cursor-not-allowed"
+                  : "bg-green-600 hover:bg-green-700"
+              }`}
               onClick={sendStreams}
-              disabled={isLoading}
+              disabled={isLoading || isStreamSent}
             >
               {isLoading ? <Loader /> : "Send Stream"}
             </button>
           )}
           {remoteSocketId && (
             <button
-              className={`bg-green-600 hover:bg-green-700 text-white rounded-md px-2 py-1 ${
-                isdisabled ? "opacity-50 cursor-not-allowed" : ""
+              className={` text-white rounded-md px-2 py-1 ${
+                isdisabled
+                  ? "bg-gray-500 cursor-not-allowed"
+                  : "bg-green-600 hover:bg-green-700"
               }`}
               onClick={handleCallUser}
               disabled={isLoading || isdisabled}
