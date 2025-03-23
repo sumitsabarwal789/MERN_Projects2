@@ -4,9 +4,11 @@ import peer from "../service/peer";
 import Loader from "../utilities/Loader";
 import { HiSpeakerXMark } from "react-icons/hi2";
 import { HiSpeakerWave } from "react-icons/hi2";
-import { useLocation } from "react-router";
+import { useLocation, useParams } from "react-router";
+
 export default function Room() {
   const location = useLocation();
+  const params = useParams();
   const socket = useSocket();
   const [remoteSocketId, setRemoteSocketId] = useState(null);
   const [myStream, setMyStream] = useState(null);
@@ -18,7 +20,21 @@ export default function Room() {
   const [isMuted, setIsMuted] = useState(false);
   const [isCallEnded, setIsCallEnded] = useState(false);
   const [isStreamSent, setIsStreamSent] = useState(false);
-  const { code } = location.state || {};
+  const [codeCopied, setCodeCopied] = useState(false);
+  const [isCallAccepted, setIsCallAccepted] = useState(false);
+
+  // Get the joining code from location state or URL params
+  const roomCode = location.state?.code || params.joiningCode || "";
+
+  useEffect(() => {
+    // Store the code in session storage as a backup
+    if (roomCode) {
+      sessionStorage.setItem("currentRoomCode", roomCode);
+    }
+  }, [roomCode]);
+
+  // If no code in state or params, try to get from session storage
+  const joinCode = roomCode || sessionStorage.getItem("currentRoomCode") || "";
 
   const toggleMute = () => {
     if (myStream) {
@@ -26,6 +42,21 @@ export default function Room() {
         track.enabled = !track.enabled;
       });
       setIsMuted((prev) => !prev);
+    }
+  };
+
+  // Copy joining code to clipboard
+  const copyCodeToClipboard = () => {
+    if (joinCode) {
+      navigator.clipboard.writeText(joinCode).then(
+        () => {
+          setCodeCopied(true);
+          setTimeout(() => setCodeCopied(false), 2000);
+        },
+        (err) => {
+          console.error("Failed to copy code: ", err);
+        }
+      );
     }
   };
 
@@ -135,31 +166,49 @@ export default function Room() {
   }, []);
 
   useEffect(() => {
-    peer.peer.addEventListener("track", (ev) => {
+    if (!peer.peer) return;
+
+    const handleTrack = (ev) => {
       console.log("GOT TRACKS!!");
       setRemoteStream(ev.streams[0]);
-    });
+    };
+
+    peer.peer.addEventListener("track", handleTrack);
+
+    return () => {
+      peer.peer.removeEventListener("track", handleTrack);
+    };
   }, []);
 
   const handleEndCall = () => {
-    if (myStream) {
-      myStream.getTracks().forEach((track) => track.stop());
-      setMyStream(null);
-    }
+    try {
+      if (myStream) {
+        myStream.getTracks().forEach((track) => track.stop());
+        setMyStream(null);
+      }
 
-    if (remoteStream) {
-      remoteStream.getTracks().forEach((track) => track.stop());
-      setRemoteStream(null);
-    }
+      if (remoteStream) {
+        remoteStream.getTracks().forEach((track) => track.stop());
+        setRemoteStream(null);
+      }
 
-    if (peer.peer) {
-      peer.peer.ontrack = null; // Remove event listener
-      peer.endCall();
-    }
+      if (peer?.peer) {
+        peer.peer.ontrack = null; // Remove event listener
+        peer.endCall();
+      }
 
-    socket.emit("call:end", { to: remoteSocketId });
-    setRemoteSocketId(null);
-    setIsCallEnded(true);
+      if (socket?.connected && remoteSocketId) {
+        socket.emit("call:end", { to: remoteSocketId });
+      }
+
+      setRemoteSocketId(null);
+      setIsCallEnded(true);
+      setIsStreamSent(false);
+      setIsDisabled(false);
+      setIsCallAccepted(false);
+    } catch (error) {
+      console.error("Error ending call:", error);
+    }
   };
 
   useEffect(() => {
@@ -169,6 +218,16 @@ export default function Room() {
     socket.on("peer:nego:needed", handleNegoNeedIncoming);
     socket.on("peer:nego:final", handleNegoNeedFinal);
     socket.on("call:ended", handleEndCall);
+    socket.on("pong", () =>
+      console.log("Received pong from server - connection alive")
+    );
+
+    // Set up ping/pong to verify socket connection
+    const pingInterval = setInterval(() => {
+      if (socket?.connected) {
+        socket.emit("ping");
+      }
+    }, 15000);
 
     return () => {
       socket.off("user:joined", handleUserJoined);
@@ -177,6 +236,8 @@ export default function Room() {
       socket.off("peer:nego:needed", handleNegoNeedIncoming);
       socket.off("peer:nego:final", handleNegoNeedFinal);
       socket.off("call:ended", handleEndCall);
+      socket.off("pong");
+      clearInterval(pingInterval);
     };
   }, [
     socket,
@@ -189,19 +250,33 @@ export default function Room() {
   ]);
 
   return (
-    <div className="bg-gray-900 text-white pt-20 px-4 lg:px-40   h-full">
+    <div className="bg-gray-900 text-white pt-20 px-4 lg:px-40 h-full">
       <h1 className="text-center font-bold text-3xl">Live Consultancy</h1>
       <section>
-        <h4 className=" text-start my-10 text-md">
+        <h4 className="text-start my-5 text-md">
           <span className="text-xl text-green-600 font-bold">Status: </span>{" "}
-          {remoteSocketId ? "Connected" : "Waiting for other person to Join"}
+          {remoteSocketId ? "Connected" : "Waiting for the Doctor toJoin"}
         </h4>
-        <h4 className=" text-start my-10 text-md">
-          <span className="text-xl text-green-600 font-bold">
-            Joining Code:{" "}
-          </span>{" "}
-          {code}
-        </h4>
+
+        {/* Joining Code Card */}
+        <div className="bg-gray-800 rounded-lg p-4 my-6 border border-gray-700">
+          <h3 className="text-sm font-semibold mb-2">Joining Code</h3>
+          <div className="flex items-center">
+            <div className="bg-gray-900 p-3 rounded-md font-mono text-xs text-green-400 flex-grow">
+              {joinCode || "No code available"}
+            </div>
+            <button
+              onClick={copyCodeToClipboard}
+              className="ml-3 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-md text-xs"
+              disabled={!joinCode}
+            >
+              {codeCopied ? "Copied!" : "Copy Code"}
+            </button>
+          </div>
+          <p className="text-gray-400 text-sm mt-2">
+            Share this code with the doctor so they can join your consultation.
+          </p>
+        </div>
 
         {/* Loading Indicator */}
         {isLoading && (

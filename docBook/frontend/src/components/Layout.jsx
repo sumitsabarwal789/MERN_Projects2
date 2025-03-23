@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useContext } from "react";
+import { Route, Routes, Navigate } from "react-router";
 import SignUp from "./AuthLayout/SignUp";
-import { Route, Routes } from "react-router";
 import Login from "./AuthLayout/LogIn";
 import SearchInput from "./Search/SearchInput";
 import Doctors from "./Search/Doctors";
@@ -14,35 +14,66 @@ import Blog from "../Footer/Blog";
 import ContactUs from "../Footer/Contact";
 import Confirm from "../screens/Confirm";
 import Room from "../screens/Room";
+import { UserContext } from "../context/UserContext";
+
+function ProtectedRoute({ children }) {
+  const { email } = useContext(UserContext);
+  return email ? children : <Navigate to="/SignIn" />;
+}
 
 function AuthLayout() {
   return (
-    <>
-      <Routes>
-        {/* Routres for auth */}
-        <Route path="/SignUp" element={<SignUp />}></Route>
-        <Route path="/SignIn" element={<Login />}></Route>
-        {/* Routes to get hospital and doctors */}
-        <Route path="/search" element={<SearchInput />}></Route>
-        <Route path="/doctors" element={<Doctors />}></Route>
+    <Routes>
+      {/* Auth Routes */}
+      <Route path="/SignUp" element={<SignUp />} />
+      <Route path="/SignIn" element={<Login />} />
 
-        {/* Route for payment and redirect to thankYou */}
-        <Route path="/thanks" element={<ThankYou />}></Route>
-        <Route path="/payment" element={<Checkout />}></Route>
+      {/* Public Routes */}
+      <Route path="/search" element={<SearchInput />} />
+      <Route path="/doctors" element={<Doctors />} />
 
-        {/* Routs for Footer */}
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/policy" element={<PrivacyPolicy />} />
-        <Route path="/license" element={<Licensing />} />
-        <Route path="/about" element={<AboutDocBook />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/contacts" element={<ContactUs />} />
+      {/* Protected Routes (Only accessible if logged in) */}
+      <Route
+        path="/thanks"
+        element={
+          <ProtectedRoute>
+            <ThankYou />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/payment"
+        element={
+          <ProtectedRoute>
+            <Checkout />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/confirm"
+        element={
+          <ProtectedRoute>
+            <Confirm />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/room/:joiningCode"
+        element={
+          <ProtectedRoute>
+            <Room />
+          </ProtectedRoute>
+        }
+      />
 
-        {/* Routes for Video chat */}
-        <Route path="/confirm" element={<Confirm />} />
-        <Route path="/room/:roomId" element={<Room />} />
-      </Routes>
-    </>
+      {/* Footer Routes */}
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/policy" element={<PrivacyPolicy />} />
+      <Route path="/license" element={<Licensing />} />
+      <Route path="/about" element={<AboutDocBook />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/contacts" element={<ContactUs />} />
+    </Routes>
   );
 }
 

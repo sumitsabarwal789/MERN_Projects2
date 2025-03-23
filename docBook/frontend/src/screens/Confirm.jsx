@@ -74,12 +74,20 @@ export default function Confirm() {
 
   // Listen for socket events
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) {
+      setError("Socket connection is not available. Please refresh the page.");
+      setIsLoading(false);
+      return;
+    }
 
     const handleRoomJoin = ({ email, joiningCode }) => {
       console.log(`✅ [Socket] User ${email} joined Room: ${joiningCode}`);
       setIsLoading(false);
-      navigate(`/room/${joiningCode}`);
+      navigate(`/room/${joiningCode}`, {
+        state: {
+          code: joiningCode,
+        },
+      });
     };
 
     const handleJoinError = (errorMsg) => {
@@ -88,8 +96,23 @@ export default function Confirm() {
       setIsLoading(false);
     };
 
+    const handleConnect = () => {
+      console.log("Socket connected");
+      setError(""); // Clear any connection errors when socket reconnects
+    };
+
+    const handleDisconnect = (reason) => {
+      console.error(`Socket disconnected: ${reason}`);
+      if (reason === "io server disconnect") {
+        // The server has forcefully disconnected the socket
+        setError("Lost connection to server. Please refresh the page.");
+      }
+    };
+
     socket.on("room:join", handleRoomJoin);
     socket.on("room:join:error", handleJoinError);
+    socket.on("connect", handleConnect);
+    socket.on("disconnect", handleDisconnect);
 
     // Set up ping/pong to verify socket connection
     const pingInterval = setInterval(() => {
@@ -101,6 +124,8 @@ export default function Confirm() {
     return () => {
       socket.off("room:join", handleRoomJoin);
       socket.off("room:join:error", handleJoinError);
+      socket.off("connect", handleConnect);
+      socket.off("disconnect", handleDisconnect);
       clearInterval(pingInterval);
     };
   }, [socket, navigate]);
