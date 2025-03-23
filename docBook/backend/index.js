@@ -27,6 +27,11 @@ app.use(express.json());
 io.on("connection", (socket) => {
   console.log("A user connected:", socket.id);
 
+  // Handle ping from client to keep connection alive
+  socket.on("ping", () => {
+    socket.emit("pong");
+  });
+
   socket.on("room:join", (data) => {
     const { email, joiningCode } = data;
     const socketId = socket.id;
