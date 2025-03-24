@@ -10,7 +10,7 @@ const Accordion = ({ onFormSubmit }) => {
     age: "",
     contact: "",
   });
-  const { email } = useContext(UserContext);
+  const { email, url } = useContext(UserContext);
   const [openIndex, setOpenIndex] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -34,10 +34,7 @@ const Accordion = ({ onFormSubmit }) => {
     setErrorMessage("");
 
     try {
-      const response = await axios.post(
-        "http://localhost:3000/api/patients",
-        patientData
-      );
+      const response = await axios.post(`${url}/api/patients`, patientData);
 
       console.log("Response from server:", response.data);
       const { token } = response.data;

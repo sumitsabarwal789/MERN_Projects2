@@ -77,7 +77,6 @@ const ThankYou = () => {
       sendEmail();
       setSentEmail(true);
 
-      // Remove the "sentEmail" message after 4 seconds
       const timer = setTimeout(() => {
         setSentEmail(false);
       }, 8000);

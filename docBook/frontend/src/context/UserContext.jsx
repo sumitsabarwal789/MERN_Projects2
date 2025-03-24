@@ -6,6 +6,7 @@ import { useMemo } from "react";
 
 export const UserContext = createContext();
 export const SocketContext = createContext();
+const url = "https://mern-projects2-docbook-backend.onrender.com";
 
 export const useSocket = () => {
   const socket = useContext(SocketContext);
@@ -19,7 +20,7 @@ export const UserProvider = ({ children }) => {
   const [patient, setPatient] = useState(null);
   const [doctorsData, setDoctorsData] = useState(null);
 
-  const socket = useMemo(() => io("http://localhost:3000"), []);
+  const socket = useMemo(() => io(url), []);
 
   useEffect(() => {
     const fetchUserDetails = async () => {
@@ -33,12 +34,9 @@ export const UserProvider = ({ children }) => {
       }
 
       try {
-        const response = await axios.get(
-          "http://localhost:3000/api/user/users",
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          }
-        );
+        const response = await axios.get(`${url}/api/user/users`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
         // console.log("Fetched User Data:", response.data);
         setUser(response.data || null);
@@ -65,7 +63,7 @@ export const UserProvider = ({ children }) => {
       }
 
       try {
-        const response = await axios.get("http://localhost:3000/api/patients", {
+        const response = await axios.get(`${url}/api/patients`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -84,7 +82,7 @@ export const UserProvider = ({ children }) => {
   useEffect(() => {
     const getDataFromServer = async () => {
       try {
-        const response = await axios.get("http://localhost:3000/api/doctors");
+        const response = await axios.get(`${url}/api/doctors`);
         console.log(response.data);
         setDoctorsData(response.data); // Set doctor data
       } catch (error) {
@@ -105,6 +103,7 @@ export const UserProvider = ({ children }) => {
           patientName: patient?.fullname || "",
           age: patient?.age || "",
           patientNo: patient?.patientNo || "",
+          url: url || "https://mern-projects2-docbook-backend.onrender.com",
         }}
       >
         {children}
