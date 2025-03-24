@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { UserContext } from "../../context/UserContext";
 
 export default function Checkout() {
+  const { url } = useContext(UserContext);
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -30,7 +32,7 @@ export default function Checkout() {
     }
 
     try {
-      const response = await fetch("http://localhost:3000/api/order", {
+      const response = await fetch(`${url}/api/order`, {
         method: "POST",
         body: JSON.stringify({ amount, currency, receipt: receiptId }),
         headers: { "Content-Type": "application/json" },
@@ -51,14 +53,11 @@ export default function Checkout() {
           navigate("/thanks", {
             state: { paymentId: response.razorpay_payment_id },
           });
-          const validateRes = await fetch(
-            "http://localhost:3000/api/order/validate",
-            {
-              method: "POST",
-              body: JSON.stringify(response),
-              headers: { "Content-Type": "application/json" },
-            }
-          );
+          const validateRes = await fetch(`${url}/api/order/validate`, {
+            method: "POST",
+            body: JSON.stringify(response),
+            headers: { "Content-Type": "application/json" },
+          });
 
           const jsonRes = await validateRes.json();
           console.log(jsonRes);

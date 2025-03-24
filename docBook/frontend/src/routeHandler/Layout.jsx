@@ -1,0 +1,46 @@
+import React from "react";
+import { Route, Routes } from "react-router";
+import SignUp from "../components/AuthLayout/SignUp";
+import Login from "../components/AuthLayout/LogIn";
+import SearchInput from "../components/Search/SearchInput";
+import Doctors from "../components/Search/Doctors";
+import ThankYou from "../components/thankyou/ThankYou";
+import Checkout from "../components/Search/Checkout";
+import Terms from "../Footer/Terms";
+import PrivacyPolicy from "../Footer/PrivacyPolicy";
+import Licensing from "../Footer/License";
+import AboutDocBook from "../Footer/About";
+import Blog from "../Footer/Blog";
+import ContactUs from "../Footer/Contact";
+import Confirm from "../screens/Confirm";
+import Room from "../screens/Room";
+
+function AuthLayout() {
+  return (
+    <Routes>
+      {/* Auth Routes */}
+      <Route path="/SignUp" element={<SignUp />} />
+      <Route path="/SignIn" element={<Login />} />
+
+      {/* Public Routes */}
+      <Route path="/search" element={<SearchInput />} />
+      <Route path="/doctors" element={<Doctors />} />
+
+      {/* Protected Routes (Only accessible if logged in) */}
+      <Route path="/thanks" element={<ThankYou />} />
+      <Route path="/payment" element={<Checkout />} />
+      <Route path="/confirm" element={<Confirm />} />
+      <Route path="/room/:joiningCode" element={<Room />} />
+
+      {/* Footer Routes */}
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/policy" element={<PrivacyPolicy />} />
+      <Route path="/license" element={<Licensing />} />
+      <Route path="/about" element={<AboutDocBook />} />
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/contacts" element={<ContactUs />} />
+    </Routes>
+  );
+}
+
+export default AuthLayout;

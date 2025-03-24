@@ -1,12 +1,13 @@
-import React from "react";
+import React, { useContext } from "react";
 import { useState } from "react";
 import axios from "axios";
 import { NavLink, useNavigate } from "react-router";
 import { GreenAlert } from "../../utilities/Alert";
-import Loader from "../../utilities/Loader";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader } from "lucide-react";
+import { UserContext } from "../../context/UserContext";
 
 function SignUp() {
+  const { url } = useContext(UserContext);
   const [userData, setUserData] = useState({
     firstName: "",
     lastName: "",
@@ -28,10 +29,7 @@ function SignUp() {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:3000/api/user/signUp",
-        userData
-      );
+      const response = await axios.post(`${url}/api/user/signUp`, userData);
       console.log("Response from server:", response.data);
 
       setShowAlert(true);

@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router";
-import { Eye, EyeOff } from "lucide-react";
-import Loader from "../../utilities/Loader";
+import { Eye, EyeOff, Loader } from "lucide-react";
+import { UserContext } from "../../context/UserContext";
 
 function Login() {
+  const { url } = useContext(UserContext);
   const [userData, setUserData] = useState({
     email: "",
     password: "",
@@ -24,10 +25,7 @@ function Login() {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:3000/api/user/signIn",
-        userData
-      );
+      const response = await axios.post(`${url}/api/user/signIn`, userData);
 
       const { token } = response.data;
 
