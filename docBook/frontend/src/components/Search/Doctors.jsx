@@ -94,7 +94,7 @@ export default function Doctors() {
                             ${
                               selectedTime[doctors.id] === time
                                 ? "bg-green-600 text-white"
-                                : "hover:bg-green-600"
+                                : "hover:bg-green-600 hover:scale-105 text-white  "
                             }`}
                         >
                           {time}
@@ -105,7 +105,7 @@ export default function Doctors() {
                     {/* Book Appointment Button */}
                     {email ? (
                       <button
-                        className={`inline-flex w-full justify-center items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
+                        className={`inline-flex mt-2 w-full justify-center items-center px-3 py-2 text-sm font-medium text-center rounded-lg focus:ring-4 focus:outline-none ${
                           selectedTime[doctors.id] && isSubmitted
                             ? "bg-green-600 hover:bg-green-800 text-white"
                             : "bg-gray-500 cursor-not-allowed"

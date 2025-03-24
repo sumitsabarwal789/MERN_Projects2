@@ -3,6 +3,7 @@ import axios from "axios";
 import { MdOutlineKeyboardArrowDown } from "react-icons/md";
 import { GreenAlert } from "../../utilities/Alert";
 import { UserContext } from "../../context/UserContext";
+import { Loader } from "lucide-react";
 
 const Accordion = ({ onFormSubmit }) => {
   const [patientData, setPatientData] = useState({
@@ -15,6 +16,7 @@ const Accordion = ({ onFormSubmit }) => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const toggleAccordion = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -32,6 +34,7 @@ const Accordion = ({ onFormSubmit }) => {
   const sendDataToServer = async (e) => {
     e.preventDefault();
     setErrorMessage("");
+    setLoading(true);
 
     try {
       const response = await axios.post(`${url}/api/patients`, patientData);
@@ -47,6 +50,8 @@ const Accordion = ({ onFormSubmit }) => {
     } catch (error) {
       console.error("Error sending data to the server:", error);
       setErrorMessage("Failed to submit. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -130,13 +135,22 @@ const Accordion = ({ onFormSubmit }) => {
                   />
                 ) : (
                   <button
-                    disabled={!email}
+                    className={`w-full p-2 mt-4 text-white bg-gradient-to-r from-green-500 to-[#28783C] rounded-lg 
+                              transition-transform duration-300 shadow-lg flex items-center justify-center 
+                              ${
+                                loading && !email
+                                  ? "opacity-50 cursor-not-allowed"
+                                  : "hover:scale-105"
+                              }`}
                     type="submit"
-                    className={`w-full text-white bg-green-600 hover:bg-green-800 font-medium rounded-lg text-sm px-5 py-2.5 ${
-                      !email ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
+                    disabled={!email}
+                    aria-busy={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <Loader className="animate-spin w-5 h-5" />
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                 )}
 

@@ -107,11 +107,18 @@ function Login() {
                   )}
 
                   <button
-                    className="w-full p-2 mt-4 text-white bg-gradient-to-r to-[#28783C] from-green-500 rounded-lg hover:scale-105 transition transform duration-300 shadow-lg"
+                    className={`w-full p-2 mt-4 text-white bg-gradient-to-r from-green-500 to-[#28783C] rounded-lg 
+              transition-transform duration-300 shadow-lg flex items-center justify-center 
+              ${loading ? "opacity-50 cursor-not-allowed" : "hover:scale-105"}`}
                     type="submit"
                     disabled={loading}
+                    aria-busy={loading}
                   >
-                    {loading ? <Loader /> : "Sign In"}
+                    {loading ? (
+                      <Loader className="animate-spin w-5 h-5" />
+                    ) : (
+                      "Sign In"
+                    )}
                   </button>
                 </form>
 

@@ -43,8 +43,8 @@ const NextThreeDaysPicker = ({ onDateSelect }) => {
             key={value}
             className={`p-2 rounded-lg text-center border transition duration-200 ${
               selectedDate === value
-                ? "bg-green-600 text-white border-green-400 shadow-md"
-                : "bg-gray-800 hover:bg-green-700 border-gray-500"
+                ? "bg-green-600 text-white border-green-400 shadow-md hover:scale-110"
+                : "bg-gray-800 hover:bg-green-700 border-gray-500 hover:scale-110"
             }`}
             onClick={() => handleDateSelect(value)}
             aria-pressed={selectedDate === value}
