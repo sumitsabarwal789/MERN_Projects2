@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist, PersistStorage } from "zustand/middleware";
 
-
+// Custom sessionStorage wrapper
 const sessionStorageWrapper: PersistStorage<HospitalDoctorStore> = {
   getItem: (key) => {
     const storedValue = sessionStorage.getItem(key);
