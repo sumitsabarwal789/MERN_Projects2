@@ -9,6 +9,7 @@ function DropdownMenu() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
@@ -27,10 +28,20 @@ function DropdownMenu() {
     };
   }, []);
 
+  useEffect(() => {
+    if (isLoggingOut) {
+      window.location.href = "/";
+    }
+  }, [isLoggingOut]);
+
   const handleLogout = () => {
     localStorage.removeItem("jwtToken");
+
+    sessionStorage.removeItem("jwtToken");
+
     setDropdownOpen(false);
-    window.location.reload();
+
+    setIsLoggingOut(true);
   };
 
   return (
@@ -108,15 +119,15 @@ function DropdownMenu() {
             </li>
             <li>
               <button
-                disabled={!email}
+                disabled={!email || isLoggingOut}
                 onClick={handleLogout}
                 className={`block w-full px-4 py-2 text-sm font-medium rounded-md transition ${
-                  !email
+                  !email || isLoggingOut
                     ? "text-gray-400 bg-gray-100 dark:bg-gray-700 cursor-not-allowed opacity-50"
                     : "text-white bg-gray-600 hover:bg-gray-700 dark:bg-gray-500 dark:hover:bg-gray-600 hover:text-red-500"
                 }`}
               >
-                🚪 Logout
+                {isLoggingOut ? "Logging out..." : "🚪 Logout"}
               </button>
             </li>
           </ul>
