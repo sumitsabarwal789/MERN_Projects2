@@ -6,6 +6,7 @@ import { IoArrowBackCircleOutline } from "react-icons/io5";
 import emailjs from "@emailjs/browser";
 import { UserContext } from "../../context/UserContext";
 import { useHospitalDoctorStore } from "../store";
+import Loader from "../../utilities/Loader";
 
 const ThankYou = () => {
   const { hospitalName, doctorName, passDate, doctorId } =
@@ -19,6 +20,7 @@ const ThankYou = () => {
   const { email, patientName, age, patientNo } = useContext(UserContext);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { paymentId } = location.state || {};
@@ -72,8 +74,26 @@ const ThankYou = () => {
       );
   };
 
+  // Check if all the required data is available
   useEffect(() => {
-    if (!sentEmail) {
+    // Verify that essential data is available
+    if (email && patientName && hospitalName && doctorName && paymentId) {
+      setIsLoaded(true);
+    } else {
+      console.log("Missing data:", {
+        email,
+        patientName,
+        hospitalName,
+        doctorName,
+        paymentId,
+      });
+      setError("Some booking details are missing. Please contact support.");
+    }
+  }, [email, patientName, hospitalName, doctorName, paymentId]);
+
+  // Send email when data is loaded
+  useEffect(() => {
+    if (isLoaded && !sentEmail) {
       sendEmail();
       setSentEmail(true);
 
@@ -83,22 +103,29 @@ const ThankYou = () => {
 
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [isLoaded]);
 
-  useEffect(() => {
-    const hasReloaded = sessionStorage.getItem("hasReloaded");
-
-    if (!hasReloaded) {
-      sessionStorage.setItem("hasReloaded", "true");
-      window.location.reload();
-    }
-  }, []);
+  if (!isLoaded && !error) {
+    return (
+      <StyledWrapper>
+        <div className="results-summary-container">
+          <div className="space-y-2 text-white text-center">
+            <h2 className="heading-primary">Loading Your Booking...</h2>
+            <p className="paragraph text-xl">
+              Please wait while we fetch your appointment details
+            </p>
+            <Loader />
+          </div>
+        </div>
+      </StyledWrapper>
+    );
+  }
 
   return (
     <>
       <form ref={form} style={{ display: "none" }}>
         {/* Hidden Form (EmailJS requires a form) */}
-        <input type="text" name="to_name" value={patientName} readOnly />
+        <input type="text" name="to_name" value={patientName || ""} readOnly />
         <input type="email" name="to_email" value={email || ""} readOnly />
         <input type="text" name="patient_no" value={patientNo || ""} readOnly />
         <input type="text" name="Payment_ID" value={paymentId || ""} readOnly />

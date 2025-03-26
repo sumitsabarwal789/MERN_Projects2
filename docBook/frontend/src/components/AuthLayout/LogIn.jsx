@@ -32,9 +32,8 @@ function Login() {
       localStorage.setItem("jwtToken", token);
 
       setShowAlert(true);
-      setTimeout(() => navigate("/"), 2000);
-      setTimeout(() => window.location.reload(), 3000);
-
+      setTimeout(() => navigate("/"), 100);
+      setTimeout(() => window.location.reload(), 200);
       setUserData({ email: "", password: "" });
       setError("");
     } catch (error) {
