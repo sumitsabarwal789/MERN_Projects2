@@ -23,10 +23,84 @@ const ThankYou = () => {
   const [isLoaded, setIsLoaded] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { paymentId } = location.state || {};
-  console.log(paymentId);
+
+  const paymentIdFromState = location.state?.paymentId;
+
+  const [appointmentDetails, setAppointmentDetails] = useState({
+    paymentId: paymentIdFromState || sessionStorage.getItem("paymentId"),
+    doctorName: doctorName || sessionStorage.getItem("doctorName"),
+    hospitalName: hospitalName || sessionStorage.getItem("hospitalName"),
+    passDate: passDate || sessionStorage.getItem("passDate"),
+    selectedTime: selectedTime || sessionStorage.getItem("selectedTime"),
+    email: email || sessionStorage.getItem("email"),
+    patientName: patientName || sessionStorage.getItem("patientName"),
+    age: age || sessionStorage.getItem("age"),
+    patientNo: patientNo || sessionStorage.getItem("patientNo"),
+  });
+
+  useEffect(() => {
+    if (paymentIdFromState) {
+      sessionStorage.setItem("paymentId", paymentIdFromState);
+      setAppointmentDetails((prev) => ({
+        ...prev,
+        paymentId: paymentIdFromState,
+      }));
+    }
+
+    if (doctorName) {
+      sessionStorage.setItem("doctorName", doctorName);
+      setAppointmentDetails((prev) => ({ ...prev, doctorName }));
+    }
+
+    if (hospitalName) {
+      sessionStorage.setItem("hospitalName", hospitalName);
+      setAppointmentDetails((prev) => ({ ...prev, hospitalName }));
+    }
+
+    if (passDate) {
+      sessionStorage.setItem("passDate", passDate);
+      setAppointmentDetails((prev) => ({ ...prev, passDate }));
+    }
+
+    if (selectedTime) {
+      sessionStorage.setItem("selectedTime", selectedTime);
+      setAppointmentDetails((prev) => ({ ...prev, selectedTime }));
+    }
+
+    if (email) {
+      sessionStorage.setItem("email", email);
+      setAppointmentDetails((prev) => ({ ...prev, email }));
+    }
+
+    if (patientName) {
+      sessionStorage.setItem("patientName", patientName);
+      setAppointmentDetails((prev) => ({ ...prev, patientName }));
+    }
+
+    if (age) {
+      sessionStorage.setItem("age", age);
+      setAppointmentDetails((prev) => ({ ...prev, age }));
+    }
+
+    if (patientNo) {
+      sessionStorage.setItem("patientNo", patientNo);
+      setAppointmentDetails((prev) => ({ ...prev, patientNo }));
+    }
+  }, [
+    paymentIdFromState,
+    doctorName,
+    hospitalName,
+    passDate,
+    selectedTime,
+    email,
+    patientName,
+    age,
+    patientNo,
+  ]);
+
+  console.log(appointmentDetails.paymentId);
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(paymentId);
+    navigator.clipboard.writeText(appointmentDetails.paymentId);
     setCopied(true);
     setTimeout(() => {
       setCopied(false);
@@ -53,12 +127,12 @@ const ThankYou = () => {
   }, []);
 
   const sendEmail = () => {
-    if (!email) {
+    if (!appointmentDetails.email) {
       console.error("User email is missing, cannot send email.");
       return;
     }
 
-    console.log("Sending email to:", email);
+    console.log("Sending email to:", appointmentDetails.email);
 
     emailjs
       .sendForm("service_xlebmkm", "template_uivog5s", form.current, {
@@ -74,24 +148,21 @@ const ThankYou = () => {
       );
   };
 
-  // Check if all the required data is available
   useEffect(() => {
-    // Verify that essential data is available
-    if (email && patientName && hospitalName && doctorName && paymentId) {
+    if (
+      appointmentDetails.email &&
+      appointmentDetails.patientName &&
+      appointmentDetails.hospitalName &&
+      appointmentDetails.doctorName &&
+      appointmentDetails.paymentId
+    ) {
       setIsLoaded(true);
     } else {
-      console.log("Missing data:", {
-        email,
-        patientName,
-        hospitalName,
-        doctorName,
-        paymentId,
-      });
+      console.log("Missing data:", appointmentDetails);
       setError("Some booking details are missing. Please contact support.");
     }
-  }, [email, patientName, hospitalName, doctorName, paymentId]);
+  }, [appointmentDetails]);
 
-  // Send email when data is loaded
   useEffect(() => {
     if (isLoaded && !sentEmail) {
       sendEmail();
@@ -125,22 +196,52 @@ const ThankYou = () => {
     <>
       <form ref={form} style={{ display: "none" }}>
         {/* Hidden Form (EmailJS requires a form) */}
-        <input type="text" name="to_name" value={patientName || ""} readOnly />
-        <input type="email" name="to_email" value={email || ""} readOnly />
-        <input type="text" name="patient_no" value={patientNo || ""} readOnly />
-        <input type="text" name="Payment_ID" value={paymentId || ""} readOnly />
-        <input type="text" name="date" value={passDate || ""} readOnly />
-        <input type="text" name="time" value={selectedTime || ""} readOnly />
+        <input
+          type="text"
+          name="to_name"
+          value={appointmentDetails.patientName || ""}
+          readOnly
+        />
+        <input
+          type="email"
+          name="to_email"
+          value={appointmentDetails.email || ""}
+          readOnly
+        />
+        <input
+          type="text"
+          name="patient_no"
+          value={appointmentDetails.patientNo || ""}
+          readOnly
+        />
+        <input
+          type="text"
+          name="Payment_ID"
+          value={appointmentDetails.paymentId || ""}
+          readOnly
+        />
+        <input
+          type="text"
+          name="date"
+          value={appointmentDetails.passDate || ""}
+          readOnly
+        />
+        <input
+          type="text"
+          name="time"
+          value={appointmentDetails.selectedTime || ""}
+          readOnly
+        />
         <input
           type="text"
           name="doctor_name"
-          value={doctorName || ""}
+          value={appointmentDetails.doctorName || ""}
           readOnly
         />
         <input
           type="text"
           name="hospital_name"
-          value={hospitalName || ""}
+          value={appointmentDetails.hospitalName || ""}
           readOnly
         />
       </form>
@@ -168,56 +269,57 @@ const ThankYou = () => {
           <div className="space-y-2 text-white text-center">
             <h2 className="heading-primary">Thank You!</h2>
             <p className="paragraph text-3xl font-bold text-wrap">
-              Your appointment has been Booked with {doctorName} at{" "}
-              {hospitalName}
+              Your appointment has been Booked with{" "}
+              {appointmentDetails.doctorName} at{" "}
+              {appointmentDetails.hospitalName}
             </p>
 
             {error ? (
               <p className="text-red-500">{error}</p>
-            ) : email ? (
+            ) : appointmentDetails.email ? (
               <div className="paragraph text-left">
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
                     Patient Name:
                   </span>{" "}
-                  {patientName}
+                  {appointmentDetails.patientName}
                 </p>
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
                     Patient email:
                   </span>{" "}
-                  {email}
+                  {appointmentDetails.email}
                 </p>
                 <div className="flex space-x-5">
                   <p>
                     <span className="text-green-500 font-semibold text-lg">
                       Patient Age:
                     </span>{" "}
-                    {age}
+                    {appointmentDetails.age}
                   </p>
                   <p>
                     <span className="text-green-500 font-semibold text-lg">
                       Patient No:
                     </span>{" "}
-                    {patientNo}
+                    {appointmentDetails.patientNo}
                   </p>
                   <p>
                     <span className="text-green-500 font-semibold text-lg">
                       Date:
                     </span>{" "}
-                    {passDate}{" "}
+                    {appointmentDetails.passDate}{" "}
                     <span className="text-green-500 font-semibold text-lg">
                       {" "}
                       Time:{" "}
                     </span>{" "}
-                    {selectedTime}
+                    {appointmentDetails.selectedTime}
                   </p>
                 </div>
                 <p className="text-white">
                   <span className="text-green-500 font-semibold text-lg">
                     Payment ID:
                   </span>{" "}
-                  {paymentId}
+                  {appointmentDetails.paymentId}
                   <FaCopy
                     className="inline cursor-pointer text-gray-400 hover:text-gray-200 mx-1 mb-1"
                     onClick={copyToClipboard}
