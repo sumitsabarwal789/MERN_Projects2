@@ -30,17 +30,49 @@ function DropdownMenu() {
 
   useEffect(() => {
     if (isLoggingOut) {
+      // Clear any application cache or session data
+      localStorage.removeItem("jwtToken");
+      sessionStorage.removeItem("jwtToken");
+
+      // Also clear any other app-specific storage that might be used
+      try {
+        // Clear Zustand store caches if any persist
+        const localStorageKeys = Object.keys(localStorage);
+        const sessionStorageKeys = Object.keys(sessionStorage);
+
+        // Clear any app-related localStorage items
+        localStorageKeys.forEach((key) => {
+          if (
+            key.includes("docBook") ||
+            key.includes("hospital") ||
+            key.includes("doctor")
+          ) {
+            localStorage.removeItem(key);
+          }
+        });
+
+        // Clear any app-related sessionStorage items
+        sessionStorageKeys.forEach((key) => {
+          if (
+            key.includes("docBook") ||
+            key.includes("hospital") ||
+            key.includes("doctor")
+          ) {
+            sessionStorage.removeItem(key);
+          }
+        });
+      } catch (error) {
+        console.error("Error clearing storage:", error);
+      }
+
+      // Force a hard refresh to ensure context is completely reset
       window.location.href = "/";
     }
   }, [isLoggingOut]);
 
   const handleLogout = () => {
-    localStorage.removeItem("jwtToken");
-
-    sessionStorage.removeItem("jwtToken");
-
+    // Set logging out state to trigger the cleanup effect
     setDropdownOpen(false);
-
     setIsLoggingOut(true);
   };
 

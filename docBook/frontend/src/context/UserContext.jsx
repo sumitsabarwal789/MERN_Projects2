@@ -38,7 +38,6 @@ export const UserProvider = ({ children }) => {
           headers: { Authorization: `Bearer ${token}` },
         });
 
-        // console.log("Fetched User Data:", response.data);
         setUser(response.data || null);
       } catch (err) {
         setError(
