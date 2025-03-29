@@ -14,6 +14,7 @@ import Blog from "../Footer/Blog";
 import ContactUs from "../Footer/Contact";
 import Confirm from "../screens/Confirm";
 import Room from "../screens/Room";
+import Settings from "../components/NavControl/Settings";
 
 function AuthLayout() {
   return (
@@ -22,11 +23,9 @@ function AuthLayout() {
       <Route path="/SignUp" element={<SignUp />} />
       <Route path="/SignIn" element={<Login />} />
 
-      {/* Public Routes */}
       <Route path="/search" element={<SearchInput />} />
       <Route path="/doctors" element={<Doctors />} />
 
-      {/* Protected Routes (Only accessible if logged in) */}
       <Route path="/thanks" element={<ThankYou />} />
       <Route path="/payment" element={<Checkout />} />
       <Route path="/confirm" element={<Confirm />} />
@@ -39,6 +38,9 @@ function AuthLayout() {
       <Route path="/about" element={<AboutDocBook />} />
       <Route path="/blog" element={<Blog />} />
       <Route path="/contacts" element={<ContactUs />} />
+
+      {/* settings route */}
+      <Route path="/settings" element={<Settings />} />
     </Routes>
   );
 }

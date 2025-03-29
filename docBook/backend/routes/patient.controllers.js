@@ -31,23 +31,20 @@ router.post("/patients", async (req, res) => {
   const { fullname, age, contact } = validation.data;
 
   try {
-    // Create a new patient record in the database
     const newPatient = await Patient.create({ fullname, age, contact });
 
-    // Optionally, generate a token (this would be useful for authentication or other purposes)
     const token = jwt.sign(
       { patientId: newPatient._id },
       process.env.JWT_SECRET,
       {
-        expiresIn: "1h", // Token expires in 1 hour
+        expiresIn: "1h",
       }
     );
 
-    // Send the response back to the client
     res.status(201).json({
       msg: "New patient created successfully",
       token,
-      patient: newPatient, // Send the created patient details
+      patient: newPatient,
     });
   } catch (error) {
     console.error("Error creating patient:", error);
@@ -60,10 +57,8 @@ router.post("/patients", async (req, res) => {
 
 router.get("/patients", jwtMiddleware, async (req, res) => {
   try {
-    // Patient data is available in req.patient from jwtMiddleware
     const { fullname, age, contact, patientNo } = req.patient;
 
-    // Send the patient data (only fullname, age, and contact)
     res.status(200).json({ fullname, age, contact, patientNo });
   } catch (error) {
     console.error("Error fetching patient:", error);
