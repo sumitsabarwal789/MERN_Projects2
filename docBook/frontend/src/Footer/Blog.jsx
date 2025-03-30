@@ -5,7 +5,7 @@ export default function Blog() {
   return (
     <div className="bg-gray-900 flex justify-center items-center min-h-screen pt-24">
       <div className="w-full max-w-6xl mx-auto">
-        <h1 className="text-gray-300 text-3xl text-center pb-8 font-bold">
+        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
           Blogs :
         </h1>
 

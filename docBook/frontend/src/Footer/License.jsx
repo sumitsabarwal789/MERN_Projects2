@@ -5,8 +5,8 @@ const Licensing = () => {
   return (
     <section className="bg-gray-900 text-white p-6 mt-14">
       <div className="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-lg">
-        <h1 className="text-3xl font-bold text-center mb-4">
-          DocBook Licensing Agreement
+        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+          DocBook License Agreement
         </h1>
         <p className="text-sm text-gray-400 text-center mb-6">
           Last Updated: February 8, 2025

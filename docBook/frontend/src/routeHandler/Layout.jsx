@@ -15,6 +15,7 @@ import ContactUs from "../Footer/Contact";
 import Confirm from "../screens/Confirm";
 import Room from "../screens/Room";
 import Settings from "../components/NavControl/Settings";
+import Update from "../components/NavControl/Update";
 
 function AuthLayout() {
   return (
@@ -40,7 +41,8 @@ function AuthLayout() {
       <Route path="/contacts" element={<ContactUs />} />
 
       {/* settings route */}
-      <Route path="/settings" element={<Settings />} />
+      <Route path="/settings" element={<Settings />}></Route>
+      <Route path="/settings/update" element={<Update />}></Route>
     </Routes>
   );
 }

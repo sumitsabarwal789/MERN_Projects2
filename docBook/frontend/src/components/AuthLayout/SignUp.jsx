@@ -56,14 +56,14 @@ function SignUp() {
   return (
     <>
       <section className="py-40 lg:py-20 bg-gray-900 flex h-full ">
-        <div className="flex justify-start items-start h-full w-full md:mt-8 md:ml-20 pb-20">
-          <div className="grid gap-4">
+        <div className="flex justify-center items-center h-full w-full  pb-20">
+          <div className="grid gap-4 mx-6 md:mx-0">
             <section
               id="back-div"
               className="bg-gradient-to-r to-[#28783C] from-green-500 rounded-3xl"
             >
               <div className="border-8 border-transparent rounded-xl bg-white dark:bg-gray-900 shadow-xl p-8 m-2">
-                <h1 className="text-3xl font-bold text-center cursor-default dark:text-gray-300 text-gray-900">
+                <h1 className="text-3xl cursor-default font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
                   Sign Up
                 </h1>
                 <form className="space-y-6 mb-5" onSubmit={sendDataToServer}>
@@ -192,8 +192,8 @@ function SignUp() {
             </section>
           </div>
         </div>
-        <div className="logo">
-          <h1 className="text-white text-7xl hidden lg:block text-center md:mt-28 sm:mx-20 md:mr-28 lg:mr-48">
+        <div className="logo mt-40 mr-40 hidden lg:block">
+          <h1 className="text-7xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
             Sign Up to{" "}
             <span className="bg-gradient-to-r to-[#28783C] from-green-500 bg-clip-text text-transparent">
               DocBook

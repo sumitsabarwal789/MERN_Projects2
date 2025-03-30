@@ -5,7 +5,9 @@ const AboutDocBook = () => {
   return (
     <section className="bg-gray-900 text-white p-6 mt-14">
       <div className="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-lg">
-        <h1 className="text-3xl font-bold text-center mb-4">About DocBook</h1>
+        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+          About DocBook
+        </h1>
 
         <h2 className="text-xl font-semibold mt-6">Who We Are</h2>
         <p>
