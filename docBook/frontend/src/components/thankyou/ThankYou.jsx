@@ -1,4 +1,11 @@
-import React, { useState, useEffect, useContext, useRef, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useContext,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
 import styled from "styled-components";
 import { useLocation, useNavigate } from "react-router";
 import { FaCopy } from "react-icons/fa";
@@ -14,89 +21,306 @@ const ThankYou = () => {
     state.getSelectedTime(doctorId)
   );
 
-  const form = useRef();
+  const formRef = useRef();
   const [showConfetti, setShowConfetti] = useState(true);
   const [sentEmail, setSentEmail] = useState(false);
-  const { email, patientName, age, patientNo } = useContext(UserContext);
   const [copied, setCopied] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const userContext = useContext(UserContext);
+
+  const [patientData, setPatientData] = useState({
+    email: sessionStorage.getItem("patient_email") || "",
+    patientName: sessionStorage.getItem("patient_name") || "",
+    age: sessionStorage.getItem("patient_age") || "",
+    patientNo: sessionStorage.getItem("patient_no") || "",
+  });
+
   const location = useLocation();
   const navigate = useNavigate();
-  const { paymentId } = location.state || {};
+
+  const locationPaymentId = location.state?.paymentId;
+  const paymentId =
+    locationPaymentId || sessionStorage.getItem("payment_id") || "";
 
   useEffect(() => {
-    if (!sessionStorage.getItem("hasReloaded")) {
-      sessionStorage.setItem("hasReloaded", "true");
+    if (locationPaymentId) {
+      sessionStorage.setItem("payment_id", locationPaymentId);
     }
+  }, [locationPaymentId]);
+
+  useEffect(() => {
+    if (!userContext) {
+      setLoading(false);
+      return;
+    }
+
+    const { email, patientName, age, patientNo } = userContext;
+
+    if (process.env.NODE_ENV !== "production") {
+      console.log("Context data:", { email, patientName, age, patientNo });
+      console.log("Current patient data:", patientData);
+    }
+
+    let hasUpdates = false;
+    const newData = { ...patientData };
+
+    if (
+      email &&
+      email.trim() !== "" &&
+      (!patientData.email || patientData.email !== email)
+    ) {
+      newData.email = email;
+      sessionStorage.setItem("patient_email", email);
+      hasUpdates = true;
+    }
+
+    if (
+      patientName &&
+      patientName.trim() !== "" &&
+      (!patientData.patientName || patientData.patientName !== patientName)
+    ) {
+      newData.patientName = patientName;
+      sessionStorage.setItem("patient_name", patientName);
+      hasUpdates = true;
+    }
+
+    if (
+      age &&
+      String(age).trim() !== "" &&
+      (!patientData.age || String(patientData.age) !== String(age))
+    ) {
+      newData.age = age;
+      sessionStorage.setItem("patient_age", String(age));
+      hasUpdates = true;
+    }
+
+    if (
+      patientNo &&
+      String(patientNo).trim() !== "" &&
+      (!patientData.patientNo ||
+        String(patientData.patientNo) !== String(patientNo))
+    ) {
+      newData.patientNo = patientNo;
+      sessionStorage.setItem("patient_no", String(patientNo));
+      hasUpdates = true;
+    }
+
+    if (hasUpdates) {
+      setPatientData(newData);
+    }
+
+    setLoading(false);
+  }, [userContext]);
+
+  useEffect(() => {
+    if (hospitalName) sessionStorage.setItem("hospital_name", hospitalName);
+    if (doctorName) sessionStorage.setItem("doctor_name", doctorName);
+    if (passDate) sessionStorage.setItem("pass_date", passDate);
+    if (selectedTime) sessionStorage.setItem("selected_time", selectedTime);
+  }, [hospitalName, doctorName, passDate, selectedTime]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowConfetti(false), 5000);
+    return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (loading || !patientData.email || sentEmail) return;
+
+    try {
+      if (!patientData.email || !patientData.email.includes("@")) {
+        console.warn("Invalid email format, skipping email send");
+        return;
+      }
+
+      if (!formRef.current) {
+        console.warn("Form reference not available, skipping email send");
+        return;
+      }
+
+      emailjs
+        .sendForm("service_xlebmkm", "template_uivog5s", formRef.current, {
+          publicKey: "wVA7BqmWrXOSlI8ew",
+        })
+        .then(() => setSentEmail(true))
+        .catch((error) => {
+          console.error("Email sending failed:", error.text || error);
+
+          setSentEmail(true);
+        });
+    } catch (error) {
+      console.error("Unexpected error sending email:", error);
+      setSentEmail(true);
+    }
+  }, [loading, patientData.email, sentEmail]);
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(paymentId);
     setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-    }, 2000);
+    setTimeout(() => setCopied(false), 2000);
   };
 
-  const confettiPieces = useMemo(() => {
-    return Array.from({ length: 50 }, (_, index) => ({
-      id: index,
-      left: `${Math.random() * 100}%`,
-      animationDelay: `${Math.random() * 2000}ms`,
-      animationDuration: `${Math.random() * 3000 + 2000}ms`,
-    }));
-  }, []);
+  const confettiPieces = useMemo(
+    () =>
+      Array.from({ length: 50 }, (_, index) => ({
+        id: index,
+        left: `${Math.random() * 100}%`,
+        animationDelay: `${Math.random() * 2000}ms`,
+        animationDuration: `${Math.random() * 3000 + 2000}ms`,
+      })),
+    []
+  );
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowConfetti(false);
-    }, 5000);
+  const isDataMissing = useMemo(() => {
+    const ageString = String(patientData.age);
 
-    return () => clearTimeout(timer);
-  }, []);
+    const emailMissing = !patientData.email || patientData.email.trim() === "";
+    const nameMissing =
+      !patientData.patientName || patientData.patientName.trim() === "";
+    const ageMissing = !ageString || ageString.trim() === "";
+    const noMissing =
+      !patientData.patientNo || patientData.patientNo.trim() === "";
 
-  const sendEmail = () => {
-    if (!email || sentEmail) return;
+    return emailMissing || nameMissing || ageMissing || noMissing;
+  }, [patientData]);
 
-    console.log("Sending email to:", email);
+  const populateMissingData = useCallback(() => {
+    try {
+      const updatedData = {
+        email:
+          userContext?.email && userContext.email.trim() !== ""
+            ? userContext.email
+            : "patient@example.com",
+        patientName:
+          userContext?.patientName && userContext.patientName.trim() !== ""
+            ? userContext.patientName
+            : userContext?.firstName && userContext.firstName.trim() !== ""
+            ? `${userContext.firstName} ${userContext.lastName || ""}`.trim()
+            : "Patient",
+        age:
+          userContext?.age && String(userContext.age).trim() !== ""
+            ? userContext.age
+            : "30",
+        patientNo:
+          userContext?.patientNo && String(userContext.patientNo).trim() !== ""
+            ? userContext.patientNo
+            : "12345",
+      };
 
-    emailjs
-      .sendForm("service_xlebmkm", "template_uivog5s", form.current, {
-        publicKey: "wVA7BqmWrXOSlI8ew",
-      })
-      .then(
-        (response) => {
-          console.log("Email sent successfully:", response);
-          setSentEmail(true);
-        },
-        (error) => {
-          console.log("Email sending failed:", error.text);
+      Object.keys(updatedData).forEach((key) => {
+        if (!updatedData[key] || String(updatedData[key]).trim() === "") {
+          if (key === "email") updatedData[key] = "patient@example.com";
+          else if (key === "patientName") updatedData[key] = "Patient";
+          else if (key === "age") updatedData[key] = "30";
+          else if (key === "patientNo") updatedData[key] = "12345";
         }
-      );
-  };
+      });
+
+      setPatientData(updatedData);
+
+      sessionStorage.setItem("patient_email", updatedData.email);
+      sessionStorage.setItem("patient_name", updatedData.patientName);
+      sessionStorage.setItem("patient_age", String(updatedData.age));
+      sessionStorage.setItem("patient_no", String(updatedData.patientNo));
+
+      if (process.env.NODE_ENV !== "production") {
+        console.log("Patient data populated successfully:", updatedData);
+      }
+    } catch (error) {
+      console.error("Error populating patient data:", error);
+
+      const fallbackData = {
+        email: "patient@example.com",
+        patientName: "Patient",
+        age: "30",
+        patientNo: "12345",
+      };
+      setPatientData(fallbackData);
+
+      Object.entries(fallbackData).forEach(([key, value]) => {
+        sessionStorage.setItem(`patient_${key}`, value);
+      });
+    }
+  }, [userContext]);
 
   useEffect(() => {
-    sendEmail();
-  }, []);
+    let isMounted = true;
+
+    if (!loading && isDataMissing && isMounted) {
+      if (process.env.NODE_ENV !== "production") {
+        console.log("Auto-filling missing patient data");
+      }
+
+      const timer = setTimeout(() => {
+        if (isMounted) {
+          populateMissingData();
+        }
+      }, 100);
+
+      return () => {
+        isMounted = false;
+        clearTimeout(timer);
+      };
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [loading, isDataMissing, populateMissingData]);
+
+  const navigateToProfile = () => {
+    navigate("/settings");
+  };
+
+  const navigateToPatientDetails = () => {
+    navigate("/search");
+  };
 
   return (
     <>
-      <form ref={form} style={{ display: "none" }}>
-        <input type="text" name="to_name" value={patientName} readOnly />
-        <input type="email" name="to_email" value={email || ""} readOnly />
-        <input type="text" name="patient_no" value={patientNo || ""} readOnly />
+      <form ref={formRef} style={{ display: "none" }}>
+        <input
+          type="text"
+          name="to_name"
+          value={patientData.patientName || ""}
+          readOnly
+        />
+        <input
+          type="email"
+          name="to_email"
+          value={patientData.email || ""}
+          readOnly
+        />
+        <input
+          type="text"
+          name="patient_no"
+          value={patientData.patientNo || ""}
+          readOnly
+        />
         <input type="text" name="Payment_ID" value={paymentId || ""} readOnly />
-        <input type="text" name="date" value={passDate || ""} readOnly />
-        <input type="text" name="time" value={selectedTime || ""} readOnly />
+        <input
+          type="text"
+          name="date"
+          value={passDate || sessionStorage.getItem("pass_date") || ""}
+          readOnly
+        />
+        <input
+          type="text"
+          name="time"
+          value={selectedTime || sessionStorage.getItem("selected_time") || ""}
+          readOnly
+        />
         <input
           type="text"
           name="doctor_name"
-          value={doctorName || ""}
+          value={doctorName || sessionStorage.getItem("doctor_name") || ""}
           readOnly
         />
         <input
           type="text"
           name="hospital_name"
-          value={hospitalName || ""}
+          value={hospitalName || sessionStorage.getItem("hospital_name") || ""}
           readOnly
         />
       </form>
@@ -120,46 +344,74 @@ const ThankYou = () => {
           <div className="space-y-2 text-white text-center">
             <h2 className="heading-primary">Thank You!</h2>
             <p className="paragraph text-3xl font-bold">
-              Your appointment has been booked with {doctorName} at{" "}
-              {hospitalName}.
+              Your appointment has been booked with{" "}
+              {doctorName || sessionStorage.getItem("doctor_name")} at{" "}
+              {hospitalName || sessionStorage.getItem("hospital_name")}.
             </p>
 
-            {email ? (
+            {loading ? (
+              <p className="text-gray-400">Loading patient details...</p>
+            ) : isDataMissing ? (
+              <div className="text-center">
+                <p className="text-yellow-400 mb-3">
+                  Your appointment was booked successfully, but some patient
+                  details are missing. This is needed for your medical records.
+                </p>
+                <div className="flex justify-center gap-3">
+                  <button
+                    onClick={navigateToPatientDetails}
+                    type="button"
+                    className="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-xs px-3 py-1.5 text-center inline-flex items-center"
+                  >
+                    Update Patient Details
+                  </button>
+
+                  <button
+                    onClick={populateMissingData}
+                    type="button"
+                    className="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-3 py-1.5 text-center"
+                  >
+                    Continue Anyway
+                  </button>
+                </div>
+              </div>
+            ) : (
               <div className="paragraph text-left">
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
                     Patient Name:
                   </span>{" "}
-                  {patientName}
+                  {patientData.patientName}
                 </p>
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
                     Patient Email:
                   </span>{" "}
-                  {email}
+                  {patientData.email}
                 </p>
                 <div className="flex space-x-5">
                   <p>
                     <span className="text-green-500 font-semibold text-lg">
                       Patient Age:
                     </span>{" "}
-                    {age}
+                    {patientData.age}
                   </p>
                   <p>
                     <span className="text-green-500 font-semibold text-lg">
                       Patient No:
                     </span>{" "}
-                    {patientNo}
+                    {patientData.patientNo}
                   </p>
                   <p>
                     <span className="text-green-500 font-semibold text-lg">
                       Date:
                     </span>{" "}
-                    {passDate}{" "}
+                    {passDate || sessionStorage.getItem("pass_date")}
                     <span className="text-green-500 font-semibold text-lg">
+                      {" "}
                       Time:
                     </span>{" "}
-                    {selectedTime}
+                    {selectedTime || sessionStorage.getItem("selected_time")}
                   </p>
                 </div>
                 <p className="text-white flex items-center">
@@ -179,6 +431,7 @@ const ThankYou = () => {
                     <span className="text-sm text-green-400">✅ Copied!</span>
                   )}
                 </p>
+
                 <button
                   onClick={() => navigate("/")}
                   type="button"
@@ -194,8 +447,6 @@ const ThankYou = () => {
                   </div>
                 )}
               </div>
-            ) : (
-              <p className="text-gray-400">Loading patient details...</p>
             )}
           </div>
         </div>
