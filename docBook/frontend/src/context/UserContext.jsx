@@ -84,7 +84,7 @@ export const UserProvider = ({ children }) => {
       try {
         const response = await axios.get(`${url}/api/doctors`);
         console.log(response.data);
-        setDoctorsData(response.data); // Set doctor data
+        setDoctorsData(response.data);
       } catch (error) {
         console.error("Error fetching data:", error);
         setError("Failed to load doctors data.");
