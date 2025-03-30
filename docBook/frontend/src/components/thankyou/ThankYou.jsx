@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, useRef } from "react";
+import React, { useState, useEffect, useContext, useRef, useMemo } from "react";
 import styled from "styled-components";
 import { useLocation, useNavigate } from "react-router";
 import { FaCopy } from "react-icons/fa";
@@ -6,7 +6,6 @@ import { IoArrowBackCircleOutline } from "react-icons/io5";
 import emailjs from "@emailjs/browser";
 import { UserContext } from "../../context/UserContext";
 import { useHospitalDoctorStore } from "../store";
-import Loader from "../../utilities/Loader";
 
 const ThankYou = () => {
   const { hospitalName, doctorName, passDate, doctorId } =
@@ -14,17 +13,22 @@ const ThankYou = () => {
   const selectedTime = useHospitalDoctorStore((state) =>
     state.getSelectedTime(doctorId)
   );
+
   const form = useRef();
   const [showConfetti, setShowConfetti] = useState(true);
   const [sentEmail, setSentEmail] = useState(false);
   const { email, patientName, age, patientNo } = useContext(UserContext);
-  const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { paymentId } = location.state || {};
-  console.log(paymentId);
+
+  useEffect(() => {
+    if (!sessionStorage.getItem("hasReloaded")) {
+      sessionStorage.setItem("hasReloaded", "true");
+    }
+  }, []);
+
   const copyToClipboard = () => {
     navigator.clipboard.writeText(paymentId);
     setCopied(true);
@@ -33,16 +37,14 @@ const ThankYou = () => {
     }, 2000);
   };
 
-  const generateConfetti = (numPieces) => {
-    return Array.from({ length: numPieces }, (_, index) => ({
+  const confettiPieces = useMemo(() => {
+    return Array.from({ length: 50 }, (_, index) => ({
       id: index,
       left: `${Math.random() * 100}%`,
       animationDelay: `${Math.random() * 2000}ms`,
       animationDuration: `${Math.random() * 3000 + 2000}ms`,
     }));
-  };
-
-  const confettiPieces = generateConfetti(50);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -53,10 +55,7 @@ const ThankYou = () => {
   }, []);
 
   const sendEmail = () => {
-    if (!email) {
-      console.error("User email is missing, cannot send email.");
-      return;
-    }
+    if (!email || sentEmail) return;
 
     console.log("Sending email to:", email);
 
@@ -66,66 +65,23 @@ const ThankYou = () => {
       })
       .then(
         (response) => {
-          console.log("SUCCESS!", response);
+          console.log("Email sent successfully:", response);
+          setSentEmail(true);
         },
         (error) => {
-          console.log("FAILED...", error.text);
+          console.log("Email sending failed:", error.text);
         }
       );
   };
 
-  // Check if all the required data is available
   useEffect(() => {
-    // Verify that essential data is available
-    if (email && patientName && hospitalName && doctorName && paymentId) {
-      setIsLoaded(true);
-    } else {
-      console.log("Missing data:", {
-        email,
-        patientName,
-        hospitalName,
-        doctorName,
-        paymentId,
-      });
-      setError("Some booking details are missing. Please contact support.");
-    }
-  }, [email, patientName, hospitalName, doctorName, paymentId]);
-
-  // Send email when data is loaded
-  useEffect(() => {
-    if (isLoaded && !sentEmail) {
-      sendEmail();
-      setSentEmail(true);
-
-      const timer = setTimeout(() => {
-        setSentEmail(false);
-      }, 8000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isLoaded]);
-
-  if (!isLoaded && !error) {
-    return (
-      <StyledWrapper>
-        <div className="results-summary-container">
-          <div className="space-y-2 text-white text-center">
-            <h2 className="heading-primary">Loading Your Booking...</h2>
-            <p className="paragraph text-xl">
-              Please wait while we fetch your appointment details
-            </p>
-            <Loader />
-          </div>
-        </div>
-      </StyledWrapper>
-    );
-  }
+    sendEmail();
+  }, []);
 
   return (
     <>
       <form ref={form} style={{ display: "none" }}>
-        {/* Hidden Form (EmailJS requires a form) */}
-        <input type="text" name="to_name" value={patientName || ""} readOnly />
+        <input type="text" name="to_name" value={patientName} readOnly />
         <input type="email" name="to_email" value={email || ""} readOnly />
         <input type="text" name="patient_no" value={patientNo || ""} readOnly />
         <input type="text" name="Payment_ID" value={paymentId || ""} readOnly />
@@ -146,7 +102,7 @@ const ThankYou = () => {
       </form>
 
       <StyledWrapper>
-        <div className="results-summary-container ">
+        <div className="results-summary-container">
           {showConfetti && (
             <div className="confetti">
               {confettiPieces.map(
@@ -154,11 +110,7 @@ const ThankYou = () => {
                   <div
                     key={id}
                     className="confetti-piece"
-                    style={{
-                      left,
-                      animationDelay,
-                      animationDuration,
-                    }}
+                    style={{ left, animationDelay, animationDuration }}
                   />
                 )
               )}
@@ -167,14 +119,12 @@ const ThankYou = () => {
 
           <div className="space-y-2 text-white text-center">
             <h2 className="heading-primary">Thank You!</h2>
-            <p className="paragraph text-3xl font-bold text-wrap">
-              Your appointment has been Booked with {doctorName} at{" "}
-              {hospitalName}
+            <p className="paragraph text-3xl font-bold">
+              Your appointment has been booked with {doctorName} at{" "}
+              {hospitalName}.
             </p>
 
-            {error ? (
-              <p className="text-red-500">{error}</p>
-            ) : email ? (
+            {email ? (
               <div className="paragraph text-left">
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
@@ -184,7 +134,7 @@ const ThankYou = () => {
                 </p>
                 <p>
                   <span className="text-green-500 font-semibold text-lg">
-                    Patient email:
+                    Patient Email:
                   </span>{" "}
                   {email}
                 </p>
@@ -207,27 +157,28 @@ const ThankYou = () => {
                     </span>{" "}
                     {passDate}{" "}
                     <span className="text-green-500 font-semibold text-lg">
-                      {" "}
-                      Time:{" "}
+                      Time:
                     </span>{" "}
                     {selectedTime}
                   </p>
                 </div>
-                <p className="text-white">
+                <p className="text-white flex items-center">
                   <span className="text-green-500 font-semibold text-lg">
                     Payment ID:
                   </span>{" "}
                   {paymentId}
                   <FaCopy
-                    className="inline cursor-pointer text-gray-400 hover:text-gray-200 mx-1 mb-1"
+                    className={`inline cursor-pointer mx-2 ${
+                      copied
+                        ? "text-green-400"
+                        : "text-gray-400 hover:text-gray-200"
+                    }`}
                     onClick={copyToClipboard}
                   />
+                  {copied && (
+                    <span className="text-sm text-green-400">✅ Copied!</span>
+                  )}
                 </p>
-                {copied && (
-                  <p className="text-sm text-green-400 mt-2 transition-opacity duration-300">
-                    ✅ Copied to clipboard!
-                  </p>
-                )}
                 <button
                   onClick={() => navigate("/")}
                   type="button"
@@ -238,12 +189,8 @@ const ThankYou = () => {
                 </button>
 
                 {sentEmail && (
-                  <div
-                    className="mt-4
-                "
-                  >
-                    A mail has been sent to your emailID with your Booking
-                    Details ✅
+                  <div className="mt-4 text-green-400">
+                    ✅ A confirmation email has been sent!
                   </div>
                 )}
               </div>
