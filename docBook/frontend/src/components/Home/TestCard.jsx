@@ -31,7 +31,7 @@ function ThreeDCardDemo2({ heading, image, description }) {
           translateZ="60"
           className="text-neutral-500 text-sm max-w-sm mt-2 dark:text-neutral-300"
         >
-          {truncateText(description, 160)}
+          {truncateText(description, 150)}
         </CardItem>
         <div className="flex justify-between items-center mt-3 ">
           <CardItem

@@ -50,14 +50,14 @@ function Login() {
   return (
     <>
       <section className="pt-20 bg-gray-900 flex h-screen w-screen justify-center">
-        <div className="flex justify-center items-center h-full w-full  pb-20">
+        <div className="flex justify-center items-center h-full w-full  pb-20 mx-6 md:mx-0">
           <div className="grid gap-4">
             <section
               id="back-div"
               className="bg-gradient-to-r to-[#28783C] from-green-500 rounded-3xl"
             >
               <div className="border-8 border-transparent rounded-xl bg-white dark:bg-gray-900 shadow-xl p-8 m-2">
-                <h1 className="text-3xl font-bold text-center dark:text-gray-300 text-gray-900">
+                <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
                   Sign In
                 </h1>
                 <form className="space-y-6" onSubmit={sendDataToServer}>
@@ -154,8 +154,8 @@ function Login() {
           </div>
         </div>
 
-        <div className="logo">
-          <h1 className="text-white text-7xl hidden lg:block text-center md:mt-40 sm:mx-20 md:mr-28 lg:mr-48">
+        <div className="logo hidden lg:block">
+          <h1 className="text-7xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50  md:mt-40 sm:mx-20 md:mr-28 lg:mr-48">
             Login to{" "}
             <span className="bg-gradient-to-r to-[#28783C] from-green-500 bg-clip-text text-transparent">
               DocBook

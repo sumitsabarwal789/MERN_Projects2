@@ -251,7 +251,9 @@ export default function Room() {
 
   return (
     <div className="bg-gray-900 text-white pt-20 px-4 lg:px-40 h-full">
-      <h1 className="text-center font-bold text-3xl">Live Consultancy</h1>
+      <h1 className="text-3xl font-bold text-center mb-6 mt-3 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+        Live Consultancy
+      </h1>
       <section>
         <h4 className="text-start my-5 text-md">
           <span className="text-xl text-green-600 font-bold">Status: </span>{" "}

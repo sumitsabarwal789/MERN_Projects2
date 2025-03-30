@@ -13,9 +13,9 @@ const ContactUs = () => {
   return (
     <div className="bg-gray-900 py-10 px-6 md:px-12 lg:px-24 pt-28 h-screen ">
       <div className="max-w-3xl mx-auto  p-8 rounded-2xl shadow-lg bg-gray-900 border border-gray-600">
-        <h2 className="text-3xl font-bold text-gray-300 text-center mb-6">
+        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
           Contact Us
-        </h2>
+        </h1>
 
         <div className="space-y-6">
           <div className="flex items-center space-x-4">
@@ -43,17 +43,30 @@ const ContactUs = () => {
             <p>Saturday - Sunday: 10:00 AM - 4:00 PM (EST)</p>
           </div>
 
-          <div className="flex justify-center space-x-6 text-green-600 text-2xl">
-            <a href="#" aria-label="Facebook">
+          <div className="flex justify-center space-x-6 text-green-600 text-2xl ">
+            <a href="#" aria-label="Facebook" className="hover:scale-x-110">
               <FaFacebook />
             </a>
-            <a href="#" aria-label="Twitter">
+            <a
+              href="https://github.com/sumitsabarwal789"
+              aria-label="Twitter"
+              className="hover:scale-x-110"
+            >
               <FaTwitter />
             </a>
-            <a href="#" aria-label="Instagram">
+            <a
+              href="https://github.com/sumitsabarwal789"
+              aria-label="Instagram"
+              className="hover:scale-x-110"
+            >
               <FaInstagram />
             </a>
-            <a href="#" aria-label="LinkedIn">
+            <a
+              href="https://www.linkedin.com/in/sumit-singh-202b52270?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app
+"
+              aria-label="LinkedIn"
+              className="hover:scale-x-110"
+            >
               <FaLinkedin />
             </a>
           </div>

@@ -28,9 +28,9 @@ export default function ValueData() {
 
   return (
     <div className="text-white p-5 mx-10 mt-5">
-      <h2 className="text-3xl font-bold mb-6 text-center">
+      <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
         List of Hospitals:
-      </h2>
+      </h1>
 
       {error && <p className="text-red-500 text-lg text-center">{error}</p>}
 

@@ -41,9 +41,9 @@ export default function Doctors() {
 
   return (
     <div className="text-white p-5 px-10 pt-20 bg-gray-900 py-10">
-      <h2 className="text-3xl font-bold mb-4 text-center">
+      <h1 className="text-3xl font-bold text-center mb-6 mt-3 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
         List of available doctors in {hospitalName}:
-      </h2>
+      </h1>
 
       {error && <p className="text-red-500 text-lg text-center">{error}</p>}
 

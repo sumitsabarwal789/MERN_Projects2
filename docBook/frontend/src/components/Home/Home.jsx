@@ -12,7 +12,7 @@ function Home() {
           <div className="flex justify-center md:hidden pb-10">
             <img src="/logo.png" alt="" srcSet="" />
           </div>
-          <h1 className="mb-4 text-4xl font-extrabold tracking-tight leading-none text-gray-900 md:text-5xl lg:text-6xl dark:text-white text-center md:text-start">
+          <h1 className="mb-4 text-4xl md:text-5xl lg:text-6xl font-extrabold bg-clip-text tracking-tight leading-none text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50 text-center md:text-start">
             Your health simplified
           </h1>
           <p className="mb-8 text-lg font-normal  lg:text-xl   text-white">
@@ -62,7 +62,7 @@ function Home() {
             </NavLink>
           </div>
         </div>
-        <div className="hidden md:block pt-0 md:pt-20 lg:pt-0">
+        <div className="hidden md:block pt-0 md:pt-20 lg:pt-10">
           <img src="/logo.png" alt="" srcSet="" />
         </div>
       </section>
@@ -72,7 +72,7 @@ function Home() {
       <div className="flex  items-center justify-center my-10">
         <div className="w-max">
           <h1
-            className={`${styles.typingText} overflow-hidden whitespace-nowrap border-r-4 border-r-white text-2xl lg:pr-5 lg:text-5xl text-white font-bold`}
+            className={`${styles.typingText} overflow-hidden whitespace-nowrap border-r-4 border-r-white text-2xl lg:pr-5 lg:text-5xl font-bold bg-clip-text tracking-tight leading-none text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50`}
           >
             Simplifying Healthcare for{" "}
             <span className="text-green-600">You</span>
