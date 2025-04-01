@@ -55,7 +55,7 @@ const ContactUs = () => {
               <FaTwitter />
             </a>
             <a
-              href="https://github.com/sumitsabarwal789"
+              href="https://www.instagram.com/_sumit_sabarwal_?igsh=eTF5YzN3ZGx5MnY%3D&utm_source=qr"
               aria-label="Instagram"
               className="hover:scale-x-110"
             >
