@@ -4,14 +4,22 @@ import http from "http";
 import { Server } from "socket.io";
 import dotenv from "dotenv";
 import rootRouter from "./routes/index.controllers.js";
+import { rateLimit } from "express-rate-limit";
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+});
 
 dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 const emailToSocketIdMap = new Map();
 const socketidToEmailMap = new Map();
-// Map to track joining codes and user roles
-const joiningCodesMap = new Map(); // Stores joiningCode -> {creatorEmail, role}
+
+const joiningCodesMap = new Map();
 
 const app = express();
 const server = http.createServer(app);
@@ -23,6 +31,7 @@ const io = new Server(server, {
 
 app.use(cors());
 app.use(express.json());
+app.use(limiter);
 
 io.on("connection", (socket) => {
   console.log("A user connected:", socket.id);
@@ -36,9 +45,7 @@ io.on("connection", (socket) => {
     const { email, joiningCode } = data;
     const socketId = socket.id;
 
-    // Check if this is the first user to use this joining code (patient creating the room)
     if (!joiningCodesMap.has(joiningCode)) {
-      // This is a patient creating a new room
       joiningCodesMap.set(joiningCode, {
         creatorEmail: email,
         role: "patient",
@@ -50,25 +57,19 @@ io.on("connection", (socket) => {
       io.to(socketId).emit("room:join", { email, joiningCode });
       console.log(`Patient ${email} created and joined room: ${joiningCode}`);
     } else {
-      // This is a doctor trying to join an existing room
       const roomInfo = joiningCodesMap.get(joiningCode);
 
-      // Verify the joining code exists and was created by a patient
       if (roomInfo && roomInfo.role === "patient") {
         emailToSocketIdMap.set(email, socketId);
         socketidToEmailMap.set(socketId, email);
 
-        // Join the room
         socket.join(joiningCode);
 
-        // Notify the doctor that they successfully joined
         io.to(socketId).emit("room:join", { email, joiningCode });
 
-        // Notify others in the room (the patient) that someone joined
         io.to(joiningCode).emit("user:joined", { email, id: socketId });
         console.log(`Doctor ${email} joined room: ${joiningCode}`);
       } else {
-        // Invalid joining code
         socket.emit(
           "room:join:error",
           "Invalid joining code. Please enter a code provided by a patient."
@@ -100,15 +101,11 @@ io.on("connection", (socket) => {
     io.to(to).emit("peer:nego:final", { from: socket.id, ans });
   });
 
-  // Clean up when a user disconnects
   socket.on("disconnect", () => {
     const email = socketidToEmailMap.get(socket.id);
     if (email) {
-      // Check if this user created any joining codes
       joiningCodesMap.forEach((value, key) => {
         if (value.creatorEmail === email) {
-          // Optional: We could delete the joining code if the creator disconnects
-          // For now, we'll keep it to allow reconnection
           console.log(
             `User ${email} disconnected but their joining code ${key} remains valid`
           );
