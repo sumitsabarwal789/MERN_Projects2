@@ -14,8 +14,16 @@ router.post("/order", async (req, res) => {
             key_secret: process.env.RAZORPAY_SECRET,
         });
 
-        const options = req.body;
-        const order = await razorpay.orders.create(options);
+        // The client sends the fee in rupees; Razorpay expects paise.
+        const rupees = Number(req.body.amount);
+        if (!Number.isFinite(rupees) || rupees <= 0 || rupees > 100000) {
+            return res.status(400).json({ error: "Invalid amount" });
+        }
+        const order = await razorpay.orders.create({
+            amount: Math.round(rupees * 100),
+            currency: "INR",
+            receipt: String(req.body.receipt || `rcpt_${Date.now()}`).slice(0, 40),
+        });
 
         if (!order) {
             return res.status(500).send("Error");

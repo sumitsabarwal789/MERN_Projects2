@@ -1,22 +1,17 @@
-@keyframes typing {
-    from {
-      width: 0ch;
-    }
-    to {
-      width: 22ch; 
-    }
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
-  
-  @keyframes blink {
-    50% {
-      border-color: transparent;
-    }
-    100% {
-      border-color: white;
-    }
-  }
-  
-  .typingText {
-    display: inline-block;
-    animation: typing 2s steps(11) forwards, blink 0.7s infinite;
-  }
+}
+
+/* Blinking text cursor after the typed heading */
+.caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.9em;
+  margin-left: 4px;
+  vertical-align: -0.08em;
+  background: currentColor;
+  color: #f5f5f5;
+  animation: blink 1s step-end infinite;
+}

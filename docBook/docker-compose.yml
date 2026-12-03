@@ -8,6 +8,9 @@ services:
       DB_URL: ${DB_URL:-mongodb://mongo:27017/docbook}
     ports:
       - "3000:3000"
+    volumes:
+      # Put hospital_directory.csv here, then run the importer (see backend/data/README.md)
+      - ./backend/data:/app/data:ro
     depends_on:
       - mongo
     restart: unless-stopped
