@@ -1,0 +1,44 @@
+# Render Blueprint for docBook (https://render.com/docs/blueprint-spec)
+# Render dashboard -> New -> Blueprint -> pick this repo.
+# Secrets marked `sync: false` are asked for once, when the Blueprint is created.
+services:
+  # ---- API (Express + Socket.IO) ----
+  - type: web
+    name: docbook-backend
+    runtime: docker
+    plan: free
+    rootDir: docBook/backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_URL            # MongoDB Atlas connection string
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: RAZORPAY_API_KEY
+        sync: false
+      - key: RAZORPAY_SECRET
+        sync: false
+      - key: DATA_GOV_API_KEY
+        sync: false
+
+  # ---- Frontend (Vite static build) ----
+  - type: web
+    name: docbook-frontend
+    runtime: static
+    rootDir: docBook/frontend
+    buildCommand: npx -y pnpm@9.12.3 install --frozen-lockfile && npx -y pnpm@9.12.3 build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_URL      # the backend's public URL, e.g. https://docbook-backend.onrender.com
+        sync: false
+    routes:
+      - type: rewrite          # client-side routing (BrowserRouter)
+        source: /*
+        destination: /index.html
