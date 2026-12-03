@@ -6,7 +6,9 @@ import { useMemo } from "react";
 
 export const UserContext = createContext();
 export const SocketContext = createContext();
-const url = "https://mern-projects2-docbook-backend.onrender.com";
+const url =
+  import.meta.env.VITE_API_URL ||
+  "https://mern-projects2-docbook-backend.onrender.com";
 
 export const useSocket = () => {
   const socket = useContext(SocketContext);
