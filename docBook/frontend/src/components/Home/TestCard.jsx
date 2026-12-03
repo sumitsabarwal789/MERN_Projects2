@@ -1,48 +1,46 @@
-import React from "react";
+import { Link } from "react-router";
 import { CardBody, CardContainer, CardItem } from "../ui/Card";
-import { Link, NavLink } from "react-router";
 
-function ThreeDCardDemo2({ heading, image, description }) {
-  const truncateText = (text, limit) => {
-    if (!text || text.length <= limit) return text;
-    const truncated = text.substring(0, limit);
-    return truncated.substring(0, truncated.lastIndexOf(" ")) + "...";
-  };
+function ThreeDCardDemo2({ heading, image, description, to = "/blog" }) {
   return (
-    <CardContainer className="inter-var">
-      <CardBody className="bg-gray-50 relative group/card  hover:shadow-2xl hover:shadow-emerald-500/[0.1] dark:bg-gray-800 dark:border-white/[0.2] border-black/[0.1] w-auto h-auto rounded-xl p-3 border  ">
-        <CardItem translateZ="100" className="w-full ">
+    <CardContainer containerClassName="h-full py-0" className="h-full w-full">
+      <CardBody className="group/card relative flex h-full w-full flex-col rounded-2xl border border-white/10 bg-gray-800 p-4 transition-shadow hover:shadow-2xl hover:shadow-emerald-500/10">
+        <CardItem translateZ="60" className="w-full">
           <img
             src={image}
-            height="1000"
-            width="1000"
-            className="h-40 w-full object-cover rounded-xl group-hover/card:shadow-xl"
-            alt="thumbnail"
+            loading="lazy"
+            className="aspect-[16/10] w-full rounded-xl object-cover group-hover/card:shadow-xl"
+            alt={heading}
           />
         </CardItem>
+
         <CardItem
-          translateZ="50"
-          className="text-xl font-bold text-neutral-600 dark:text-white mt-3"
+          as="h3"
+          translateZ="40"
+          className="mt-4 text-xl font-bold leading-snug text-white"
         >
           {heading}
         </CardItem>
+
         <CardItem
           as="p"
-          translateZ="60"
-          className="text-neutral-500 text-sm max-w-sm mt-2 dark:text-neutral-300"
+          translateZ="30"
+          className="mt-2 w-full text-sm leading-relaxed text-neutral-300"
         >
-          {truncateText(description, 150)}
+          {description}
         </CardItem>
-        <div className="flex justify-between items-center mt-3 ">
+
+        {/* mt-auto keeps the buttons aligned across cards of different text length */}
+        <div className="mt-auto pt-5">
           <CardItem
             translateZ={20}
             as={Link}
-            to={"/blog"}
-            className="inline-flex items-center justify-center px-4 py-2 text-base font-medium text-white bg-green-600 rounded-lg hover:bg-green-800 transition-colors duration-200 w-full"
+            to={to}
+            className="inline-flex w-full items-center justify-center rounded-lg bg-green-600 px-4 py-2 text-base font-medium text-white transition-colors duration-200 hover:bg-green-700"
           >
             Read more
             <svg
-              className="w-4 h-4 ml-2"
+              className="ml-2 h-4 w-4"
               aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"

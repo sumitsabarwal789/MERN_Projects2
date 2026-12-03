@@ -1,8 +1,41 @@
-import React from "react";
+import { useEffect, useState } from "react";
 import { ImCheckmark } from "react-icons/im";
 import { NavLink } from "react-router";
 import styles from "./Home.module.css";
 import ThreeDCardDemo2 from "./TestCard";
+
+const HEADING_LEAD = "Simplifying Healthcare for ";
+const HEADING_ACCENT = "You";
+const HEADING = HEADING_LEAD + HEADING_ACCENT;
+
+// Types the heading out letter by letter, so it never gets cut off and wraps on small screens.
+function TypingHeading() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (count >= HEADING.length) return;
+    const id = setTimeout(() => setCount((c) => c + 1), 70);
+    return () => clearTimeout(id);
+  }, [count]);
+
+  const lead = HEADING_LEAD.slice(0, count);
+  const accent = HEADING_ACCENT.slice(0, Math.max(0, count - HEADING_LEAD.length));
+
+  return (
+    <h2
+      aria-label={HEADING}
+      className="text-center text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl"
+    >
+      <span aria-hidden="true">
+        <span className="bg-gradient-to-b from-neutral-50 to-neutral-400 bg-clip-text text-transparent">
+          {lead}
+        </span>
+        <span className="text-green-500">{accent}</span>
+        <span className={styles.caret} />
+      </span>
+    </h2>
+  );
+}
 
 function Home() {
   return (
@@ -69,32 +102,25 @@ function Home() {
 
       <hr className="h-px  bg-gray-200 border-0 dark:bg-gray-700" />
 
-      <div className="flex  items-center justify-center my-10">
-        <div className="w-max">
-          <h1
-            className={`${styles.typingText} overflow-hidden whitespace-nowrap border-r-4 border-r-white text-2xl lg:pr-5 lg:text-5xl font-bold bg-clip-text tracking-tight leading-none text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50`}
-          >
-            Simplifying Healthcare for{" "}
-            <span className="text-green-600">You</span>
-          </h1>
-        </div>
+      <div className="my-12 flex justify-center px-2">
+        <TypingHeading />
       </div>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4">
+      <section className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         <ThreeDCardDemo2
           heading="Variety of Hospitals to choose from"
           image="/image2.jpg"
-          description="When selecting a hospital for business collaboration or investment, it's essential to consider the variety of hospital types available. General hospitals offer a broad range of services, making them a stable and high-demand choice. Specialized hospitals, such as cardiology or oncology centers, cater to niche markets with advanced treatments. Teaching hospitals provide cutting-edge research and training opportunities, ideal for innovation-driven partnerships. Private hospitals focus on premium healthcare experiences, attracting high-value patients, while public hospitals serve large populations with government support. Understanding these options helps businesses align their strategies with the right healthcare institutions for maximum growth and impact."
+          description="From multi-specialty and private hospitals to specialised centres for cardiology, oncology and more, compare your options and pick the care that fits you."
         />
         <ThreeDCardDemo2
           heading="Availability of Doctors all over India"
           image="/image1.png"
-          description="The availability of doctors across India presents both challenges and business opportunities in the healthcare sector. Urban centers have a surplus of medical professionals, leading to a competitive private healthcare market, while rural areas face a shortage, creating demand for innovative solutions like telemedicine, mobile clinics, and healthcare startups. Businesses investing in digital health platforms, AI-driven diagnostics, and hospital expansion in underserved regions can tap into a growing market. Government initiatives and public-private partnerships further open avenues for collaboration, making healthcare accessibility a lucrative and socially impactful business opportunity in India."
+          description="Find qualified doctors across specialties in cities and smaller towns alike, see their timings and fees, and book a slot in a few clicks."
         />
         <ThreeDCardDemo2
           heading="Consult a Doctor online at ease anytime"
           image="/image3.jpg"
-          description="Busy? No problem! Our business is transforming healthcare accessibility by offering seamless online doctor consultations. Through our platform, patients can connect with qualified doctors across specialties, anytime and anywhere. We provide a scalable and cost-effective model, including subscription plans, on-demand consultations, and corporate healthcare solutions. Leveraging AI-driven diagnostics and a user-friendly interface, we enhance patient experience while optimizing operational efficiency. With government support for digital healthcare and growing demand for telemedicine, our platform is set to redefine medical accessibility, making quality healthcare more convenient and affordable for everyone."
+          description="Busy? No problem. Start a private one-on-one video consultation with a doctor from home, with no travel and no waiting room."
         />
       </section>
     </>

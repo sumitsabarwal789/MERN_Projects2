@@ -6,8 +6,11 @@
       "specialization": "General Surgeon",
       "qualification": "MBBS, MS",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 47778
+      "timings": [
+        "11AM-1PM",
+        "5PM-8PM"
+      ],
+      "fee": 700
     },
     {
       "id": 2,
@@ -15,38 +18,49 @@
       "specialization": "Pediatrician",
       "qualification": "MBBS, MD (Pediatrics)",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 66943
+      "timings": [
+        "11AM-1PM",
+        "5PM-8PM"
+      ],
+      "fee": 600
     }
   ],
-
   "Bethany Hospital , Shillong": [
     {
       "id": 1,
       "name": "Dr. Sonarika D. Khonglah",
-      "specialization": " Physiotherapy",
+      "specialization": "Physiotherapy",
       "qualification": "B.P.T, MSc",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 78232
+      "timings": [
+        "11AM-1PM",
+        "5PM-8PM"
+      ],
+      "fee": 500
     },
     {
       "id": 2,
       "name": "Dr. I. Diangti Tariang ",
-      "specialization": "B.P.T, PGDT",
-      "qualification": "MBBS, MD (Pediatrics)",
+      "specialization": "Physiotherapy",
+      "qualification": "B.P.T, PGDT",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 45623
+      "timings": [
+        "11AM-1PM",
+        "5PM-8PM"
+      ],
+      "fee": 500
     },
     {
       "id": 3,
       "name": "Dr. Mebanshanbor Garod",
-      "specialization": "MBBS, MS (Surgery), FMAS, EBS",
-      "qualification": "Surgical Oncology",
+      "specialization": "Surgical Oncology",
+      "qualification": "MBBS, MS (Surgery), FMAS, EBS",
       "direction": "https://maps.app.goo.gl/TFVHo82wrqpRQArm8?g_st=com.google.maps.preview.copy",
-      "timings": ["11AM-1PM", "5PM-8PM"],
-      "fee": 68932
+      "timings": [
+        "11AM-1PM",
+        "5PM-8PM"
+      ],
+      "fee": 1200
     }
   ]
 }

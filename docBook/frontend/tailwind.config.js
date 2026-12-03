@@ -2,6 +2,8 @@
 import animate from "tailwindcss-animate";
 
 export default {
+  // The site is dark-only: dark: styles always apply, whatever the OS setting.
+  darkMode: "class",
   content: [
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
