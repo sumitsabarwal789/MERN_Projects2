@@ -155,7 +155,7 @@ export default function Doctors() {
                       }`}
                       disabled={!email}
                     >
-                      Request a One on One Online Consultancy ?
+                      Start a live video consultation
                     </button>
                   </div>
                 </div>
