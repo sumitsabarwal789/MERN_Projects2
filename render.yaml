@@ -31,11 +31,16 @@ services:
   - type: web
     name: docbook-frontend
     runtime: static
-    rootDir: docBook/frontend
-    buildCommand: npx -y pnpm@9.12.3 install --frozen-lockfile && npx -y pnpm@9.12.3 build
-    staticPublishPath: dist
+    # Paths are relative to the repo root
+    buildCommand: cd docBook/frontend && npx -y pnpm@9.12.3 install --frozen-lockfile && npx -y pnpm@9.12.3 build && ls dist
+    staticPublishPath: docBook/frontend/dist
+    buildFilter:
+      paths:
+        - docBook/frontend/**
     autoDeploy: true
     envVars:
+      - key: NODE_VERSION
+        value: "20"
       - key: VITE_API_URL      # the backend's public URL, e.g. https://docbook-backend.onrender.com
         sync: false
     routes:
