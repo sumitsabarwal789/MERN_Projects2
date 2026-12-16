@@ -1,21 +1,26 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router";
-import {
-  BedDouble,
-  Building2,
-  ChevronDown,
-  Loader2,
-  LocateFixed,
-  MapPin,
-  Navigation,
-  Phone,
-  Search,
-  Stethoscope,
-  X,
-} from "lucide-react";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Link } from "@astryxdesign/core/Link";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Token } from "@astryxdesign/core/Token";
+import { Banner } from "@astryxdesign/core/Banner";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { BedDouble, Building2, LocateFixed, MapPin, Navigation, Phone, Stethoscope, X } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 import { useHospitalDoctorStore } from "../store";
+import { PageBackdrop, PageContainer, PageHeader } from "../layout/Page";
+import TiltCard from "../motion/TiltCard";
 
 const PAGE_SIZE = 24;
 const RADII = [5, 10, 25, 50, 100];
@@ -36,20 +41,14 @@ const directionsUrl = (h) => {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 };
 
-function Select({ value, onChange, disabled, children, label }) {
+function InfoRow({ icon, children }) {
   return (
-    <label className="relative block">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-        className="h-12 w-full appearance-none rounded-xl bg-gray-800 pl-4 pr-10 text-sm text-white ring-1 ring-white/10 transition focus:outline-none focus:ring-2 focus:ring-green-500 disabled:cursor-not-allowed disabled:opacity-50"
-      >
+    <HStack gap={2} align="start">
+      <Icon icon={icon} size="sm" color="secondary" className="mt-0.5 shrink-0" />
+      <Text type="supporting" color="secondary">
         {children}
-      </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" />
-    </label>
+      </Text>
+    </HStack>
   );
 }
 
@@ -59,115 +58,107 @@ function HospitalCard({ hospital, onViewDoctors }) {
   const specialties = hospital.specialties || [];
 
   return (
-    <article className="flex flex-col rounded-2xl bg-gray-800/70 p-5 ring-1 ring-white/10 transition hover:bg-gray-800 hover:ring-green-500/30">
-      <div className="flex items-start gap-4">
-        {hospital.image ? (
-          <img src={hospital.image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
-        ) : (
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-green-500/10 text-green-400">
-            <Building2 size={26} />
-          </span>
-        )}
-        <div className="min-w-0 flex-1">
-          <h3 className="font-semibold leading-snug text-white">{hospital.name}</h3>
-          <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
-            {hospital.category && (
-              <span className="rounded-full bg-white/5 px-2 py-0.5 text-gray-300 ring-1 ring-white/10">
-                {hospital.category}
-              </span>
+    <TiltCard max={6}>
+      <Card height="100%" className="transition-shadow hover:ring-accent-soft">
+        <VStack gap={4} height="100%">
+          <HStack gap={4} align="start">
+            {hospital.image ? (
+              <img src={hospital.image} alt="" loading="lazy" className="size-14 shrink-0 rounded-md object-cover" />
+            ) : (
+              <HStack justify="center" align="center" className="size-14 shrink-0 rounded-md bg-accent-muted">
+                <Icon icon={Building2} color="accent" />
+              </HStack>
             )}
-            {hospital.systemsOfMedicine && (
-              <span className="rounded-full bg-white/5 px-2 py-0.5 text-gray-400 ring-1 ring-white/10">
-                {hospital.systemsOfMedicine}
-              </span>
-            )}
-            {hospital.distance !== undefined && (
-              <span
-                className="rounded-full bg-green-500/10 px-2 py-0.5 font-medium text-green-300 ring-1 ring-green-500/30"
-                title={hospital.locationApprox ? "Approximate: the directory only gives an area location for this hospital" : undefined}
-              >
-                {formatDistance(hospital.distance, hospital.locationApprox)}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
+            <VStack gap={2} className="min-w-0">
+              <Heading level={3} maxLines={2}>
+                {hospital.name}
+              </Heading>
+              <HStack gap={1.5} wrap="wrap">
+                {hospital.category && <Token label={hospital.category} size="sm" />}
+                {hospital.systemsOfMedicine && <Token label={hospital.systemsOfMedicine} size="sm" />}
+                {hospital.distance !== undefined && (
+                  <Token
+                    size="sm"
+                    icon={<Icon icon={LocateFixed} />}
+                    label={formatDistance(hospital.distance, hospital.locationApprox)}
+                    description={
+                      hospital.locationApprox
+                        ? "Approximate: the directory only gives an area location for this hospital"
+                        : undefined
+                    }
+                  />
+                )}
+              </HStack>
+            </VStack>
+          </HStack>
 
-      <div className="mt-4 space-y-2 text-sm text-gray-400">
-        <p className="flex gap-2">
-          <MapPin size={16} className="mt-0.5 shrink-0 text-gray-500" />
-          <span>
-            {hospital.address && <span className="text-gray-300">{hospital.address}, </span>}
-            {uniquePlace}
-            {hospital.pincode && ` – ${hospital.pincode}`}
-          </span>
-        </p>
-        {hospital.phone && (
-          <p className="flex gap-2">
-            <Phone size={16} className="mt-0.5 shrink-0 text-gray-500" />
-            <a href={`tel:${hospital.phone.split(/[,/]/)[0].trim()}`} className="hover:text-white">
-              {hospital.phone}
-            </a>
-          </p>
-        )}
-        {hospital.beds && (
-          <p className="flex gap-2">
-            <BedDouble size={16} className="mt-0.5 shrink-0 text-gray-500" />
-            {hospital.beds} beds
-          </p>
-        )}
-      </div>
+          <VStack gap={2}>
+            <InfoRow icon={MapPin}>
+              {hospital.address && `${hospital.address}, `}
+              {uniquePlace}
+              {hospital.pincode && ` – ${hospital.pincode}`}
+            </InfoRow>
+            {hospital.phone && (
+              <InfoRow icon={Phone}>
+                <Link href={`tel:${hospital.phone.split(/[,/]/)[0].trim()}`}>{hospital.phone}</Link>
+              </InfoRow>
+            )}
+            {hospital.beds && <InfoRow icon={BedDouble}>{hospital.beds} beds</InfoRow>}
+          </VStack>
 
-      {specialties.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {specialties.slice(0, 3).map((s) => (
-            <span key={s} className="rounded-md bg-sky-500/10 px-2 py-0.5 text-xs text-sky-300">
-              {s}
-            </span>
-          ))}
-          {specialties.length > 3 && (
-            <span className="px-1 text-xs text-gray-500">+{specialties.length - 3} more</span>
+          {specialties.length > 0 && (
+            <HStack gap={1.5} wrap="wrap" align="center">
+              {specialties.slice(0, 3).map((s) => (
+                <Token key={s} label={s} size="sm" />
+              ))}
+              {specialties.length > 3 && (
+                <Text type="supporting" color="secondary">
+                  +{specialties.length - 3} more
+                </Text>
+              )}
+            </HStack>
           )}
-        </div>
-      )}
 
-      <div className="mt-auto flex gap-2 pt-5">
-        <button
-          onClick={() => onViewDoctors(hospital)}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-green-500"
-        >
-          <Stethoscope size={16} /> View doctors
-        </button>
-        <a
-          href={directionsUrl(hospital)}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/5 px-4 py-2.5 text-sm font-medium text-gray-200 ring-1 ring-white/10 transition hover:bg-white/10"
-          aria-label={`Directions to ${hospital.name}`}
-        >
-          <Navigation size={16} /> Directions
-        </a>
-      </div>
-    </article>
+          <HStack gap={2} className="mt-auto pt-1">
+            <Button
+              label="View doctors"
+              variant="primary"
+              icon={<Icon icon={Stethoscope} />}
+              onClick={() => onViewDoctors(hospital)}
+              width="100%"
+            />
+            <Button
+              label="Directions"
+              isIconOnly
+              icon={<Icon icon={Navigation} />}
+              href={directionsUrl(hospital)}
+              target="_blank"
+              rel="noreferrer"
+              tooltip={`Directions to ${hospital.name}`}
+            />
+          </HStack>
+        </VStack>
+      </Card>
+    </TiltCard>
   );
 }
 
-function SkeletonCard() {
+function SkeletonCard({ index }) {
   return (
-    <div className="animate-pulse rounded-2xl bg-gray-800/70 p-5 ring-1 ring-white/10">
-      <div className="flex gap-4">
-        <div className="h-14 w-14 rounded-xl bg-white/10" />
-        <div className="flex-1 space-y-2">
-          <div className="h-4 w-3/4 rounded bg-white/10" />
-          <div className="h-3 w-1/3 rounded bg-white/10" />
-        </div>
-      </div>
-      <div className="mt-5 space-y-2">
-        <div className="h-3 w-full rounded bg-white/10" />
-        <div className="h-3 w-2/3 rounded bg-white/10" />
-      </div>
-      <div className="mt-6 h-10 rounded-xl bg-white/10" />
-    </div>
+    <Card>
+      <VStack gap={4}>
+        <HStack gap={4}>
+          <Skeleton width={56} height={56} radius={3} index={index} />
+          <VStack gap={2} className="flex-1">
+            <Skeleton width="75%" height={16} index={index} />
+            <Skeleton width="35%" height={12} index={index} />
+          </VStack>
+        </HStack>
+        <Skeleton width="100%" height={12} index={index} />
+        <Skeleton width="65%" height={12} index={index} />
+        <Skeleton width="100%" height={40} radius={3} index={index} />
+      </VStack>
+    </Card>
   );
 }
 
@@ -334,159 +325,170 @@ export default function SearchInput() {
 
   const hasFilters = q || state || city || nearMe;
   const totalAll = states.reduce((n, s) => n + s.count, 0);
+  const stateOptions = states.map((s) => ({
+    value: s.name,
+    label: s.name,
+    description: `${s.count.toLocaleString("en-IN")} hospitals`,
+  }));
+  const cityOptions = cities.map((c) => ({
+    value: c.name,
+    label: c.name,
+    description: `${c.count.toLocaleString("en-IN")} hospitals`,
+  }));
 
   return (
-    <section className="min-h-screen bg-gray-900 px-4 pb-16 pt-28 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-8 text-center">
-          <h1 className="bg-gradient-to-b from-neutral-50 to-neutral-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl">
-            Find a hospital
-          </h1>
-          <p className="mt-2 text-gray-400">
-            {totalAll
-              ? `Search ${totalAll.toLocaleString("en-IN")} hospitals across ${states.length} ${states.length === 1 ? "state" : "states and UTs"}`
-              : "Search hospitals across India"}
-          </p>
-        </header>
+    <VStack className="relative isolate">
+      <PageBackdrop />
+      <PageContainer>
+        <PageHeader
+          eyebrow="Find care"
+          title="Find a hospital"
+          description={
+            totalAll
+              ? `Search ${totalAll.toLocaleString("en-IN")} hospitals across ${states.length} ${
+                  states.length === 1 ? "state" : "states and UTs"
+                }.`
+              : "Search hospitals across India."
+          }
+        />
 
         {/* Filters */}
-        <div className="rounded-2xl bg-gray-800/40 p-3 ring-1 ring-white/10 sm:p-4">
-          <form onSubmit={(e) => e.preventDefault()} className="relative">
-            <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Hospital name, pincode, area or specialty…"
-              aria-label="Search hospitals"
-              className="h-12 w-full rounded-xl bg-gray-800 pl-11 pr-4 text-white ring-1 ring-white/10 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500"
-            />
-          </form>
+        <Card padding={4} elevation="med" className="surface-glass">
+          <VStack gap={3}>
+            <form onSubmit={(e) => e.preventDefault()} role="search">
+              <TextInput
+                type="search"
+                label="Search hospitals"
+                isLabelHidden
+                size="lg"
+                startIcon="search"
+                placeholder="Hospital name, pincode, area or specialty…"
+                value={query}
+                onChange={setQuery}
+                hasClear
+              />
+            </form>
+            <Grid columns={{ minWidth: 220, repeat: "fit" }} gap={3}>
+              <Selector
+                label="State"
+                isLabelHidden
+                placeholder="All states"
+                options={stateOptions}
+                value={state || null}
+                onChange={(v) => update({ state: v || "", city: "" })}
+                hasClear
+                hasSearch
+                presentation="adaptive"
+              />
+              <Selector
+                label="City or district"
+                isLabelHidden
+                placeholder={state ? "All cities / districts" : "Choose a state first"}
+                options={cityOptions}
+                value={city || null}
+                onChange={(v) => update({ city: v || "" })}
+                isDisabled={!state}
+                hasClear
+                hasSearch
+                presentation="adaptive"
+              />
+              {nearMe ? (
+                <HStack gap={2}>
+                  <Selector
+                    label="Distance"
+                    isLabelHidden
+                    options={RADII.map((r) => ({ value: String(r), label: `Within ${r} km` }))}
+                    value={radius}
+                    onChange={(v) => update({ radius: v })}
+                    width="100%"
+                  />
+                  <Button
+                    label="Stop using my location"
+                    isIconOnly
+                    icon={<Icon icon={X} />}
+                    tooltip="Stop using my location"
+                    onClick={() => update({ lat: "", lng: "", radius: "" })}
+                  />
+                </HStack>
+              ) : (
+                <Button
+                  label={locating ? "Locating…" : "Near me"}
+                  icon={<Icon icon={LocateFixed} />}
+                  isLoading={locating}
+                  onClick={locateMe}
+                  width="100%"
+                />
+              )}
+            </Grid>
+          </VStack>
+        </Card>
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
-            <Select label="State" value={state} onChange={(v) => update({ state: v, city: "" })}>
-              <option value="">All states</option>
-              {states.map((s) => (
-                <option key={s.name} value={s.name}>
-                  {s.name} ({s.count.toLocaleString("en-IN")})
-                </option>
-              ))}
-            </Select>
-            <Select label="City or district" value={city} onChange={(v) => update({ city: v })} disabled={!state}>
-              <option value="">{state ? "All cities / districts" : "Choose a state first"}</option>
-              {cities.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.name} ({c.count.toLocaleString("en-IN")})
-                </option>
-              ))}
-            </Select>
-
-            {nearMe ? (
-              <div className="flex gap-2 sm:col-span-2 lg:col-span-1">
-                <Select label="Distance" value={radius} onChange={(v) => update({ radius: v })}>
-                  {RADII.map((r) => (
-                    <option key={r} value={r}>
-                      Within {r} km
-                    </option>
-                  ))}
-                </Select>
-                <button
-                  type="button"
-                  onClick={() => update({ lat: "", lng: "", radius: "" })}
-                  className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-green-500/10 px-3 text-sm font-medium text-green-300 ring-1 ring-green-500/30 transition hover:bg-green-500/20"
-                  aria-label="Stop using my location"
-                >
-                  <LocateFixed size={16} /> Near me <X size={14} />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={locateMe}
-                disabled={locating}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white/5 px-4 text-sm font-medium text-white ring-1 ring-white/10 transition hover:bg-white/10 disabled:opacity-60 sm:col-span-2 lg:col-span-1"
-              >
-                {locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
-                {locating ? "Locating…" : "Near me"}
-              </button>
+        <VStack gap={5}>
+          {/* Results summary */}
+          <HStack justify="between" align="center" wrap="wrap" gap={2}>
+            <Text color="secondary" aria-live="polite">
+              {loading
+                ? "Searching…"
+                : `${total.toLocaleString("en-IN")} ${total === 1 ? "hospital" : "hospitals"}${
+                    nearMe ? ` within ${radius} km, nearest first` : ""
+                  }`}
+            </Text>
+            {hasFilters && (
+              <Button
+                label="Clear all"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setParams({}, { replace: true });
+                }}
+              />
             )}
-          </div>
-        </div>
+          </HStack>
 
-        {/* Results summary */}
-        <div className="mb-4 mt-6 flex items-center justify-between text-sm text-gray-400">
-          <span>
-            {loading
-              ? "Searching…"
-              : `${total.toLocaleString("en-IN")} ${total === 1 ? "hospital" : "hospitals"}${
-                  nearMe ? ` within ${radius} km, nearest first` : ""
-                }`}
-          </span>
-          {hasFilters && (
-            <button
-              onClick={() => {
-                setQuery("");
-                setParams({}, { replace: true });
-              }}
-              className="text-gray-400 underline-offset-4 hover:text-white hover:underline"
-            >
-              Clear all
-            </button>
+          {error && <Banner status="error" title={error} />}
+
+          {loading ? (
+            <Grid columns={{ minWidth: 300 }} gap={5}>
+              {Array.from({ length: 6 }, (_, i) => (
+                <SkeletonCard key={i} index={i} />
+              ))}
+            </Grid>
+          ) : items.length === 0 ? (
+            !error && (
+              <Card padding={10}>
+                <EmptyState
+                  icon={<Icon icon={Building2} />}
+                  title="No hospitals found"
+                  description={
+                    nearMe
+                      ? "None within this distance. Try a larger radius, or search by state and city instead."
+                      : "Try a different name or pincode, or widen your state and city filters."
+                  }
+                />
+              </Card>
+            )
+          ) : (
+            <VStack gap={8}>
+              <Grid columns={{ minWidth: 300 }} gap={5}>
+                {items.map((h) => (
+                  <HospitalCard key={h._id} hospital={h} onViewDoctors={viewDoctors} />
+                ))}
+              </Grid>
+              {page < pages && (
+                <HStack justify="center">
+                  <Button
+                    label={`Show more (${(total - items.length).toLocaleString("en-IN")} left)`}
+                    size="lg"
+                    isLoading={loadingMore}
+                    onClick={loadMore}
+                  />
+                </HStack>
+              )}
+            </VStack>
           )}
-        </div>
-
-        {error && (
-          <div className="mb-4 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300 ring-1 ring-red-500/30">
-            {error}
-          </div>
-        )}
-
-        {loading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </div>
-        ) : items.length === 0 ? (
-          !error && (
-            <div className="rounded-2xl bg-gray-800/40 px-6 py-16 text-center ring-1 ring-white/10">
-              <Building2 size={36} className="mx-auto text-gray-600" />
-              <h2 className="mt-4 text-lg font-semibold text-white">No hospitals found</h2>
-              <p className="mx-auto mt-1 max-w-md text-sm text-gray-400">
-                {nearMe
-                  ? "None within this distance. Try a larger radius, or search by state and city instead."
-                  : "Try a different name or pincode, or widen your state and city filters."}
-              </p>
-            </div>
-          )
-        ) : (
-          <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((h) => (
-                <HospitalCard key={h._id} hospital={h} onViewDoctors={viewDoctors} />
-              ))}
-            </div>
-            {page < pages && (
-              <div className="mt-8 text-center">
-                <button
-                  onClick={loadMore}
-                  disabled={loadingMore}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white/5 px-6 py-3 text-sm font-medium text-white ring-1 ring-white/10 transition hover:bg-white/10 disabled:opacity-60"
-                >
-                  {loadingMore && <Loader2 size={16} className="animate-spin" />}
-                  Show more ({(total - items.length).toLocaleString("en-IN")} left)
-                </button>
-              </div>
-            )}
-          </>
-        )}
-
-        <p className="mt-10 text-center text-xs text-gray-600">
-          Hospital data: National Hospital Directory, National Health Portal; approximate locations
-          from the All India Pincode Directory, India Post (data.gov.in). Government Open Data License –
-          India.
-        </p>
-      </div>
-    </section>
+        </VStack>
+      </PageContainer>
+    </VStack>
   );
 }

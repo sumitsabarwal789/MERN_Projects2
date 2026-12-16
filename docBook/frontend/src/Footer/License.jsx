@@ -1,16 +1,12 @@
-import { NavLink } from "react-router";
+import { DocPage } from "../components/layout/Page";
 
 const Licensing = () => {
   return (
-    <section className="bg-gray-900 text-white p-6 mt-14">
-      <div className="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-lg">
-        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
-          DocBook License Agreement
-        </h1>
-        <p className="text-sm text-gray-400 text-center mb-6">
-          Last Updated: February 8, 2025
-        </p>
-
+    <DocPage
+      eyebrow="Legal"
+      title="DocBook License Agreement"
+      description={<>Last Updated: February 8, 2025</>}
+    >
         <p>
           Welcome to <strong>DocBook</strong>! This Licensing Agreement
           (&ldquo;Agreement&rdquo;) governs the use of our platform and services, including
@@ -19,7 +15,7 @@ const Licensing = () => {
           do not use our services.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">1. License Grant</h2>
+        <h2>1. License Grant</h2>
         <p>
           DocBook grants you a limited, non-exclusive, non-transferable, and
           revocable license to access and use our platform for personal,
@@ -27,8 +23,8 @@ const Licensing = () => {
           Terms of Service.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">2. Restrictions</h2>
-        <ul className="list-disc list-inside">
+        <h2>2. Restrictions</h2>
+        <ul>
           <li>
             Modify, distribute, or create derivative works based on DocBook&apos;s
             platform or content.
@@ -48,10 +44,10 @@ const Licensing = () => {
           </li>
         </ul>
 
-        <h2 className="text-xl font-semibold mt-6">
+        <h2>
           3. Intellectual Property Rights
         </h2>
-        <ul className="list-disc list-inside">
+        <ul>
           <li>
             All content on DocBook, including logos, trademarks, software, text,
             graphics, and data, is the property of DocBook or its licensors and
@@ -67,7 +63,7 @@ const Licensing = () => {
           </li>
         </ul>
 
-        <h2 className="text-xl font-semibold mt-6">
+        <h2>
           4. Third-Party Licenses & Integrations
         </h2>
         <p>
@@ -77,7 +73,7 @@ const Licensing = () => {
           their policies.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">
+        <h2>
           5. Termination of License
         </h2>
         <p>
@@ -86,10 +82,10 @@ const Licensing = () => {
           activities.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">
+        <h2>
           6. Disclaimers & Limitations
         </h2>
-        <ul className="list-disc list-inside">
+        <ul>
           <li>
             DocBook provides a technology platform for booking doctor
             appointments and online consultations. We do not provide medical
@@ -105,7 +101,7 @@ const Licensing = () => {
           </li>
         </ul>
 
-        <h2 className="text-xl font-semibold mt-6">
+        <h2>
           7. Updates to This Agreement
         </h2>
         <p>
@@ -114,7 +110,7 @@ const Licensing = () => {
           terms.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">8. Contact Us</h2>
+        <h2>8. Contact Us</h2>
         <p>For any licensing-related inquiries, please contact us at:</p>
         <p>
           <strong>Email:</strong> licensing@docbook.com
@@ -123,21 +119,11 @@ const Licensing = () => {
           <strong>Address:</strong> [Your Company Address]
         </p>
 
-        <p className="mt-6">
+        <p>
           By using DocBook, you agree to this Licensing Agreement. If you do not
           agree, please discontinue using our services.
         </p>
-
-        <div className="mt-8">
-          <NavLink
-            to={"/"}
-            className="text-white bg-green-600 font-bold px-4 py-2 rounded-lg"
-          >
-            Go Back
-          </NavLink>
-        </div>
-      </div>
-    </section>
+    </DocPage>
   );
 };
 

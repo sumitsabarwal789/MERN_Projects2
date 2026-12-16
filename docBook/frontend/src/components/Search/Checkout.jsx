@@ -1,11 +1,26 @@
 import { useEffect, useContext } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Divider } from "@astryxdesign/core/Divider";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Building2, CalendarDays, Clock, Lock, ShieldCheck, Stethoscope, X } from "lucide-react";
 import { UserContext } from "../../context/contexts";
+import { useHospitalDoctorStore } from "../store";
+import { PageBackdrop } from "../layout/Page";
+import Reveal from "../motion/Reveal";
 
 export default function Checkout() {
   const { url } = useContext(UserContext);
   const location = useLocation();
   const navigate = useNavigate();
+  const { doctorName, hospitalName, passDate, selectedTime, doctorId } = useHospitalDoctorStore();
   const amount = location.state?.amount || 500;
   const currency = "INR";
   const receiptId = "qwsaq1";
@@ -63,7 +78,7 @@ export default function Checkout() {
           contact: "9000000000",
         },
         notes: { address: "Razorpay Corporate Office" },
-        theme: { color: "#16A34A" },
+        theme: { color: "#10b981" },
       };
 
       const rzp1 = new window.Razorpay(options);
@@ -76,53 +91,82 @@ export default function Checkout() {
     }
   };
 
+  const time = selectedTime[doctorId];
+  const when = passDate
+    ? new Date(passDate + 'T00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })
+    : null;
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900">
-      <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-        <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full relative">
-          <button
-            onClick={() => navigate("/search")}
-            className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"
-          >
-            ✖
-          </button>
+    <VStack className="relative isolate">
+      <PageBackdrop />
+      <VStack className="mx-auto w-full max-w-lg px-5 py-14 sm:px-8 lg:py-24">
+        <Reveal>
+          <Card padding={8} elevation="high" className="surface-glass">
+            <VStack gap={6}>
+              <HStack justify="between" align="start">
+                <VStack gap={1}>
+                  <Text type="label" color="accent" weight="semibold" className="uppercase tracking-widest">
+                    Checkout
+                  </Text>
+                  <Heading level={1} type="display-3">
+                    Confirm your booking
+                  </Heading>
+                </VStack>
+                <IconButton label="Cancel" variant="ghost" icon={<Icon icon={X} />} onClick={() => navigate("/search")} />
+              </HStack>
 
-          <div className="text-center">
-            <svg
-              className="mx-auto mb-4 text-gray-400 w-12 h-12"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 20 20"
-            >
-              <path
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-              />
-            </svg>
-            <h3 className="text-lg font-normal text-gray-700">
-              Are you sure you want to proceed?
-            </h3>
-            <div className="mt-5 flex justify-center space-x-3">
-              <button
-                onClick={paymentHandler}
-                className="bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-800 transition"
-              >
-                Yes, Proceed to Payment
-              </button>
+              <MetadataList columns="single" label={{ position: "start", width: 120 }}>
+                {doctorName && (
+                  <MetadataListItem label="Doctor" icon={<Icon icon={Stethoscope} />}>
+                    {doctorName}
+                  </MetadataListItem>
+                )}
+                {hospitalName && (
+                  <MetadataListItem label="Hospital" icon={<Icon icon={Building2} />}>
+                    {hospitalName}
+                  </MetadataListItem>
+                )}
+                {when && (
+                  <MetadataListItem label="Date" icon={<Icon icon={CalendarDays} />}>
+                    {when}
+                  </MetadataListItem>
+                )}
+                {time && (
+                  <MetadataListItem label="Time" icon={<Icon icon={Clock} />}>
+                    {time}
+                  </MetadataListItem>
+                )}
+              </MetadataList>
 
-              <button
-                onClick={() => navigate("/search")}
-                className="bg-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-400 transition"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+              <Divider />
+              <HStack justify="between" align="center">
+                <Text color="secondary">Consultation fee</Text>
+                <Text size="3xl" weight="bold" hasTabularNumbers>
+                  ₹ {Number(amount).toLocaleString("en-IN")}
+                </Text>
+              </HStack>
+
+              <VStack gap={2}>
+                <Button
+                  label="Proceed to payment"
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  icon={<Icon icon={Lock} />}
+                  onClick={paymentHandler}
+                />
+                <Button label="Cancel" variant="ghost" width="100%" onClick={() => navigate("/search")} />
+              </VStack>
+              <HStack gap={2} justify="center" align="center">
+                <Icon icon={ShieldCheck} size="sm" color="secondary" />
+                <Text type="supporting" color="secondary">
+                  Payments are processed securely by Razorpay.
+                </Text>
+              </HStack>
+            </VStack>
+          </Card>
+        </Reveal>
+      </VStack>
+    </VStack>
   );
 }

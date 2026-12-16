@@ -6,10 +6,19 @@ import {
   useMemo,
   useCallback,
 } from "react";
-import styled from "styled-components";
 import { useLocation, useNavigate } from "react-router";
-import { FaCopy } from "react-icons/fa";
-import { IoArrowBackCircleOutline } from "react-icons/io5";
+import { VStack } from "@astryxdesign/core/VStack";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Banner } from "@astryxdesign/core/Banner";
+import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { ArrowLeft, CalendarDays, Check, CircleCheck, Clock, Copy } from "lucide-react";
+import { PageBackdrop } from "../layout/Page";
+import Reveal from "../motion/Reveal";
 import emailjs from "@emailjs/browser";
 import { UserContext } from "../../context/contexts";
 import { useHospitalDoctorStore } from "../store";
@@ -45,6 +54,7 @@ const ThankYou = () => {
   const formRef = useRef();
   const [showConfetti, setShowConfetti] = useState(true);
   const [sentEmail, setSentEmail] = useState(false);
+  const [emailDelivered, setEmailDelivered] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const userContext = useContext(UserContext);
@@ -121,6 +131,7 @@ const ThankYou = () => {
           publicKey: "wVA7BqmWrXOSlI8ew",
         })
       )
+      .then(() => setEmailDelivered(true))
       .catch((error) => {
         console.error("Email sending failed:", error?.text || error);
       })
@@ -231,13 +242,18 @@ const ThankYou = () => {
     };
   }, [isDataMissing, populateMissingData]);
 
+  const shownDoctor = doctorName || sessionStorage.getItem("doctor_name");
+  const shownHospital = hospitalName || sessionStorage.getItem("hospital_name");
+  const shownDate = passDate || sessionStorage.getItem("pass_date");
+  const shownTime = selectedTime || sessionStorage.getItem("selected_time");
+
   const navigateToPatientDetails = () => {
     navigate("/search");
   };
 
   return (
     <>
-      <form ref={formRef} style={{ display: "none" }}>
+      <form ref={formRef} hidden>
         <input
           type="text"
           name="to_name"
@@ -283,205 +299,104 @@ const ThankYou = () => {
         />
       </form>
 
-      <StyledWrapper>
-        <div className="results-summary-container">
-          {showConfetti && (
-            <div className="confetti">
-              {confettiPieces.map(
-                ({ id, left, animationDelay, animationDuration }) => (
-                  <div
-                    key={id}
-                    className="confetti-piece"
-                    style={{ left, animationDelay, animationDuration }}
-                  />
-                )
-              )}
-            </div>
-          )}
+      {showConfetti && (
+        <VStack aria-hidden className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+          {confettiPieces.map(({ id, left, animationDelay, animationDuration }) => (
+            <span key={id} className="confetti-piece" style={{ left, animationDelay, animationDuration }} />
+          ))}
+        </VStack>
+      )}
 
-          <div className="space-y-2 text-white text-center">
-            <h2 className="heading-primary">Thank You!</h2>
-            <p className="paragraph text-3xl font-bold">
-              Your appointment has been booked with{" "}
-              {doctorName || sessionStorage.getItem("doctor_name")} at{" "}
-              {hospitalName || sessionStorage.getItem("hospital_name")}.
-            </p>
+      <VStack className="relative isolate">
+        <PageBackdrop />
+        <VStack className="mx-auto w-full max-w-xl px-5 py-14 sm:px-8 lg:py-24">
+          <Reveal>
+            <Card padding={8} elevation="high" className="surface-glass">
+              <VStack gap={6}>
+                <VStack gap={3} hAlign="center">
+                  <VStack className="relative">
+                    <VStack aria-hidden className="glow-accent absolute -inset-6" />
+                    <HStack justify="center" align="center" className="relative size-16 rounded-full bg-accent-bg text-on-accent">
+                      <Icon icon={CircleCheck} size="lg" />
+                    </HStack>
+                  </VStack>
+                  <Heading level={1} type="display-3" justify="center">
+                    <span className="text-gradient-accent">You&apos;re booked!</span>
+                  </Heading>
+                  <Text color="secondary" justify="center" textWrap="balance">
+                    Your appointment with <strong>{shownDoctor || "your doctor"}</strong>
+                    {shownHospital && (
+                      <>
+                        {" "}at <strong>{shownHospital}</strong>
+                      </>
+                    )}{" "}
+                    is confirmed.
+                  </Text>
+                </VStack>
 
-            {isDataMissing ? (
-              <div className="text-center">
-                <p className="text-yellow-400 mb-3">
-                  Your appointment was booked successfully, but some patient
-                  details are missing. This is needed for your medical records.
-                </p>
-                <div className="flex justify-center gap-3">
-                  <button
-                    onClick={navigateToPatientDetails}
-                    type="button"
-                    className="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-xs px-3 py-1.5 text-center inline-flex items-center"
-                  >
-                    Update Patient Details
-                  </button>
+                {isDataMissing ? (
+                  <VStack gap={3}>
+                    <Banner
+                      status="warning"
+                      title="Some patient details are missing"
+                      description="Your appointment was booked, but we need these details for your medical records."
+                    />
+                    <HStack gap={2} justify="center" wrap="wrap">
+                      <Button label="Update patient details" variant="primary" onClick={navigateToPatientDetails} />
+                      <Button label="Continue anyway" onClick={populateMissingData} />
+                    </HStack>
+                  </VStack>
+                ) : (
+                  <VStack gap={5}>
+                    <MetadataList columns={2}>
+                      <MetadataListItem label="Patient">{patientData.patientName}</MetadataListItem>
+                      <MetadataListItem label="Email">{patientData.email}</MetadataListItem>
+                      <MetadataListItem label="Age">{patientData.age}</MetadataListItem>
+                      <MetadataListItem label="Patient no.">{patientData.patientNo}</MetadataListItem>
+                      <MetadataListItem label="Date" icon={<Icon icon={CalendarDays} />}>
+                        {shownDate || "–"}
+                      </MetadataListItem>
+                      <MetadataListItem label="Time" icon={<Icon icon={Clock} />}>
+                        {shownTime || "–"}
+                      </MetadataListItem>
+                    </MetadataList>
 
-                  <button
-                    onClick={populateMissingData}
-                    type="button"
-                    className="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-xs px-3 py-1.5 text-center"
-                  >
-                    Continue Anyway
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="paragraph text-left">
-                <p>
-                  <span className="text-green-500 font-semibold text-lg">
-                    Patient Name:
-                  </span>{" "}
-                  {patientData.patientName}
-                </p>
-                <p>
-                  <span className="text-green-500 font-semibold text-lg">
-                    Patient Email:
-                  </span>{" "}
-                  {patientData.email}
-                </p>
-                <div className="flex space-x-5">
-                  <p>
-                    <span className="text-green-500 font-semibold text-lg">
-                      Patient Age:
-                    </span>{" "}
-                    {patientData.age}
-                  </p>
-                  <p>
-                    <span className="text-green-500 font-semibold text-lg">
-                      Patient No:
-                    </span>{" "}
-                    {patientData.patientNo}
-                  </p>
-                  <p>
-                    <span className="text-green-500 font-semibold text-lg">
-                      Date:
-                    </span>{" "}
-                    {passDate || sessionStorage.getItem("pass_date")}
-                    <span className="text-green-500 font-semibold text-lg">
-                      {" "}
-                      Time:
-                    </span>{" "}
-                    {selectedTime || sessionStorage.getItem("selected_time")}
-                  </p>
-                </div>
-                <p className="text-white flex items-center">
-                  <span className="text-green-500 font-semibold text-lg">
-                    Payment ID:
-                  </span>{" "}
-                  {paymentId}
-                  <FaCopy
-                    className={`inline cursor-pointer mx-2 ${
-                      copied
-                        ? "text-green-400"
-                        : "text-gray-400 hover:text-gray-200"
-                    }`}
-                    onClick={copyToClipboard}
-                  />
-                  {copied && (
-                    <span className="text-sm text-green-400">✅ Copied!</span>
-                  )}
-                </p>
+                    {paymentId && (
+                      <HStack gap={2} align="center" padding={3} className="rounded-md border border-border bg-body">
+                        <VStack gap={0.5} className="min-w-0 flex-1">
+                          <Text type="label" color="secondary">
+                            Payment ID
+                          </Text>
+                          <Text weight="medium" className="truncate font-mono">
+                            {paymentId}
+                          </Text>
+                        </VStack>
+                        <Button
+                          label={copied ? "Copied" : "Copy"}
+                          size="sm"
+                          icon={<Icon icon={copied ? Check : Copy} />}
+                          onClick={copyToClipboard}
+                        />
+                      </HStack>
+                    )}
 
-                <button
-                  onClick={() => navigate("/")}
-                  type="button"
-                  className="text-white bg-green-600 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-xs px-3 py-1.5 me-2 text-center inline-flex items-center mt-3"
-                >
-                  <IoArrowBackCircleOutline className="w-5 h-5 px-1 text-white" />
-                  Back to Home
-                </button>
+                    {emailDelivered && (
+                      <Banner status="success" title="A confirmation email is on its way." />
+                    )}
 
-                {sentEmail && (
-                  <div className="mt-4 text-green-400">
-                    ✅ A confirmation email has been sent!
-                  </div>
+                    <HStack gap={2} justify="center" wrap="wrap">
+                      <Button label="Back to home" variant="primary" icon={<Icon icon={ArrowLeft} />} onClick={() => navigate("/")} />
+                      <Button label="Book another" variant="ghost" href="/search" />
+                    </HStack>
+                  </VStack>
                 )}
-              </div>
-            )}
-          </div>
-        </div>
-      </StyledWrapper>
+              </VStack>
+            </Card>
+          </Reveal>
+        </VStack>
+      </VStack>
     </>
   );
 };
-
-const StyledWrapper = styled.div`
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: rgb(17 24 39);
-
-  .results-summary-container {
-    font-family: "Hanken Grotesk", sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 50px;
-    border-radius: 20px;
-    box-shadow: 0px 4px 10px rgba(22, 163, 74, 0.3);
-    background-color: rgb(17 24 39);
-    text-align: center;
-  }
-
-  .heading-primary {
-    font-size: 36px;
-    font-weight: 600;
-    background-image: linear-gradient(to right, #f7bb97, #dd5e89);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .confetti {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: flex-start;
-    pointer-events: none;
-    overflow: hidden;
-  }
-
-  .confetti-piece {
-    position: absolute;
-    width: 6px;
-    height: 12px;
-    background-color: hsl(39, 100%, 56%);
-    opacity: 0;
-    animation: makeItRain 4000ms infinite linear;
-  }
-
-  .confetti-piece:nth-child(odd) {
-    background-color: hsl(0, 100%, 67%);
-  }
-
-  .confetti-piece:nth-child(even) {
-    background-color: hsl(166, 100%, 37%);
-  }
-
-  @keyframes makeItRain {
-    0% {
-      opacity: 0;
-      transform: translateY(-10px);
-    }
-    50% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(100vh);
-    }
-  }
-`;
 
 export default ThankYou;
