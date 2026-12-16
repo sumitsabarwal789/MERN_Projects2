@@ -165,3 +165,85 @@
   }
 }
 
+
+/* Accent headline text with a slow light sweep across it. */
+@keyframes shimmer-pan {
+  to {
+    background-position: -200% center;
+  }
+}
+@utility text-shimmer-accent {
+  background: linear-gradient(
+    100deg,
+    var(--color-text-accent) 0%,
+    var(--color-text-accent) 35%,
+    var(--color-text-primary) 50%,
+    var(--color-text-accent) 65%,
+    var(--color-text-accent) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-pan 6s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Reading-progress bar driven by the page scroll (see ScrollProgress.jsx). */
+@keyframes scroll-progress-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@utility scroll-progress {
+  display: none;
+  transform-origin: left;
+  @supports (animation-timeline: scroll()) {
+    display: block;
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+/* Slow ambient movement for decorative glows. Transform-based drift for glows that
+   aren't positioned with transforms; opacity-only breathing for ones that are. */
+@keyframes glow-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-2rem, 1.5rem) scale(1.15);
+  }
+  100% {
+    transform: translate(1rem, -1rem) scale(0.95);
+  }
+}
+@keyframes glow-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@utility animate-glow-drift {
+  animation: glow-drift 14s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility animate-glow-breathe {
+  animation: glow-breathe 6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

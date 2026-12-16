@@ -77,32 +77,40 @@ export default function Checkout() {
         order_id: order.id,
 
         handler: async function (response) {
-          navigate("/thanks", {
-            state: { paymentId: response.razorpay_payment_id, mode },
-          });
-          // Signed-in users get the booking saved to their account (see My bookings).
+          // Save the booking first: the thank-you page needs its id to open the video
+          // room for an online consultation. Signed-in users get it in My bookings.
           const userToken = localStorage.getItem("jwtToken");
-          const validateRes = await fetch(`${url}/api/order/validate`, {
-            method: "POST",
-            body: JSON.stringify({
-              ...response,
-              booking: {
-                hospitalId: hospitalId || undefined,
-                hospitalName: hospitalName || undefined,
-                doctorId: doctorId ?? undefined,
-                doctorName: doctorName || undefined,
-                date: passDate || undefined,
-                time: selectedTime[doctorId] || undefined,
+          const booking = {
+            hospitalId: hospitalId || undefined,
+            hospitalName: hospitalName || undefined,
+            doctorId: doctorId ?? undefined,
+            doctorName: doctorName || undefined,
+            date: passDate || undefined,
+            time: selectedTime[doctorId] || undefined,
+          };
+          let bookingId = null;
+          try {
+            const validateRes = await fetch(`${url}/api/order/validate`, {
+              method: "POST",
+              body: JSON.stringify({ ...response, booking, patientToken: sessionStorage.getItem("jwtToken") || undefined }),
+              headers: {
+                "Content-Type": "application/json",
+                ...(userToken && { Authorization: `Bearer ${userToken}` }),
               },
-              patientToken: sessionStorage.getItem("jwtToken") || undefined,
-            }),
-            headers: {
-              "Content-Type": "application/json",
-              ...(userToken && { Authorization: `Bearer ${userToken}` }),
+            });
+            bookingId = (await validateRes.json().catch(() => null))?.bookingId ?? null;
+          } catch (err) {
+            console.error("Couldn't confirm the payment with the server", err);
+          }
+
+          navigate("/thanks", {
+            state: {
+              paymentId: response.razorpay_payment_id,
+              mode,
+              booking,
+              consult: mode === "online" && bookingId ? { bookingId, ...booking, doctorId, hospitalName: hospitalName || "" } : null,
             },
           });
-
-          await validateRes.json().catch(() => null);
         },
         prefill: {
           name: "Web Dev Matrix",

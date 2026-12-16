@@ -17,15 +17,9 @@ import { useSocket } from "../context/contexts";
 import { useHospitalDoctorStore } from "../components/store";
 import { PageBackdrop } from "../components/layout/Page";
 import Reveal from "../components/motion/Reveal";
-import { loadSelection, saveRoomConsult } from "./consult/consultSelection";
+import { generateCode, loadSelection, saveRoomConsult } from "./consult/consultSelection";
 import { ConsultDoctor } from "./consult/parts";
 
-// Readable codes like "k7f-q2m-x9p" (no 0/o/1/l/i to avoid mix-ups).
-const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
-const generateCode = () => {
-  const chars = Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => ALPHABET[b % ALPHABET.length]).join("");
-  return `${chars.slice(0, 3)}-${chars.slice(3, 6)}-${chars.slice(6)}`;
-};
 
 function RoleCard({ icon, title, description, onClick }) {
   return (

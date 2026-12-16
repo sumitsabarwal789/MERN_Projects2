@@ -9,18 +9,16 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
-import { Link } from "@astryxdesign/core/Link";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Token } from "@astryxdesign/core/Token";
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { BedDouble, Building2, LocateFixed, MapPin, Navigation, Phone, Stethoscope, X } from "lucide-react";
+import { ArrowRight, BedDouble, Building2, LocateFixed, MapPin, Navigation, Phone, X } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 import { useHospitalDoctorStore } from "../store";
 import { PageBackdrop, PageContainer, PageHeader } from "../layout/Page";
-import TiltCard from "../motion/TiltCard";
 
 const PAGE_SIZE = 24;
 const RADII = [5, 10, 25, 50, 100];
@@ -41,94 +39,90 @@ const directionsUrl = (h) => {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 };
 
-function InfoRow({ icon, children }) {
-  return (
-    <HStack gap={2} align="start">
-      <Icon icon={icon} size="sm" color="secondary" className="mt-0.5 shrink-0" />
-      <Text type="supporting" color="secondary">
-        {children}
-      </Text>
-    </HStack>
-  );
+// Two-letter monogram from the hospital's name, skipping brackets, numbers and filler words.
+const SKIP = new Set(["the", "and", "of", "dr", "hospital", "hospitals"]);
+function monogram(name = "") {
+  const words = name
+    .replace(/[()[\].,]/g, " ")
+    .split(/\s+/)
+    .filter((w) => /^[a-z]/i.test(w) && !SKIP.has(w.toLowerCase()));
+  const picked = words.length ? words : name.split(/\s+/).filter((w) => /^[a-z]/i.test(w));
+  return (picked.slice(0, 2).map((w) => w[0]).join("") || "H").toUpperCase();
 }
 
 function HospitalCard({ hospital, onViewDoctors }) {
   const place = [hospital.town, hospital.district, hospital.state].filter(Boolean);
   const uniquePlace = place.filter((p, i) => place.indexOf(p) === i).join(", ");
   const specialties = hospital.specialties || [];
+  const tags = [hospital.category, hospital.systemsOfMedicine, ...specialties].filter(Boolean);
+  const phone = hospital.phone?.split(/[,/]/)[0].trim();
 
   return (
-    <TiltCard max={6}>
-      <Card height="100%" className="transition-shadow hover:ring-accent-soft">
-        <VStack gap={4} height="100%">
-          <HStack gap={4} align="start">
+    <Card height="100%" padding={0} className="group overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:ring-accent-soft">
+      <VStack height="100%">
+        <VStack gap={4} padding={5} className="flex-1">
+          <HStack justify="between" align="start" gap={3}>
             {hospital.image ? (
-              <img src={hospital.image} alt="" loading="lazy" className="size-14 shrink-0 rounded-md object-cover" />
+              <img src={hospital.image} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg object-cover" />
             ) : (
-              <HStack justify="center" align="center" className="size-14 shrink-0 rounded-md bg-accent-muted">
-                <Icon icon={Building2} color="accent" />
+              <HStack justify="center" align="center" className="size-12 shrink-0 rounded-lg bg-accent-muted">
+                <Text weight="bold" color="accent" className="tracking-wide">
+                  {monogram(hospital.name)}
+                </Text>
               </HStack>
             )}
-            <VStack gap={2} className="min-w-0">
-              <Heading level={3} maxLines={2}>
-                {hospital.name}
-              </Heading>
-              <HStack gap={1.5} wrap="wrap">
-                {hospital.category && <Token label={hospital.category} size="sm" />}
-                {hospital.systemsOfMedicine && <Token label={hospital.systemsOfMedicine} size="sm" />}
-                {hospital.distance !== undefined && (
-                  <Token
-                    size="sm"
-                    icon={<Icon icon={LocateFixed} />}
-                    label={formatDistance(hospital.distance, hospital.locationApprox)}
-                    description={
-                      hospital.locationApprox
-                        ? "Approximate: the directory only gives an area location for this hospital"
-                        : undefined
-                    }
-                  />
-                )}
-              </HStack>
-            </VStack>
+            {hospital.distance !== undefined && (
+              <Token
+                size="sm"
+                icon={<Icon icon={LocateFixed} />}
+                label={formatDistance(hospital.distance, hospital.locationApprox)}
+                description={
+                  hospital.locationApprox ? "Approximate: the directory only gives an area location for this hospital" : undefined
+                }
+              />
+            )}
           </HStack>
 
-          <VStack gap={2}>
-            <InfoRow icon={MapPin}>
-              {hospital.address && `${hospital.address}, `}
-              {uniquePlace}
-              {hospital.pincode && ` – ${hospital.pincode}`}
-            </InfoRow>
-            {hospital.phone && (
-              <InfoRow icon={Phone}>
-                <Link href={`tel:${hospital.phone.split(/[,/]/)[0].trim()}`}>{hospital.phone}</Link>
-              </InfoRow>
-            )}
-            {hospital.beds && <InfoRow icon={BedDouble}>{hospital.beds} beds</InfoRow>}
+          <VStack gap={1.5}>
+            <Heading level={3} maxLines={2}>
+              {hospital.name}
+            </Heading>
+            <HStack gap={1.5} align="center">
+              <Icon icon={MapPin} size="sm" color="accent" className="shrink-0" />
+              <Text type="supporting" weight="medium" maxLines={1}>
+                {uniquePlace}
+              </Text>
+            </HStack>
           </VStack>
 
-          {specialties.length > 0 && (
-            <HStack gap={1.5} wrap="wrap" align="center">
-              {specialties.slice(0, 3).map((s) => (
-                <Token key={s} label={s} size="sm" />
+          {hospital.address && (
+            <Text type="supporting" color="secondary" maxLines={2}>
+              {hospital.address}
+              {hospital.pincode && ` – ${hospital.pincode}`}
+            </Text>
+          )}
+
+          {(tags.length > 0 || hospital.beds) && (
+            <HStack gap={1.5} wrap="wrap" align="center" className="mt-auto">
+              {hospital.beds && <Token label={`${hospital.beds} beds`} icon={<Icon icon={BedDouble} />} size="sm" />}
+              {tags.slice(0, 3).map((t) => (
+                <Token key={t} label={t} size="sm" />
               ))}
-              {specialties.length > 3 && (
+              {tags.length > 3 && (
                 <Text type="supporting" color="secondary">
-                  +{specialties.length - 3} more
+                  +{tags.length - 3}
                 </Text>
               )}
             </HStack>
           )}
+        </VStack>
 
-          <HStack gap={2} className="mt-auto pt-1">
-            <Button
-              label="View doctors"
-              variant="primary"
-              icon={<Icon icon={Stethoscope} />}
-              onClick={() => onViewDoctors(hospital)}
-              width="100%"
-            />
+        <HStack justify="between" align="center" gap={2} padding={3} className="border-t border-border bg-muted">
+          <HStack gap={1}>
             <Button
               label="Directions"
+              variant="ghost"
+              size="sm"
               isIconOnly
               icon={<Icon icon={Navigation} />}
               href={directionsUrl(hospital)}
@@ -136,28 +130,47 @@ function HospitalCard({ hospital, onViewDoctors }) {
               rel="noreferrer"
               tooltip={`Directions to ${hospital.name}`}
             />
+            {phone && (
+              <Button
+                label={`Call ${hospital.phone}`}
+                variant="ghost"
+                size="sm"
+                isIconOnly
+                icon={<Icon icon={Phone} />}
+                href={`tel:${phone}`}
+                tooltip={`Call ${hospital.phone}`}
+              />
+            )}
           </HStack>
-        </VStack>
-      </Card>
-    </TiltCard>
+          <Button
+            label="View doctors"
+            variant="primary"
+            size="sm"
+            endContent={<Icon icon={ArrowRight} />}
+            onClick={() => onViewDoctors(hospital)}
+          />
+        </HStack>
+      </VStack>
+    </Card>
   );
 }
 
 function SkeletonCard({ index }) {
   return (
-    <Card>
-      <VStack gap={4}>
-        <HStack gap={4}>
-          <Skeleton width={56} height={56} radius={3} index={index} />
-          <VStack gap={2} className="flex-1">
-            <Skeleton width="75%" height={16} index={index} />
-            <Skeleton width="35%" height={12} index={index} />
-          </VStack>
-        </HStack>
+    <Card padding={0} className="overflow-hidden">
+      <VStack gap={4} padding={5}>
+        <Skeleton width={48} height={48} radius={3} index={index} />
+        <VStack gap={2}>
+          <Skeleton width="75%" height={18} index={index} />
+          <Skeleton width="45%" height={12} index={index} />
+        </VStack>
         <Skeleton width="100%" height={12} index={index} />
-        <Skeleton width="65%" height={12} index={index} />
-        <Skeleton width="100%" height={40} radius={3} index={index} />
+        <Skeleton width="30%" height={20} radius={4} index={index} />
       </VStack>
+      <HStack justify="between" padding={3} className="border-t border-border bg-muted">
+        <Skeleton width={64} height={28} radius={3} index={index} />
+        <Skeleton width={112} height={28} radius={3} index={index} />
+      </HStack>
     </Card>
   );
 }
