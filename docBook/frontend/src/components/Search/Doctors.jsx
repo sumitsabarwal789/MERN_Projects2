@@ -6,7 +6,7 @@ import Accordion from "./Accordian";
 import Error from "../../utilities/Error";
 import { useHospitalDoctorStore } from "../store";
 import NextThreeDaysPicker from "./Date";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 import Loader from "../../utilities/Loader";
 
 export default function Doctors() {
@@ -58,7 +58,7 @@ export default function Doctors() {
 
   return (
     <div className="text-white p-5 px-10 pt-20 bg-gray-900 py-10">
-      <h1 className="text-3xl font-bold text-center mb-6 mt-3 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+      <h1 className="text-3xl font-bold text-center mb-6 mt-3 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
         Doctors at {hospitalName}
       </h1>
 

@@ -1,8 +1,8 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router";
 import { Eye, EyeOff, Loader } from "lucide-react";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 
 function Login() {
   const { url } = useContext(UserContext);
@@ -57,7 +57,7 @@ function Login() {
               className="bg-gradient-to-r to-[#28783C] from-green-500 rounded-3xl"
             >
               <div className="border-8 border-transparent rounded-xl bg-white dark:bg-gray-900 shadow-xl p-8 m-2">
-                <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+                <h1 className="text-3xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
                   Sign In
                 </h1>
                 <form className="space-y-6" onSubmit={sendDataToServer}>
@@ -155,7 +155,7 @@ function Login() {
         </div>
 
         <div className="logo hidden lg:block">
-          <h1 className="text-7xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50  md:mt-40 sm:mx-20 md:mr-28 lg:mr-48">
+          <h1 className="text-7xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400  md:mt-40 sm:mx-20 md:mr-28 lg:mr-48">
             Login to{" "}
             <span className="bg-gradient-to-r to-[#28783C] from-green-500 bg-clip-text text-transparent">
               DocBook

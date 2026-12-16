@@ -13,7 +13,7 @@ import {
   Video,
   X,
 } from "lucide-react";
-import { useSocket } from "../context/UserContext";
+import { useSocket } from "../context/contexts";
 import { useHospitalDoctorStore } from "../components/store";
 
 // Readable codes like "k7f-q2m-x9p" (no 0/o/1/l/i to avoid mix-ups).

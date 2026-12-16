@@ -1,4 +1,3 @@
-import React from "react";
 import { Route, Routes } from "react-router";
 import SignUp from "../components/AuthLayout/SignUp";
 import Login from "../components/AuthLayout/LogIn";

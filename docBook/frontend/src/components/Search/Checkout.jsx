@@ -1,19 +1,14 @@
-import React, { useState, useEffect, useContext } from "react";
+import { useEffect, useContext } from "react";
 import { useLocation, useNavigate } from "react-router";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 
 export default function Checkout() {
   const { url } = useContext(UserContext);
-  const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const amount = location.state?.amount || 500;
   const currency = "INR";
   const receiptId = "qwsaq1";
-
-  useEffect(() => {
-    setIsOpen(true);
-  }, []);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -83,53 +78,51 @@ export default function Checkout() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900">
-      {isOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full relative">
-            <button
-              onClick={() => navigate("/search")}
-              className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"
+      <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+        <div className="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full relative">
+          <button
+            onClick={() => navigate("/search")}
+            className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"
+          >
+            ✖
+          </button>
+
+          <div className="text-center">
+            <svg
+              className="mx-auto mb-4 text-gray-400 w-12 h-12"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 20 20"
             >
-              ✖
-            </button>
-
-            <div className="text-center">
-              <svg
-                className="mx-auto mb-4 text-gray-400 w-12 h-12"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 20 20"
+              <path
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+              />
+            </svg>
+            <h3 className="text-lg font-normal text-gray-700">
+              Are you sure you want to proceed?
+            </h3>
+            <div className="mt-5 flex justify-center space-x-3">
+              <button
+                onClick={paymentHandler}
+                className="bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-800 transition"
               >
-                <path
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M10 11V6m0 8h.01M19 10a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                />
-              </svg>
-              <h3 className="text-lg font-normal text-gray-700">
-                Are you sure you want to proceed?
-              </h3>
-              <div className="mt-5 flex justify-center space-x-3">
-                <button
-                  onClick={paymentHandler}
-                  className="bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-800 transition"
-                >
-                  Yes, Proceed to Payment
-                </button>
+                Yes, Proceed to Payment
+              </button>
 
-                <button
-                  onClick={() => navigate("/search")}
-                  className="bg-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-400 transition"
-                >
-                  Cancel
-                </button>
-              </div>
+              <button
+                onClick={() => navigate("/search")}
+                className="bg-gray-300 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-400 transition"
+              >
+                Cancel
+              </button>
             </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

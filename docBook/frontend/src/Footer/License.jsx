@@ -1,11 +1,10 @@
-import React from "react";
 import { NavLink } from "react-router";
 
 const Licensing = () => {
   return (
     <section className="bg-gray-900 text-white p-6 mt-14">
       <div className="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-lg">
-        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
           DocBook License Agreement
         </h1>
         <p className="text-sm text-gray-400 text-center mb-6">
@@ -14,7 +13,7 @@ const Licensing = () => {
 
         <p>
           Welcome to <strong>DocBook</strong>! This Licensing Agreement
-          ("Agreement") governs the use of our platform and services, including
+          (&ldquo;Agreement&rdquo;) governs the use of our platform and services, including
           doctor appointment booking and online consultations. By using DocBook,
           you agree to comply with this Agreement. If you do not agree, please
           do not use our services.
@@ -31,7 +30,7 @@ const Licensing = () => {
         <h2 className="text-xl font-semibold mt-6">2. Restrictions</h2>
         <ul className="list-disc list-inside">
           <li>
-            Modify, distribute, or create derivative works based on DocBook's
+            Modify, distribute, or create derivative works based on DocBook&apos;s
             platform or content.
           </li>
           <li>Sell, rent, lease, or sublicense any part of our services.</li>

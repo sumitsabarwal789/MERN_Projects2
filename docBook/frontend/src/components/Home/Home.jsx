@@ -45,7 +45,7 @@ function Home() {
           <div className="flex justify-center md:hidden pb-10">
             <img src="/logo.png" alt="" srcSet="" />
           </div>
-          <h1 className="mb-4 text-4xl md:text-5xl lg:text-6xl font-extrabold bg-clip-text tracking-tight leading-none text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50 text-center md:text-start">
+          <h1 className="mb-4 text-4xl md:text-5xl lg:text-6xl font-extrabold bg-clip-text tracking-tight leading-none text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 text-center md:text-start">
             Your health simplified
           </h1>
           <p className="mb-8 text-lg font-normal  lg:text-xl   text-white">

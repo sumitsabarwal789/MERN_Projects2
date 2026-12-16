@@ -1,8 +1,7 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useHospitalDoctorStore } from "../store";
 
 const NextThreeDaysPicker = ({ onDateSelect }) => {
-  const [selectedDate, setSelectedDate] = useState(null);
   const { setPassDate } = useHospitalDoctorStore();
 
   const nextThreeDays = useMemo(() => {
@@ -20,11 +19,8 @@ const NextThreeDaysPicker = ({ onDateSelect }) => {
     });
   }, []);
 
-  useEffect(() => {
-    if (!selectedDate) {
-      setSelectedDate(nextThreeDays[0].value);
-    }
-  }, [selectedDate, nextThreeDays]);
+  // Default to the first of the three days.
+  const [selectedDate, setSelectedDate] = useState(nextThreeDays[0].value);
 
   const handleDateSelect = (date) => {
     setSelectedDate(date);

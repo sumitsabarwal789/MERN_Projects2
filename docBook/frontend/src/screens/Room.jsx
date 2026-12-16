@@ -16,7 +16,7 @@ import {
   Video,
   VideoOff,
 } from "lucide-react";
-import { UserContext, useSocket } from "../context/UserContext";
+import { UserContext, useSocket } from "../context/contexts";
 import { createPeerConnection } from "../service/peer";
 
 const roleKey = (code) => `consult-role:${code}`;
@@ -121,8 +121,12 @@ export default function Room() {
     location.state?.role || sessionStorage.getItem(roleKey(code)) || "doctor";
   const otherRole = role === "patient" ? "doctor" : "patient";
 
+  // Latest email for the socket handlers below, without restarting the call when it changes.
+  // Declared before the call effect, so it is updated first.
   const emailRef = useRef(email);
-  emailRef.current = email;
+  useEffect(() => {
+    emailRef.current = email;
+  }, [email]);
 
   // Changing sessionId (re)starts the call; null means the user left.
   const [sessionId, setSessionId] = useState(1);
@@ -135,9 +139,28 @@ export default function Room() {
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
   const [startedAt, setStartedAt] = useState(null);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const [lastDuration, setLastDuration] = useState(0);
   const [copied, setCopied] = useState("");
+
+  // Each new call (rejoin, or a different room or role) starts from a clean slate.
+  // Reset during render rather than in the call effect, which avoids an extra render pass.
+  // The initial state above already matches, so nothing happens on first render.
+  const callKey = sessionId && socket && code ? `${sessionId}|${code}|${role}` : null;
+  const [prevCallKey, setPrevCallKey] = useState(callKey);
+  if (callKey !== prevCallKey) {
+    setPrevCallKey(callKey);
+    if (callKey) {
+      setPhase("media");
+      setError("");
+      setNotice("");
+      setRemotePeer(null);
+      setRemoteStream(null);
+      setStartedAt(null);
+      setMicOn(true);
+      setCamOn(true);
+    }
+  }
 
   useEffect(() => {
     if (code) sessionStorage.setItem(roleKey(code), role);
@@ -159,15 +182,6 @@ export default function Room() {
     let pc = null;
     let remoteId = null;
     let pendingIce = [];
-
-    setPhase("media");
-    setError("");
-    setNotice("");
-    setRemotePeer(null);
-    setRemoteStream(null);
-    setStartedAt(null);
-    setMicOn(true);
-    setCamOn(true);
 
     const closePeer = () => {
       if (pc) {

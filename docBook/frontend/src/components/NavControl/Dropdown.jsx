@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { NavLink, useNavigate } from "react-router";
 import { IoMdContact } from "react-icons/io";
 import SearchBar from "./SearchBar";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 
 function DropdownMenu() {
   const { email, firstName, lastName } = useContext(UserContext);

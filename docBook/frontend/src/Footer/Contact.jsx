@@ -13,7 +13,7 @@ const ContactUs = () => {
   return (
     <div className="bg-gray-900 py-10 px-6 md:px-12 lg:px-24 pt-28 h-screen ">
       <div className="max-w-3xl mx-auto  p-8 rounded-2xl shadow-lg bg-gray-900 border border-gray-600">
-        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
           Contact Us
         </h1>
 

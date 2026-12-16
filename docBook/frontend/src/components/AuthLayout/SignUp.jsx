@@ -1,10 +1,10 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { useState } from "react";
 import axios from "axios";
 import { NavLink, useNavigate } from "react-router";
 import { GreenAlert } from "../../utilities/Alert";
 import { Eye, EyeOff, Loader } from "lucide-react";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 
 function SignUp() {
   const { url } = useContext(UserContext);
@@ -63,7 +63,7 @@ function SignUp() {
               className="bg-gradient-to-r to-[#28783C] from-green-500 rounded-3xl"
             >
               <div className="border-8 border-transparent rounded-xl bg-white dark:bg-gray-900 shadow-xl p-8 m-2">
-                <h1 className="text-3xl cursor-default font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+                <h1 className="text-3xl cursor-default font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
                   Sign Up
                 </h1>
                 <form className="space-y-6 mb-5" onSubmit={sendDataToServer}>
@@ -135,6 +135,11 @@ function SignUp() {
                       {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                     </button>
                   </div>
+
+                  {error && (
+                    <p className="text-red-500 text-sm mt-2">{error}</p>
+                  )}
+
                   <button
                     className={`w-full p-2 mt-4 text-white bg-gradient-to-r from-green-500 to-[#28783C] rounded-lg 
               transition-transform duration-300 shadow-lg flex items-center justify-center 
@@ -193,7 +198,7 @@ function SignUp() {
           </div>
         </div>
         <div className="logo mt-40 mr-40 hidden lg:block">
-          <h1 className="text-7xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+          <h1 className="text-7xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
             Sign Up to{" "}
             <span className="bg-gradient-to-r to-[#28783C] from-green-500 bg-clip-text text-transparent">
               DocBook
