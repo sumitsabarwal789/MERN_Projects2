@@ -1,13 +1,13 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState } from "react";
 import axios from "axios";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 import { FiAlertCircle } from "react-icons/fi";
 
 const Update = () => {
   const { url, firstName, lastName } = useContext(UserContext);
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    firstName: firstName || "",
+    lastName: lastName || "",
     oldPassword: "",
     password: "",
   });
@@ -15,7 +15,11 @@ const Update = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  // When the user's name arrives (or changes) in context, copy it into the form.
+  // Done during render rather than in an effect, which avoids an extra render pass.
+  const [prevNames, setPrevNames] = useState({ firstName, lastName });
+  if (prevNames.firstName !== firstName || prevNames.lastName !== lastName) {
+    setPrevNames({ firstName, lastName });
     if (firstName || lastName) {
       setFormData((prev) => ({
         ...prev,
@@ -23,7 +27,7 @@ const Update = () => {
         lastName: lastName || "",
       }));
     }
-  }, [firstName, lastName]);
+  }
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -91,7 +95,7 @@ const Update = () => {
         </div>
 
         <div className="max-w-7xl pb-16 pt-20 rounded-xl shadow-md pr-10 lg:pr-32 lg:mx-auto">
-          <h1 className="text-4xl font-bold text-center my-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+          <h1 className="text-4xl font-bold text-center my-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
             Update User Details
           </h1>
 

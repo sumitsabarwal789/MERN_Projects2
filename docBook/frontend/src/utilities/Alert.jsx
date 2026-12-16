@@ -1,4 +1,3 @@
-import React from "react";
 
 export function RedAlert() {
   return (
@@ -8,7 +7,7 @@ export function RedAlert() {
         role="alert"
       >
         <svg
-          className="flex-shrink-0 inline w-4 h-4 me-3"
+          className="shrink-0 inline w-4 h-4 me-3"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           fill="currentColor"
@@ -34,7 +33,7 @@ export function GreenAlert({ successText }) {
         role="alert"
       >
         <svg
-          className="flex-shrink-0 inline w-4 h-4 me-3"
+          className="shrink-0 inline w-4 h-4 me-3"
           aria-hidden="true"
           xmlns="http://www.w3.org/2000/svg"
           fill="currentColor"

@@ -1,11 +1,10 @@
-import React from "react";
 import { NavLink } from "react-router";
 
 const Settings = () => {
   return (
     <>
       <section className="mt-20">
-        <h1 className="text-5xl font-bold text-center mb-6 mt-3 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400 bg-opacity-50">
+        <h1 className="text-5xl font-bold text-center mb-6 mt-3 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
           Settings
         </h1>
 

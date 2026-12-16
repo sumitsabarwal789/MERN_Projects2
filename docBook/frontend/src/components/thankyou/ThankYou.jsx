@@ -1,4 +1,4 @@
-import React, {
+import {
   useState,
   useEffect,
   useContext,
@@ -11,8 +11,29 @@ import { useLocation, useNavigate } from "react-router";
 import { FaCopy } from "react-icons/fa";
 import { IoArrowBackCircleOutline } from "react-icons/io5";
 import emailjs from "@emailjs/browser";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 import { useHospitalDoctorStore } from "../store";
+
+const PATIENT_FIELDS = {
+  email: "patient_email",
+  patientName: "patient_name",
+  age: "patient_age",
+  patientNo: "patient_no",
+};
+
+// Copies each non-empty patient field from the user context over the stored value.
+// Returns `current` itself when nothing changed.
+function mergePatientFromContext(current, ctx) {
+  let next = current;
+  for (const key of Object.keys(PATIENT_FIELDS)) {
+    const value = ctx[key];
+    if (value && String(value).trim() !== "" && String(current[key]) !== String(value)) {
+      if (next === current) next = { ...current };
+      next[key] = value;
+    }
+  }
+  return next;
+}
 
 const ThankYou = () => {
   const { hospitalName, doctorName, passDate, doctorId } =
@@ -25,7 +46,6 @@ const ThankYou = () => {
   const [showConfetti, setShowConfetti] = useState(true);
   const [sentEmail, setSentEmail] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [loading, setLoading] = useState(true);
 
   const userContext = useContext(UserContext);
 
@@ -35,6 +55,24 @@ const ThankYou = () => {
     age: sessionStorage.getItem("patient_age") || "",
     patientNo: sessionStorage.getItem("patient_no") || "",
   });
+
+  // When the patient details in context arrive or change, merge them into patientData.
+  // Done during render rather than in an effect, which avoids an extra render pass.
+  const ctx = userContext ?? {};
+  const ctxKey = JSON.stringify([ctx.email, ctx.patientName, ctx.age, ctx.patientNo]);
+  const [syncedCtxKey, setSyncedCtxKey] = useState(null);
+  if (syncedCtxKey !== ctxKey) {
+    setSyncedCtxKey(ctxKey);
+    const merged = mergePatientFromContext(patientData, ctx);
+    if (merged !== patientData) setPatientData(merged);
+  }
+
+  // Keep the patient details in sessionStorage so a reload of this page still shows them.
+  useEffect(() => {
+    Object.entries(PATIENT_FIELDS).forEach(([key, storageKey]) => {
+      if (patientData[key]) sessionStorage.setItem(storageKey, String(patientData[key]));
+    });
+  }, [patientData]);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -50,70 +88,6 @@ const ThankYou = () => {
   }, [locationPaymentId]);
 
   useEffect(() => {
-    if (!userContext) {
-      setLoading(false);
-      return;
-    }
-
-    const { email, patientName, age, patientNo } = userContext;
-
-    if (process.env.NODE_ENV !== "production") {
-      console.log("Context data:", { email, patientName, age, patientNo });
-      console.log("Current patient data:", patientData);
-    }
-
-    let hasUpdates = false;
-    const newData = { ...patientData };
-
-    if (
-      email &&
-      email.trim() !== "" &&
-      (!patientData.email || patientData.email !== email)
-    ) {
-      newData.email = email;
-      sessionStorage.setItem("patient_email", email);
-      hasUpdates = true;
-    }
-
-    if (
-      patientName &&
-      patientName.trim() !== "" &&
-      (!patientData.patientName || patientData.patientName !== patientName)
-    ) {
-      newData.patientName = patientName;
-      sessionStorage.setItem("patient_name", patientName);
-      hasUpdates = true;
-    }
-
-    if (
-      age &&
-      String(age).trim() !== "" &&
-      (!patientData.age || String(patientData.age) !== String(age))
-    ) {
-      newData.age = age;
-      sessionStorage.setItem("patient_age", String(age));
-      hasUpdates = true;
-    }
-
-    if (
-      patientNo &&
-      String(patientNo).trim() !== "" &&
-      (!patientData.patientNo ||
-        String(patientData.patientNo) !== String(patientNo))
-    ) {
-      newData.patientNo = patientNo;
-      sessionStorage.setItem("patient_no", String(patientNo));
-      hasUpdates = true;
-    }
-
-    if (hasUpdates) {
-      setPatientData(newData);
-    }
-
-    setLoading(false);
-  }, [userContext]);
-
-  useEffect(() => {
     if (hospitalName) sessionStorage.setItem("hospital_name", hospitalName);
     if (doctorName) sessionStorage.setItem("doctor_name", doctorName);
     if (passDate) sessionStorage.setItem("pass_date", passDate);
@@ -126,34 +100,32 @@ const ThankYou = () => {
   }, []);
 
   useEffect(() => {
-    if (loading || !patientData.email || sentEmail) return;
+    if (!patientData.email || sentEmail) return;
 
-    try {
-      if (!patientData.email || !patientData.email.includes("@")) {
-        console.warn("Invalid email format, skipping email send");
-        return;
-      }
+    if (!patientData.email.includes("@")) {
+      console.warn("Invalid email format, skipping email send");
+      return;
+    }
 
-      if (!formRef.current) {
-        console.warn("Form reference not available, skipping email send");
-        return;
-      }
+    const form = formRef.current;
+    if (!form) {
+      console.warn("Form reference not available, skipping email send");
+      return;
+    }
 
-      emailjs
-        .sendForm("service_xlebmkm", "template_uivog5s", formRef.current, {
+    // Wrapped in a promise so a synchronous throw from sendForm is handled the same
+    // way as a failed send. Either way the email is marked as handled afterwards.
+    Promise.resolve()
+      .then(() =>
+        emailjs.sendForm("service_xlebmkm", "template_uivog5s", form, {
           publicKey: "wVA7BqmWrXOSlI8ew",
         })
-        .then(() => setSentEmail(true))
-        .catch((error) => {
-          console.error("Email sending failed:", error.text || error);
-
-          setSentEmail(true);
-        });
-    } catch (error) {
-      console.error("Unexpected error sending email:", error);
-      setSentEmail(true);
-    }
-  }, [loading, patientData.email, sentEmail]);
+      )
+      .catch((error) => {
+        console.error("Email sending failed:", error?.text || error);
+      })
+      .finally(() => setSentEmail(true));
+  }, [patientData.email, sentEmail]);
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(paymentId);
@@ -161,15 +133,14 @@ const ThankYou = () => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const confettiPieces = useMemo(
-    () =>
-      Array.from({ length: 50 }, (_, index) => ({
-        id: index,
-        left: `${Math.random() * 100}%`,
-        animationDelay: `${Math.random() * 2000}ms`,
-        animationDuration: `${Math.random() * 3000 + 2000}ms`,
-      })),
-    []
+  // Random positions are picked once, when the page mounts.
+  const [confettiPieces] = useState(() =>
+    Array.from({ length: 50 }, (_, index) => ({
+      id: index,
+      left: `${Math.random() * 100}%`,
+      animationDelay: `${Math.random() * 2000}ms`,
+      animationDuration: `${Math.random() * 3000 + 2000}ms`,
+    }))
   );
 
   const isDataMissing = useMemo(() => {
@@ -180,7 +151,7 @@ const ThankYou = () => {
       !patientData.patientName || patientData.patientName.trim() === "";
     const ageMissing = !ageString || ageString.trim() === "";
     const noMissing =
-      !patientData.patientNo || patientData.patientNo.trim() === "";
+      !patientData.patientNo || String(patientData.patientNo).trim() === "";
 
     return emailMissing || nameMissing || ageMissing || noMissing;
   }, [patientData]);
@@ -219,12 +190,7 @@ const ThankYou = () => {
 
       setPatientData(updatedData);
 
-      sessionStorage.setItem("patient_email", updatedData.email);
-      sessionStorage.setItem("patient_name", updatedData.patientName);
-      sessionStorage.setItem("patient_age", String(updatedData.age));
-      sessionStorage.setItem("patient_no", String(updatedData.patientNo));
-
-      if (process.env.NODE_ENV !== "production") {
+      if (import.meta.env.DEV) {
         console.log("Patient data populated successfully:", updatedData);
       }
     } catch (error) {
@@ -237,18 +203,14 @@ const ThankYou = () => {
         patientNo: "12345",
       };
       setPatientData(fallbackData);
-
-      Object.entries(fallbackData).forEach(([key, value]) => {
-        sessionStorage.setItem(`patient_${key}`, value);
-      });
     }
   }, [userContext]);
 
   useEffect(() => {
     let isMounted = true;
 
-    if (!loading && isDataMissing && isMounted) {
-      if (process.env.NODE_ENV !== "production") {
+    if (isDataMissing && isMounted) {
+      if (import.meta.env.DEV) {
         console.log("Auto-filling missing patient data");
       }
 
@@ -267,11 +229,7 @@ const ThankYou = () => {
     return () => {
       isMounted = false;
     };
-  }, [loading, isDataMissing, populateMissingData]);
-
-  const navigateToProfile = () => {
-    navigate("/settings");
-  };
+  }, [isDataMissing, populateMissingData]);
 
   const navigateToPatientDetails = () => {
     navigate("/search");
@@ -349,9 +307,7 @@ const ThankYou = () => {
               {hospitalName || sessionStorage.getItem("hospital_name")}.
             </p>
 
-            {loading ? (
-              <p className="text-gray-400">Loading patient details...</p>
-            ) : isDataMissing ? (
+            {isDataMissing ? (
               <div className="text-center">
                 <p className="text-yellow-400 mb-3">
                   Your appointment was booked successfully, but some patient

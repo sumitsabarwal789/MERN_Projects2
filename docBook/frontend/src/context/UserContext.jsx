@@ -1,19 +1,11 @@
-import React, { createContext, useState, useEffect, useContext } from "react";
+import { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import { io } from "socket.io-client";
+import { UserContext, SocketContext } from "./contexts";
 
-import { useMemo } from "react";
-
-export const UserContext = createContext();
-export const SocketContext = createContext();
 const url =
   import.meta.env.VITE_API_URL ||
   "https://mern-projects2-docbook-backend.onrender.com";
-
-export const useSocket = () => {
-  const socket = useContext(SocketContext);
-  return socket;
-};
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -106,6 +98,9 @@ export const UserProvider = ({ children }) => {
           age: patient?.age || "",
           patientNo: patient?.patientNo || "",
           url: url || "https://mern-projects2-docbook-backend.onrender.com",
+          doctorsData,
+          loading,
+          error,
         }}
       >
         {children}

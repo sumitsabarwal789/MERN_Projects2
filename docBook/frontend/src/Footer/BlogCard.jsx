@@ -1,4 +1,3 @@
-import React from "react";
 
 function BlogCard({ heading = "Default Title", image = "", description = "" }) {
   return (

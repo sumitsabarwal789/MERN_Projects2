@@ -1,8 +1,8 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import axios from "axios";
 import { MdOutlineKeyboardArrowDown } from "react-icons/md";
 import { GreenAlert } from "../../utilities/Alert";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 import { Loader } from "lucide-react";
 
 const Accordion = ({ onFormSubmit }) => {

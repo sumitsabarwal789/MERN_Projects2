@@ -14,7 +14,7 @@ import {
   Stethoscope,
   X,
 } from "lucide-react";
-import { UserContext } from "../../context/UserContext";
+import { UserContext } from "../../context/contexts";
 import { useHospitalDoctorStore } from "../store";
 
 const PAGE_SIZE = 24;
@@ -185,17 +185,28 @@ export default function SearchInput() {
   const radius = params.get("radius") || "25";
   const nearMe = !!(lat && lng);
 
+  // Identifies the current search. Results and errors are tagged with the search they
+  // belong to, so loading/error are derived here instead of being reset in an effect.
+  const searchKey = JSON.stringify([url, q, state, city, lat, lng, radius]);
+
   const [query, setQuery] = useState(q);
   const [states, setStates] = useState([]);
-  const [cities, setCities] = useState([]);
+  const [citiesFor, setCitiesFor] = useState({ state: "", list: [] });
+  const cities = state && citiesFor.state === state ? citiesFor.list : [];
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = loadedKey !== searchKey;
   const [loadingMore, setLoadingMore] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [error, setError] = useState("");
+  const [errorFor, setErrorFor] = useState({ key: null, message: "" });
+  const error = errorFor.key === searchKey ? errorFor.message : "";
+  const setError = useCallback(
+    (message) => setErrorFor({ key: searchKey, message }),
+    [searchKey]
+  );
   const requestId = useRef(0);
 
   const update = useCallback(
@@ -227,20 +238,22 @@ export default function SearchInput() {
   }, [url]);
 
   useEffect(() => {
-    if (!state) return setCities([]);
+    if (!state) return;
     axios
       .get(`${url}/api/hospitals/cities`, { params: { state } })
-      .then((r) => setCities(r.data))
-      .catch(() => setCities([]));
+      .then((r) => setCitiesFor({ state, list: r.data }))
+      .catch(() => setCitiesFor({ state, list: [] }));
   }, [url, state]);
 
+  // Sets state only in the request's callbacks, never synchronously, so the effect below
+  // can call it. Page 1's loading state is derived from searchKey; "Show more" sets
+  // loadingMore itself in loadMore().
   const fetchPage = useCallback(
-    async (pageToLoad) => {
+    (pageToLoad) => {
       const id = ++requestId.current;
-      pageToLoad === 1 ? setLoading(true) : setLoadingMore(true);
-      setError("");
-      try {
-        const { data } = await axios.get(`${url}/api/hospitals`, {
+      const isCurrent = () => id === requestId.current; // false once a newer search starts
+      return axios
+        .get(`${url}/api/hospitals`, {
           params: {
             q: q || undefined,
             state: state || undefined,
@@ -251,32 +264,40 @@ export default function SearchInput() {
             page: pageToLoad,
             limit: PAGE_SIZE,
           },
-        });
-        if (id !== requestId.current) return; // a newer search has started
-        setItems((prev) => (pageToLoad === 1 ? data.items : [...prev, ...data.items]));
-        setTotal(data.total);
-        setPage(data.page);
-        setPages(data.pages);
-      } catch (err) {
-        if (id !== requestId.current) return;
-        setError(
-          err.response?.status === 429
-            ? "Too many searches in a short time. Please wait a minute and try again."
-            : "Couldn't load hospitals. Check your connection and try again."
-        );
-      } finally {
-        if (id === requestId.current) {
-          setLoading(false);
+        })
+        .then(({ data }) => {
+          if (!isCurrent()) return;
+          setItems((prev) => (pageToLoad === 1 ? data.items : [...prev, ...data.items]));
+          setTotal(data.total);
+          setPage(data.page);
+          setPages(data.pages);
+        })
+        .catch((err) => {
+          if (!isCurrent()) return;
+          setError(
+            err.response?.status === 429
+              ? "Too many searches in a short time. Please wait a minute and try again."
+              : "Couldn't load hospitals. Check your connection and try again."
+          );
+        })
+        .finally(() => {
+          if (!isCurrent()) return;
+          if (pageToLoad === 1) setLoadedKey(searchKey);
           setLoadingMore(false);
-        }
-      }
+        });
     },
-    [url, q, state, city, lat, lng, radius, nearMe]
+    [url, q, state, city, lat, lng, radius, nearMe, searchKey, setError]
   );
 
   useEffect(() => {
     fetchPage(1);
   }, [fetchPage]);
+
+  const loadMore = () => {
+    setLoadingMore(true);
+    setError("");
+    fetchPage(page + 1);
+  };
 
   const locateMe = () => {
     if (!navigator.geolocation) {
@@ -448,7 +469,7 @@ export default function SearchInput() {
             {page < pages && (
               <div className="mt-8 text-center">
                 <button
-                  onClick={() => fetchPage(page + 1)}
+                  onClick={loadMore}
                   disabled={loadingMore}
                   className="inline-flex items-center gap-2 rounded-xl bg-white/5 px-6 py-3 text-sm font-medium text-white ring-1 ring-white/10 transition hover:bg-white/10 disabled:opacity-60"
                 >
