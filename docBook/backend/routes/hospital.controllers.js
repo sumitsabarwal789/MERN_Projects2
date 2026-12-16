@@ -5,7 +5,7 @@ import mongoose from "mongoose";
 import { fileURLToPath } from "url";
 import "../db.js"; // ensures the MongoDB connection is opened
 import { Hospital, titleCase } from "../models/hospital.js";
-import { sampleDoctorsFor } from "../models/sampleDoctors.js";
+import { doctorsForHospital } from "../models/doctorsDirectory.js";
 
 const router = express.Router();
 
@@ -188,16 +188,9 @@ router.get("/hospitals/:id/doctors", async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(400).json({ error: "Invalid hospital id" });
   }
-  const hospital = await Hospital.findById(req.params.id, { name: 1 }).lean();
-  if (!hospital) return res.status(404).json({ error: "Hospital not found" });
-
-  const listed = readJson(doctorsPath);
-  const key = Object.keys(listed).find(
-    (k) => k.replace(/\s+,/g, ",").trim().toLowerCase() === hospital.name.toLowerCase()
-  );
-  const doctors = key
-    ? listed[key].map((d) => ({ ...d, name: d.name.trim(), sample: true }))
-    : sampleDoctorsFor(String(hospital._id));
+  const found = await doctorsForHospital(req.params.id);
+  if (!found) return res.status(404).json({ error: "Hospital not found" });
+  const { hospital, doctors } = found;
 
   res.json({ hospital, doctors, sample: true });
 });
