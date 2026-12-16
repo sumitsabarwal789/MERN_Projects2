@@ -380,9 +380,9 @@ export function useConsultCall({ socket, code, role, email, consult, sessionId, 
         joiningCode: code,
         role,
         clientId: getClientId(),
-        // The patient opens the room for the doctor they picked (the server checks it).
-        hospitalId: consultRef.current?.hospitalId,
-        doctorId: consultRef.current?.doctorId,
+        // The patient opens the room from their paid online booking (the server checks it).
+        bookingId: consultRef.current?.bookingId,
+        token: localStorage.getItem("jwtToken") || undefined,
       });
 
     // After a dropped socket the server has removed us; join again.

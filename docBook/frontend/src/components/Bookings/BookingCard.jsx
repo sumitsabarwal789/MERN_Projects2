@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Card } from "@astryxdesign/core/Card";
@@ -5,8 +6,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Token } from "@astryxdesign/core/Token";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { Building2, Clock, UserRound } from "lucide-react";
+import { Button } from "@astryxdesign/core/Button";
+import { Building2, Clock, UserRound, Video } from "lucide-react";
 import { parseISODate } from "../../lib/dates";
+import { saveSelection } from "../../screens/consult/consultSelection";
 
 function relativeDay(date, today) {
   if (!date) return null;
@@ -21,6 +24,23 @@ export function BookingCard({ booking, today, isUpcoming }) {
   const day = booking.date ? parseISODate(booking.date) : null;
   const relative = isUpcoming ? relativeDay(booking.date, today) : null;
   const cancelled = booking.status === "cancelled";
+  const isOnline = booking.mode === "online";
+  const canStartCall = isOnline && isUpcoming && !cancelled;
+  const navigate = useNavigate();
+
+  const startCall = () => {
+    const consult = {
+      bookingId: booking._id,
+      hospitalId: booking.hospitalId,
+      hospitalName: booking.hospitalName || "",
+      doctorId: booking.doctorId,
+      doctorName: booking.doctorName || "Doctor",
+      date: booking.date,
+      time: booking.time,
+    };
+    saveSelection(consult);
+    navigate("/confirm", { state: { consult } });
+  };
 
   return (
     <Card padding={5} className={isUpcoming ? "transition-shadow hover:ring-accent-soft" : ""}>
@@ -48,6 +68,11 @@ export function BookingCard({ booking, today, isUpcoming }) {
             <Text weight="semibold" maxLines={1}>
               {booking.doctorName || "Doctor"}
             </Text>
+            <Token
+              label={isOnline ? "Video consult" : "Hospital visit"}
+              icon={<Icon icon={isOnline ? Video : Building2} />}
+              size="sm"
+            />
             {relative && <Token label={relative} size="sm" />}
             {cancelled && <Token label="Cancelled" size="sm" />}
           </HStack>
@@ -77,6 +102,11 @@ export function BookingCard({ booking, today, isUpcoming }) {
               </HStack>
             )}
           </HStack>
+          {canStartCall && (
+            <HStack className="pt-1">
+              <Button label="Start video consult" variant="primary" size="sm" icon={<Icon icon={Video} />} onClick={startCall} />
+            </HStack>
+          )}
         </VStack>
 
         {booking.fee != null && (
@@ -85,7 +115,7 @@ export function BookingCard({ booking, today, isUpcoming }) {
               ₹ {Number(booking.fee).toLocaleString("en-IN")}
             </Text>
             <Text type="supporting" color="secondary">
-              Paid
+              {isOnline ? "Online fee paid" : "Hospital fee paid"}
             </Text>
           </VStack>
         )}

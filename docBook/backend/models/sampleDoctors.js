@@ -3,14 +3,14 @@
  * These are NOT real people. The API marks them `sample: true` and the UI labels them.
  */
 const POOL = [
-  { name: "Dr. Ananya Rao", specialization: "General Physician", qualification: "MBBS, MD (General Medicine)", fee: 500 },
-  { name: "Dr. Rohit Verma", specialization: "Pediatrician", qualification: "MBBS, MD (Pediatrics)", fee: 600 },
-  { name: "Dr. Meera Iyer", specialization: "Gynecologist", qualification: "MBBS, MS (OBG)", fee: 700 },
-  { name: "Dr. Arjun Mehta", specialization: "Orthopedic Surgeon", qualification: "MBBS, MS (Ortho)", fee: 800 },
-  { name: "Dr. Kavita Nair", specialization: "Dermatologist", qualification: "MBBS, MD (Dermatology)", fee: 650 },
-  { name: "Dr. Sameer Khan", specialization: "Cardiologist", qualification: "MBBS, MD, DM (Cardiology)", fee: 1200 },
-  { name: "Dr. Priya Das", specialization: "ENT Specialist", qualification: "MBBS, MS (ENT)", fee: 550 },
-  { name: "Dr. Vikram Singh", specialization: "General Surgeon", qualification: "MBBS, MS (General Surgery)", fee: 750 },
+  { name: "Dr. Ananya Rao", specialization: "General Physician", qualification: "MBBS, MD (General Medicine)", fee: 500, onlineFee: 400 },
+  { name: "Dr. Rohit Verma", specialization: "Pediatrician", qualification: "MBBS, MD (Pediatrics)", fee: 600, onlineFee: 450 },
+  { name: "Dr. Meera Iyer", specialization: "Gynecologist", qualification: "MBBS, MS (OBG)", fee: 700, onlineFee: 550 },
+  { name: "Dr. Arjun Mehta", specialization: "Orthopedic Surgeon", qualification: "MBBS, MS (Ortho)", fee: 800, onlineFee: 600 },
+  { name: "Dr. Kavita Nair", specialization: "Dermatologist", qualification: "MBBS, MD (Dermatology)", fee: 650, onlineFee: 500 },
+  { name: "Dr. Sameer Khan", specialization: "Cardiologist", qualification: "MBBS, MD, DM (Cardiology)", fee: 1200, onlineFee: 900 },
+  { name: "Dr. Priya Das", specialization: "ENT Specialist", qualification: "MBBS, MS (ENT)", fee: 550, onlineFee: 400 },
+  { name: "Dr. Vikram Singh", specialization: "General Surgeon", qualification: "MBBS, MS (General Surgery)", fee: 750, onlineFee: 550 },
 ];
 
 const TIMINGS = [

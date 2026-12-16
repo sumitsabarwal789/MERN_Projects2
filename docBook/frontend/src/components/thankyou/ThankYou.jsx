@@ -16,7 +16,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Banner } from "@astryxdesign/core/Banner";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
-import { ArrowLeft, CalendarDays, Check, CircleCheck, Clock, Copy } from "lucide-react";
+import { ArrowLeft, CalendarCheck, CalendarDays, Check, CircleCheck, Clock, Copy, Video } from "lucide-react";
 import { PageBackdrop } from "../layout/Page";
 import Reveal from "../motion/Reveal";
 import emailjs from "@emailjs/browser";
@@ -88,6 +88,7 @@ const ThankYou = () => {
   const navigate = useNavigate();
 
   const locationPaymentId = location.state?.paymentId;
+  const isOnline = location.state?.mode === "online";
   const paymentId =
     locationPaymentId || sessionStorage.getItem("payment_id") || "";
 
@@ -384,8 +385,21 @@ const ThankYou = () => {
                       <Banner status="success" title="A confirmation email is on its way." />
                     )}
 
+                    {isOnline && (
+                      <Banner
+                        status="info"
+                        icon={<Icon icon={Video} />}
+                        title="This is a video consultation"
+                        description="Start the call from My bookings at your time slot, then share the room code with your doctor."
+                      />
+                    )}
+
                     <HStack gap={2} justify="center" wrap="wrap">
-                      <Button label="Back to home" variant="primary" icon={<Icon icon={ArrowLeft} />} onClick={() => navigate("/")} />
+                      {isOnline ? (
+                        <Button label="Go to My bookings" variant="primary" icon={<Icon icon={CalendarCheck} />} href="/bookings" />
+                      ) : (
+                        <Button label="Back to home" variant="primary" icon={<Icon icon={ArrowLeft} />} onClick={() => navigate("/")} />
+                      )}
                       <Button label="Book another" variant="ghost" href="/search" />
                     </HStack>
                   </VStack>

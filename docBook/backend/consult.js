@@ -1,4 +1,7 @@
 import crypto from "crypto";
+import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+import { Booking } from "./db.js";
 import { doctorsForHospital } from "./models/doctorsDirectory.js";
 
 /**
@@ -11,8 +14,8 @@ import { doctorsForHospital } from "./models/doctorsDirectory.js";
  *   consult: { hospitalId, hospitalName, doctorId, doctorName, specialization },
  * }
  *
- * A room holds one patient and one doctor. The patient opens it for a doctor they picked
- * at a hospital (checked against that hospital's doctor list); it is removed once
+ * A room holds one patient and one doctor. The patient opens it from their own paid
+ * online (video) booking, which the server looks up; it is removed once
  * the last member leaves, or straight away when the doctor ends the consultation.
  */
 const ROLES = new Set(["patient", "doctor"]);
@@ -20,22 +23,41 @@ const MAX_HISTORY = 200;
 const MAX_MESSAGE_LENGTH = 2000;
 const CODE_PATTERN = /^[a-z0-9-]{3,40}$/;
 
-/** Looks the doctor up in the hospital's list; null unless the pair is real. */
-async function findConsult(hospitalId, doctorId) {
-  if (typeof hospitalId !== "string" || doctorId == null) return null;
+/**
+ * The consultation a patient may open: their own confirmed online booking.
+ * Returns { consult } or { error, code }.
+ */
+async function findConsult(bookingId, token) {
+  let userId;
   try {
-    const found = await doctorsForHospital(hospitalId);
-    const doctor = found?.doctors.find((d) => String(d.id) === String(doctorId));
-    if (!doctor) return null;
+    userId = jwt.verify(String(token || ""), process.env.JWT_SECRET).userId;
+  } catch {
+    return { error: "Sign in to start your video consultation.", code: "signed-out" };
+  }
+  const notBooked = {
+    error: "Book a video consultation and pay the online fee before starting a call.",
+    code: "no-booking",
+  };
+  if (!mongoose.isValidObjectId(bookingId)) return notBooked;
+  try {
+    const booking = await Booking.findOne({ _id: bookingId, user: userId, mode: "online", status: "confirmed" }).lean();
+    if (!booking) return notBooked;
+    const found = await doctorsForHospital(booking.hospitalId).catch(() => null);
+    const doctor = found?.doctors.find((d) => String(d.id) === String(booking.doctorId));
     return {
-      hospitalId: String(found.hospital._id),
-      hospitalName: found.hospital.name,
-      doctorId: doctor.id,
-      doctorName: doctor.name,
-      specialization: doctor.specialization || "",
+      consult: {
+        bookingId: String(booking._id),
+        hospitalId: booking.hospitalId,
+        hospitalName: found?.hospital.name || booking.hospitalName || "",
+        doctorId: booking.doctorId,
+        doctorName: doctor?.name || booking.doctorName || "Doctor",
+        specialization: doctor?.specialization || "",
+        date: booking.date,
+        time: booking.time,
+      },
     };
   } catch {
-    return null;
+    return notBooked;
   }
 }
 
@@ -75,7 +97,7 @@ export function attachConsult(io) {
       });
     });
 
-    socket.on("room:join", async ({ email = "", joiningCode, role, clientId, hospitalId, doctorId } = {}) => {
+    socket.on("room:join", async ({ email = "", joiningCode, role, clientId, bookingId, token } = {}) => {
       const code = String(joiningCode || "").trim().toLowerCase();
       if (!CODE_PATTERN.test(code)) {
         return socket.emit("room:join:error", "That consultation code isn't valid.");
@@ -93,15 +115,9 @@ export function attachConsult(io) {
             "no-room"
           );
         }
-        // A consultation is always with a specific doctor at a specific hospital.
-        const consult = await findConsult(hospitalId, doctorId);
-        if (!consult) {
-          return socket.emit(
-            "room:join:error",
-            "Choose a hospital and a doctor before starting a video consultation.",
-            "no-doctor"
-          );
-        }
+        // A video consultation is opened from the patient's paid online booking.
+        const { consult, error, code: errorCode } = await findConsult(bookingId, token);
+        if (!consult) return socket.emit("room:join:error", error, errorCode);
         if (!socket.connected) return;
         // Another request may have opened the room while the lookup ran.
         room = rooms.get(code);

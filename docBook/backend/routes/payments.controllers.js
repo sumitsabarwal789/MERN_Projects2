@@ -5,9 +5,16 @@ import crypto from "crypto"
 import jwt from "jsonwebtoken"
 import z from "zod"
 import { Booking, Patient, User } from "../db.js"
+import { MODES, quoteFee } from "../models/doctorsDirectory.js"
 dotenv.config()
 
 const router = express.Router()
+
+const orderRequest = z.object({
+    hospitalId: z.string().max(64),
+    doctorId: z.union([z.string(), z.number()]).transform(String),
+    mode: z.enum(MODES),
+})
 
 const bookingDetails = z.object({
     hospitalId: z.string().max(64).optional(),
@@ -38,8 +45,10 @@ async function saveBooking(req, orderId, paymentId) {
     const details = bookingDetails.safeParse(req.body.booking ?? {})
     if (!details.success) return null
 
-    // The fee comes from Razorpay's copy of the order, not from the browser.
+    // The fee, doctor and mode come from Razorpay's copy of the order (set by /order
+    // below), not from the browser.
     let fee
+    let trusted = {}
     try {
         const razorpay = new Razorpay({
             key_id: process.env.RAZORPAY_API_KEY,
@@ -47,6 +56,10 @@ async function saveBooking(req, orderId, paymentId) {
         })
         const order = await razorpay.orders.fetch(orderId)
         fee = order.amount / 100
+        const notes = order.notes || {}
+        if (MODES.includes(notes.mode)) {
+            trusted = { mode: notes.mode, hospitalId: notes.hospitalId, doctorId: notes.doctorId }
+        }
     } catch (err) {
         console.error("Couldn't fetch Razorpay order for booking:", err?.error?.description || err)
     }
@@ -58,7 +71,7 @@ async function saveBooking(req, orderId, paymentId) {
     // Upsert on paymentId so a retried validation can't create a duplicate.
     return Booking.findOneAndUpdate(
         { paymentId },
-        { $setOnInsert: { user: user._id, ...details.data, patient, fee, orderId, paymentId } },
+        { $setOnInsert: { user: user._id, ...details.data, ...trusted, patient, fee, orderId, paymentId } },
         { upsert: true, new: true }
     )
 }
@@ -71,22 +84,29 @@ router.post("/order", async (req, res) => {
             key_secret: process.env.RAZORPAY_SECRET,
         });
 
-        // The client sends the fee in rupees; Razorpay expects paise.
-        const rupees = Number(req.body.amount);
-        if (!Number.isFinite(rupees) || rupees <= 0 || rupees > 100000) {
-            return res.status(400).json({ error: "Invalid amount" });
+        // The client says which doctor and which kind of consultation; the price is
+        // looked up here (hospital visit or video), never taken from the browser.
+        const parsed = orderRequest.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: "Choose a doctor and a consultation type." });
+        }
+        const { hospitalId, doctorId, mode } = parsed.data;
+        const quote = await quoteFee(hospitalId, doctorId, mode);
+        if (!quote) {
+            return res.status(400).json({ error: "That doctor isn't available for this consultation type." });
         }
         const order = await razorpay.orders.create({
-            amount: Math.round(rupees * 100),
+            amount: Math.round(quote.fee * 100), // Razorpay expects paise
             currency: "INR",
-            receipt: String(req.body.receipt || `rcpt_${Date.now()}`).slice(0, 40),
+            receipt: `rcpt_${Date.now()}`,
+            notes: { hospitalId, doctorId, mode },
         });
 
         if (!order) {
             return res.status(500).send("Error");
         }
 
-        res.json(order);
+        res.json({ ...order, fee: quote.fee, mode });
     } catch (err) {
         console.log(err);
         res.status(500).send("Error");

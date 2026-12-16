@@ -1,4 +1,4 @@
-import { useEffect, useContext } from "react";
+import { useEffect, useContext, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -10,7 +10,8 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Divider } from "@astryxdesign/core/Divider";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
-import { Building2, CalendarDays, Clock, Lock, ShieldCheck, Stethoscope, X } from "lucide-react";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Building2, CalendarDays, Clock, Lock, ShieldCheck, Stethoscope, Video, X } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 import { useHospitalDoctorStore } from "../store";
 import { PageBackdrop } from "../layout/Page";
@@ -20,10 +21,19 @@ export default function Checkout() {
   const { url } = useContext(UserContext);
   const location = useLocation();
   const navigate = useNavigate();
-  const { doctorName, hospitalName, passDate, selectedTime, doctorId } = useHospitalDoctorStore();
-  const amount = location.state?.amount || 500;
+  const store = useHospitalDoctorStore();
+  const booking = location.state || {};
+  const doctorId = booking.doctorId ?? store.doctorId;
+  const doctorName = booking.doctorName || store.doctorName;
+  const hospitalId = booking.hospitalId || sessionStorage.getItem("hospital_id");
+  const hospitalName = booking.hospitalName || store.hospitalName;
+  const mode = booking.mode === "online" ? "online" : "offline";
+  const { passDate, selectedTime } = store;
+  // Shown before paying; the server works out the real price when it creates the order.
+  const [amount, setAmount] = useState(booking.fee ?? null);
+  const [error, setError] = useState("");
+  const [isPaying, setIsPaying] = useState(false);
   const currency = "INR";
-  const receiptId = "qwsaq1";
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -36,32 +46,39 @@ export default function Checkout() {
   const paymentHandler = async (e) => {
     e.preventDefault();
 
-    if (!amount) {
-      alert("Amount is required");
+    if (!hospitalId || doctorId == null) {
+      setError("Choose a doctor first.");
       return;
     }
+    setError("");
+    setIsPaying(true);
 
     try {
       const response = await fetch(`${url}/api/order`, {
         method: "POST",
-        body: JSON.stringify({ amount, currency, receipt: receiptId }),
+        body: JSON.stringify({ hospitalId, doctorId, mode }),
         headers: { "Content-Type": "application/json" },
       });
 
       const order = await response.json();
-      console.log(order);
+      if (!response.ok || !order.id) {
+        setError(order.error || "Couldn't start the payment. Please try again.");
+        setIsPaying(false);
+        return;
+      }
+      setAmount(order.fee);
 
       const options = {
         key: "rzp_test_8kA5TtTfWJMWL0",
-        amount: amount * 100,
+        amount: order.amount,
         currency,
         name: "DocBook Corp",
-        description: "Test Transaction",
+        description: mode === "online" ? "Video consultation" : "Hospital visit",
         order_id: order.id,
 
         handler: async function (response) {
           navigate("/thanks", {
-            state: { paymentId: response.razorpay_payment_id },
+            state: { paymentId: response.razorpay_payment_id, mode },
           });
           // Signed-in users get the booking saved to their account (see My bookings).
           const userToken = localStorage.getItem("jwtToken");
@@ -70,7 +87,7 @@ export default function Checkout() {
             body: JSON.stringify({
               ...response,
               booking: {
-                hospitalId: sessionStorage.getItem("hospital_id") || undefined,
+                hospitalId: hospitalId || undefined,
                 hospitalName: hospitalName || undefined,
                 doctorId: doctorId ?? undefined,
                 doctorName: doctorName || undefined,
@@ -85,8 +102,7 @@ export default function Checkout() {
             },
           });
 
-          const jsonRes = await validateRes.json();
-          console.log(jsonRes);
+          await validateRes.json().catch(() => null);
         },
         prefill: {
           name: "Web Dev Matrix",
@@ -97,13 +113,16 @@ export default function Checkout() {
         theme: { color: "#10b981" },
       };
 
-      const rzp1 = new window.Razorpay(options);
+      const rzp1 = new window.Razorpay({ ...options, modal: { ondismiss: () => setIsPaying(false) } });
       rzp1.on("payment.failed", (response) => {
-        alert(`Payment failed! ${response.error.description}`);
+        setError(`Payment failed: ${response.error.description}`);
+        setIsPaying(false);
       });
       rzp1.open();
-    } catch (error) {
-      console.error("Payment request failed", error);
+    } catch (err) {
+      console.error("Payment request failed", err);
+      setError("Couldn't reach the payment service. Check your connection and try again.");
+      setIsPaying(false);
     }
   };
 
@@ -137,6 +156,9 @@ export default function Checkout() {
                     {doctorName}
                   </MetadataListItem>
                 )}
+                <MetadataListItem label="Type" icon={<Icon icon={mode === "online" ? Video : Building2} />}>
+                  {mode === "online" ? "Video consultation" : "Visit at the hospital"}
+                </MetadataListItem>
                 {hospitalName && (
                   <MetadataListItem label="Hospital" icon={<Icon icon={Building2} />}>
                     {hospitalName}
@@ -156,15 +178,23 @@ export default function Checkout() {
 
               <Divider />
               <HStack justify="between" align="center">
-                <Text color="secondary">Consultation fee</Text>
+                <Text color="secondary">{mode === "online" ? "Online consultation fee" : "Hospital consultation fee"}</Text>
                 <Text size="3xl" weight="bold" hasTabularNumbers>
-                  ₹ {Number(amount).toLocaleString("en-IN")}
+                  {amount != null ? `₹ ${Number(amount).toLocaleString("en-IN")}` : "—"}
                 </Text>
               </HStack>
+
+              {mode === "online" && (
+                <Text type="supporting" color="secondary">
+                  After paying, start the video call from My bookings at your time slot.
+                </Text>
+              )}
+              {error && <Banner status="error" title={error} />}
 
               <VStack gap={2}>
                 <Button
                   label="Proceed to payment"
+                  isLoading={isPaying}
                   variant="primary"
                   size="lg"
                   width="100%"
