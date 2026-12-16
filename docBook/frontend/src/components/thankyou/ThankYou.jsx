@@ -22,6 +22,7 @@ import Reveal from "../motion/Reveal";
 import emailjs from "@emailjs/browser";
 import { UserContext } from "../../context/contexts";
 import { useHospitalDoctorStore } from "../store";
+import ConsultRedirect from "./ConsultRedirect";
 
 const PATIENT_FIELDS = {
   email: "patient_email",
@@ -89,6 +90,7 @@ const ThankYou = () => {
 
   const locationPaymentId = location.state?.paymentId;
   const isOnline = location.state?.mode === "online";
+  const consult = location.state?.consult?.bookingId ? location.state.consult : null;
   const paymentId =
     locationPaymentId || sessionStorage.getItem("payment_id") || "";
 
@@ -243,10 +245,12 @@ const ThankYou = () => {
     };
   }, [isDataMissing, populateMissingData]);
 
-  const shownDoctor = doctorName || sessionStorage.getItem("doctor_name");
-  const shownHospital = hospitalName || sessionStorage.getItem("hospital_name");
-  const shownDate = passDate || sessionStorage.getItem("pass_date");
-  const shownTime = selectedTime || sessionStorage.getItem("selected_time");
+  // What was just paid for comes first; the store and session copies are fallbacks.
+  const paid = location.state?.booking || location.state?.consult || {};
+  const shownDoctor = paid.doctorName || doctorName || sessionStorage.getItem("doctor_name");
+  const shownHospital = paid.hospitalName || hospitalName || sessionStorage.getItem("hospital_name");
+  const shownDate = paid.date || passDate || sessionStorage.getItem("pass_date");
+  const shownTime = paid.time || selectedTime || sessionStorage.getItem("selected_time");
 
   const navigateToPatientDetails = () => {
     navigate("/search");
@@ -335,6 +339,8 @@ const ThankYou = () => {
                   </Text>
                 </VStack>
 
+                {consult && <ConsultRedirect consult={consult} />}
+
                 {isDataMissing ? (
                   <VStack gap={3}>
                     <Banner
@@ -385,7 +391,7 @@ const ThankYou = () => {
                       <Banner status="success" title="A confirmation email is on its way." />
                     )}
 
-                    {isOnline && (
+                    {isOnline && !consult && (
                       <Banner
                         status="info"
                         icon={<Icon icon={Video} />}
@@ -395,7 +401,7 @@ const ThankYou = () => {
                     )}
 
                     <HStack gap={2} justify="center" wrap="wrap">
-                      {isOnline ? (
+                      {isOnline && !consult ? (
                         <Button label="Go to My bookings" variant="primary" icon={<Icon icon={CalendarCheck} />} href="/bookings" />
                       ) : (
                         <Button label="Back to home" variant="primary" icon={<Icon icon={ArrowLeft} />} onClick={() => navigate("/")} />

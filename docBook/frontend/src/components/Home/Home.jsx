@@ -1,5 +1,4 @@
-import { lazy, Suspense, useContext, useEffect, useState } from "react";
-import axios from "axios";
+import { lazy, Suspense, useContext } from "react";
 import { motion } from "motion/react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -10,35 +9,18 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Token } from "@astryxdesign/core/Token";
-import { ArrowRight, CalendarCheck, CreditCard, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
+import { ArrowRight, Building2, CalendarCheck, CreditCard, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 import Reveal from "../motion/Reveal";
-import TiltCard from "../motion/TiltCard";
+import { useDirectoryStats } from "../../lib/useDirectoryStats";
 
 const HeroScene = lazy(() => import("../three/HeroScene"));
 
-const FEATURES = [
-  {
-    title: "Hospitals of every kind",
-    body: "Multi-specialty, private and specialist centres for cardiology, oncology and more. Compare and pick the care that fits you.",
-    image: "/image2.jpg",
-    href: "/search",
-    cta: "Browse hospitals",
-  },
-  {
-    title: "Doctors all over India",
-    body: "Qualified doctors in big cities and smaller towns alike. See timings and fees, then book a slot in a few clicks.",
-    image: "/image1.png",
-    href: "/search",
-    cta: "Find a doctor",
-  },
-  {
-    title: "Consult from home",
-    body: "A private one-on-one video call with a doctor. No travel, no waiting room, just a code to share.",
-    image: "/image3.jpg",
-    href: "/confirm",
-    cta: "Start a consult",
-  },
+// Small reassurance points under the feature tiles.
+const PROMISES = [
+  { icon: Video, title: "Private video calls", body: "Peer to peer, straight between you and your doctor." },
+  { icon: ShieldCheck, title: "Secure payments", body: "Processed by Razorpay. Fees are shown before you pay." },
+  { icon: CalendarCheck, title: "Everything in one place", body: "Bookings, receipts and video consults in My bookings." },
 ];
 
 const STEPS = [
@@ -49,24 +31,6 @@ const STEPS = [
 ];
 
 // Real directory numbers from the API; the strip hides itself if they can't be loaded.
-function useDirectoryStats(url) {
-  const [states, setStates] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    axios
-      .get(`${url}/api/hospitals/states`)
-      .then((r) => alive && setStates(Array.isArray(r.data) ? r.data : null))
-      .catch(() => alive && setStates(null));
-    return () => {
-      alive = false;
-    };
-  }, [url]);
-  if (!states?.length) return null;
-  return {
-    hospitals: states.reduce((n, s) => n + (s.count || 0), 0),
-    regions: states.length,
-  };
-}
 
 function HeroVisual() {
   return (
@@ -183,7 +147,36 @@ function SectionTitle({ eyebrow, title, description }) {
   );
 }
 
-function Features() {
+// A framed illustration that sits on its own soft panel, so the light artwork looks
+// at home in both colour modes.
+function Art({ src, className = "" }) {
+  return (
+    <VStack className={`overflow-hidden rounded-lg border border-border bg-accent-muted ${className}`}>
+      <img
+        src={src}
+        alt=""
+        loading="lazy"
+        className="size-full object-cover transition duration-500 group-hover:scale-105"
+      />
+    </VStack>
+  );
+}
+
+function TileLabel({ icon, children }) {
+  return (
+    <HStack gap={2} align="center">
+      <HStack justify="center" align="center" className="size-8 rounded-full bg-accent-muted">
+        <Icon icon={icon} size="sm" color="accent" />
+      </HStack>
+      <Text type="label" color="accent" weight="semibold" className="uppercase tracking-widest">
+        {children}
+      </Text>
+    </HStack>
+  );
+}
+
+function Features({ stats }) {
+  const hospitals = stats ? stats.hospitals.toLocaleString("en-IN") : null;
   return (
     <VStack gap={10}>
       <SectionTitle
@@ -191,28 +184,103 @@ function Features() {
         title="Everything you need to get seen"
         description="One place to find care, book it and show up prepared."
       />
-      <Grid columns={{ minWidth: 280 }} gap={6}>
-        {FEATURES.map((f, i) => (
-          <Reveal key={f.title} delay={i * 0.08} className="h-full">
-            <TiltCard>
-              <Card padding={0} height="100%" className="overflow-hidden transition-shadow hover:ring-accent-soft">
-                <VStack height="100%">
-                  <img src={f.image} alt="" loading="lazy" className="aspect-16/10 w-full object-cover" />
-                  <VStack gap={2} padding={5} height="100%">
-                    <Heading level={3}>{f.title}</Heading>
-                    <Text color="secondary" textWrap="pretty">
-                      {f.body}
+
+      <HStack gap={5} align="stretch" className="flex-col lg:flex-row">
+        {/* Large tile: the directory */}
+        <Reveal className="lg:w-1/2">
+          <Card padding={8} height="100%" className="group surface-glass relative overflow-hidden transition duration-300 hover:ring-accent-soft">
+            <VStack aria-hidden className="glow-accent pointer-events-none absolute -right-24 -top-24 size-72 opacity-60" />
+            <VStack gap={6} height="100%" className="relative">
+              <TileLabel icon={Building2}>Hospitals of every kind</TileLabel>
+              <VStack gap={3}>
+                <Heading level={3} type="display-3" textWrap="balance">
+                  {hospitals ? (
+                    <>
+                      <span className="text-accent">{hospitals}</span> hospitals, one search
+                    </>
+                  ) : (
+                    "Every kind of hospital, one search"
+                  )}
+                </Heading>
+                <Text color="secondary" textWrap="pretty">
+                  Multi-specialty, private and specialist centres
+                  {stats ? ` across ${stats.regions} states and UTs` : " across India"}. Search by name, pincode,
+                  specialty, or what&apos;s near you.
+                </Text>
+              </VStack>
+              <Art src="/image2.jpg" className="aspect-16/9 w-full" />
+              <HStack className="mt-auto">
+                <Button label="Browse hospitals" variant="primary" href="/search" endContent={<Icon icon={ArrowRight} />} />
+              </HStack>
+            </VStack>
+          </Card>
+        </Reveal>
+
+        {/* Two stacked tiles */}
+        <VStack gap={5} className="lg:w-1/2">
+          {[
+            {
+              icon: Stethoscope,
+              label: "Doctors near you",
+              title: "Know the fee before you book",
+              body: "Every doctor shows a hospital-visit fee and a video-consult fee, with timings, so you can pick what suits you.",
+              image: "/image1.png",
+              cta: "Find a doctor",
+              href: "/search",
+            },
+            {
+              icon: Video,
+              label: "Consult from home",
+              title: "See a doctor without the waiting room",
+              body: "Book a video consult and you're taken straight into a private room once you've paid.",
+              image: "/image3.jpg",
+              cta: "Book a video consult",
+              href: "/search",
+            },
+          ].map((t, i) => (
+            <Reveal key={t.title} delay={0.08 * (i + 1)} className="flex-1">
+              <Card padding={6} height="100%" className="group transition duration-300 hover:ring-accent-soft">
+                <HStack gap={6} align="center" height="100%" className="flex-col-reverse sm:flex-row">
+                  <VStack gap={3} className="flex-1">
+                    <TileLabel icon={t.icon}>{t.label}</TileLabel>
+                    <Heading level={3} textWrap="balance">
+                      {t.title}
+                    </Heading>
+                    <Text type="supporting" color="secondary" textWrap="pretty">
+                      {t.body}
                     </Text>
-                    <HStack className="mt-auto pt-3">
-                      <Button label={f.cta} variant="ghost" href={f.href} endContent={<Icon icon={ArrowRight} />} />
+                    <HStack className="pt-1">
+                      <Button label={t.cta} variant="ghost" size="sm" href={t.href} endContent={<Icon icon={ArrowRight} />} />
                     </HStack>
                   </VStack>
-                </VStack>
+                  <Art src={t.image} className="aspect-video w-full shrink-0 sm:aspect-4/3 sm:w-2/5" />
+                </HStack>
               </Card>
-            </TiltCard>
-          </Reveal>
-        ))}
-      </Grid>
+            </Reveal>
+          ))}
+        </VStack>
+      </HStack>
+
+      {/* Promises strip */}
+      <Reveal delay={0.2}>
+        <Card padding={6} className="surface-glass">
+          <Grid columns={{ minWidth: 280 }} gap={6}>
+            {PROMISES.map((p) => (
+              <HStack key={p.title} gap={3} align="start">
+                <HStack justify="center" align="center" className="size-10 shrink-0 rounded-md bg-accent-muted">
+                  <Icon icon={p.icon} color="accent" />
+                </HStack>
+                <VStack gap={0.5}>
+                  <Text weight="semibold">{p.title}</Text>
+                  <Text type="supporting" color="secondary" textWrap="pretty">
+                    {p.body}
+                  </Text>
+                </VStack>
+              </HStack>
+            ))}
+          </Grid>
+        </Card>
+      </Reveal>
     </VStack>
   );
 }
@@ -296,7 +364,7 @@ export default function Home() {
       <VStack className="mx-auto w-full max-w-6xl gap-24 px-5 pb-10 pt-10 sm:px-8 lg:pt-16">
         <Hero />
         {stats && <Stats stats={stats} />}
-        <Features />
+        <Features stats={stats} />
         <HowItWorks />
         <ConsultBand />
       </VStack>
