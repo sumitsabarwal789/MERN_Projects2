@@ -1,11 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { useHospitalDoctorStore } from "../store";
+import { localISODate } from "../../lib/dates";
 
 const NextThreeDaysPicker = ({ onDateSelect }) => {
-  const { setPassDate } = useHospitalDoctorStore();
+  const { passDate, setPassDate } = useHospitalDoctorStore();
 
   const nextThreeDays = useMemo(
     () =>
@@ -15,18 +16,22 @@ const NextThreeDaysPicker = ({ onDateSelect }) => {
         return {
           label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : date.toLocaleDateString("en-IN", { weekday: "short" }),
           sub: date.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
-          value: date.toISOString().split("T")[0],
+          value: localISODate(date),
         };
       }),
     []
   );
 
-  // Default to the first of the three days.
-  const [selectedDate, setSelectedDate] = useState(nextThreeDays[0].value);
+  // The stored date if it's still one of the three days, otherwise the first day.
+  const selectedDate = nextThreeDays.some((d) => d.value === passDate) ? passDate : nextThreeDays[0].value;
+
+  // Save the default too, so a booking made without touching the picker still has a date.
+  useEffect(() => {
+    if (passDate !== selectedDate) setPassDate(selectedDate);
+  }, [passDate, selectedDate, setPassDate]);
 
   const handleDateSelect = (date) => {
     if (!date) return; // keep one day selected
-    setSelectedDate(date);
     setPassDate(date);
     onDateSelect?.(date);
   };

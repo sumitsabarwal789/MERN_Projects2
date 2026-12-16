@@ -10,7 +10,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Text } from "@astryxdesign/core/Text";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
-import { LogOut, Moon, Search, Settings, Sun } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, LogOut, Moon, Search, Sun } from "lucide-react";
 import { UserContext, useColorMode } from "../../context/contexts";
 import Footer from "./Footer";
 
@@ -75,7 +75,8 @@ function AccountMenu() {
       }
       items={[
         { label: "Find a hospital", icon: Search, onClick: () => navigate("/search") },
-        { label: "Account settings", icon: Settings, onClick: () => navigate("/settings") },
+        { label: "Dashboard", icon: LayoutDashboard, onClick: () => navigate("/settings") },
+        { label: "My bookings", icon: CalendarCheck, onClick: () => navigate("/bookings") },
         { type: "divider" },
         {
           label: isLoggingOut ? "Signing out…" : "Sign out",

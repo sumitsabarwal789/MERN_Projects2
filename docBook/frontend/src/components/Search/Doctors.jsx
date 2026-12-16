@@ -154,7 +154,7 @@ export default function Doctors() {
             icon={<Icon icon={Building2} />}
             title="Choose a hospital first"
             description='Find a hospital, then pick "View doctors" to see who you can book.'
-            primaryAction={<Button label="Find a hospital" variant="primary" href="/search" />}
+            actions={<Button label="Find a hospital" variant="primary" href="/search" />}
           />
         </Card>
       </PageContainer>
@@ -196,7 +196,7 @@ export default function Doctors() {
                 icon={<Icon icon={Stethoscope} />}
                 title="No doctors listed yet"
                 description="This hospital hasn't added any doctors. Try another hospital nearby."
-                primaryAction={<Button label="Back to search" href="/search" />}
+                actions={<Button label="Back to search" href="/search" />}
               />
             </Card>
           )
