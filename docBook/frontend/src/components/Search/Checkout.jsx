@@ -63,10 +63,26 @@ export default function Checkout() {
           navigate("/thanks", {
             state: { paymentId: response.razorpay_payment_id },
           });
+          // Signed-in users get the booking saved to their account (see My bookings).
+          const userToken = localStorage.getItem("jwtToken");
           const validateRes = await fetch(`${url}/api/order/validate`, {
             method: "POST",
-            body: JSON.stringify(response),
-            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...response,
+              booking: {
+                hospitalId: sessionStorage.getItem("hospital_id") || undefined,
+                hospitalName: hospitalName || undefined,
+                doctorId: doctorId ?? undefined,
+                doctorName: doctorName || undefined,
+                date: passDate || undefined,
+                time: selectedTime[doctorId] || undefined,
+              },
+              patientToken: sessionStorage.getItem("jwtToken") || undefined,
+            }),
+            headers: {
+              "Content-Type": "application/json",
+              ...(userToken && { Authorization: `Bearer ${userToken}` }),
+            },
           });
 
           const jsonRes = await validateRes.json();

@@ -15,6 +15,7 @@ import Confirm from "../screens/Confirm";
 import Room from "../screens/Room";
 import Settings from "../components/NavControl/Settings";
 import Update from "../components/NavControl/Update";
+import Bookings from "../components/Bookings/Bookings";
 
 function AuthLayout() {
   return (
@@ -42,6 +43,7 @@ function AuthLayout() {
       {/* settings route */}
       <Route path="/settings" element={<Settings />}></Route>
       <Route path="/settings/update" element={<Update />}></Route>
+      <Route path="/bookings" element={<Bookings />} />
     </Routes>
   );
 }

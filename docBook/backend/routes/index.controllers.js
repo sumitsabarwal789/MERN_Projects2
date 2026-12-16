@@ -3,6 +3,7 @@ import userRouter from "../routes/user.controllers.js";
 import hospitalsRouter from "./hospital.controllers.js";
 import patientrouter from "./patient.controllers.js";
 import paymentsRouter from "./payments.controllers.js"
+import bookingsRouter from "./bookings.controllers.js";
 
 const router = express.Router();
 
@@ -13,5 +14,7 @@ router.use("/", hospitalsRouter);
 router.use("/", patientrouter);
 
 router.use("/", paymentsRouter);
+
+router.use("/", bookingsRouter);
 
 export default router;
