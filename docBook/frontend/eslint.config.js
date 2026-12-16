@@ -37,4 +37,9 @@ export default [
       ],
     },
   },
+  {
+    // React Three Fiber elements take three.js props (roughness, castShadow, args…), not DOM attributes.
+    files: ['src/components/three/**/*.{js,jsx}'],
+    rules: { 'react/no-unknown-property': 'off' },
+  },
 ]

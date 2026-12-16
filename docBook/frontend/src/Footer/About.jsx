@@ -1,14 +1,12 @@
-import { NavLink } from "react-router";
+import { DocPage } from "../components/layout/Page";
 
 const AboutDocBook = () => {
   return (
-    <section className="bg-gray-900 text-white p-6 mt-14">
-      <div className="max-w-4xl mx-auto bg-gray-800 p-6 rounded-lg shadow-lg">
-        <h1 className="text-3xl font-bold text-center mb-6  bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
-          About DocBook
-        </h1>
-
-        <h2 className="text-xl font-semibold mt-6">Who We Are</h2>
+    <DocPage
+      eyebrow="Company"
+      title="About DocBook"
+    >
+        <h2>Who We Are</h2>
         <p>
           DocBook is a cutting-edge online platform that revolutionizes
           healthcare access by enabling users to book doctor appointments and
@@ -17,7 +15,7 @@ const AboutDocBook = () => {
           medical consultations more accessible, efficient, and seamless.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">Our Mission</h2>
+        <h2>Our Mission</h2>
         <p>
           At DocBook, we believe that quality healthcare should be available to
           everyone, regardless of location. Our mission is to empower
@@ -26,8 +24,8 @@ const AboutDocBook = () => {
           improved health outcomes.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">What We Offer</h2>
-        <ul className="list-disc list-inside">
+        <h2>What We Offer</h2>
+        <ul>
           <li>
             <strong>Online Doctor Appointments</strong> – Book appointments with
             qualified doctors at your convenience.
@@ -50,8 +48,8 @@ const AboutDocBook = () => {
           </li>
         </ul>
 
-        <h2 className="text-xl font-semibold mt-6">Why Choose DocBook?</h2>
-        <ul className="list-disc list-inside">
+        <h2>Why Choose DocBook?</h2>
+        <ul>
           <li>
             <strong>Convenience</strong> – No more waiting in long queues;
             schedule appointments instantly.
@@ -69,7 +67,7 @@ const AboutDocBook = () => {
           </li>
         </ul>
 
-        <h2 className="text-xl font-semibold mt-6">
+        <h2>
           Join Us in Transforming Healthcare
         </h2>
         <p>
@@ -79,25 +77,16 @@ const AboutDocBook = () => {
           professionals.
         </p>
 
-        <h2 className="text-xl font-semibold mt-6">Get Started Today!</h2>
+        <h2>Get Started Today!</h2>
         <p>
           Visit our platform, book an appointment, and take control of your
           health with DocBook.
         </p>
 
-        <p className="mt-6">
+        <p>
           <strong>For any inquiries, contact us at:</strong> support@docbook.com
         </p>
-        <div className="mt-8">
-          <NavLink
-            to={"/"}
-            className="text-white bg-green-600 font-bold px-4 py-2 rounded-lg"
-          >
-            Go Back
-          </NavLink>
-        </div>
-      </div>
-    </section>
+    </DocPage>
   );
 };
 

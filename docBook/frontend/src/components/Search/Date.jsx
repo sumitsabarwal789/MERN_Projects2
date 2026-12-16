@@ -1,55 +1,47 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Text } from "@astryxdesign/core/Text";
+import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { useHospitalDoctorStore } from "../store";
 
 const NextThreeDaysPicker = ({ onDateSelect }) => {
   const { setPassDate } = useHospitalDoctorStore();
 
-  const nextThreeDays = useMemo(() => {
-    return Array.from({ length: 3 }, (_, i) => {
-      const date = new Date();
-      date.setDate(date.getDate() + i);
-      return {
-        label: date.toLocaleDateString("en-US", {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-        }),
-        value: date.toISOString().split("T")[0],
-      };
-    });
-  }, []);
+  const nextThreeDays = useMemo(
+    () =>
+      Array.from({ length: 3 }, (_, i) => {
+        const date = new Date();
+        date.setDate(date.getDate() + i);
+        return {
+          label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : date.toLocaleDateString("en-IN", { weekday: "short" }),
+          sub: date.toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
+          value: date.toISOString().split("T")[0],
+        };
+      }),
+    []
+  );
 
   // Default to the first of the three days.
   const [selectedDate, setSelectedDate] = useState(nextThreeDays[0].value);
 
   const handleDateSelect = (date) => {
+    if (!date) return; // keep one day selected
     setSelectedDate(date);
     setPassDate(date);
-    if (onDateSelect) {
-      onDateSelect(date);
-    }
+    onDateSelect?.(date);
   };
 
   return (
-    <div className="p-4 bg-gray-800 rounded-lg shadow-md w-full border border-gray-400 overflow-hidden">
-      <h3 className="text-sm font-semibold mb-2">Pick a Date</h3>
-      <div className="grid grid-cols-2 gap-2 lg:gap-0 lg:flex lg:space-x-4 bg-gray-900 text-white text-xs">
-        {nextThreeDays.map(({ label, value }) => (
-          <button
-            key={value}
-            className={`p-2 rounded-lg text-center border transition duration-200 ${
-              selectedDate === value
-                ? "bg-green-600 text-white border-green-400 shadow-md hover:scale-110"
-                : "bg-gray-800 hover:bg-green-700 border-gray-500 hover:scale-110"
-            }`}
-            onClick={() => handleDateSelect(value)}
-            aria-pressed={selectedDate === value}
-          >
-            {label}
-          </button>
+    <VStack gap={2}>
+      <Text type="label" color="secondary">
+        Pick a date
+      </Text>
+      <ToggleButtonGroup label="Pick a date" type="single" value={selectedDate} onChange={handleDateSelect} size="sm">
+        {nextThreeDays.map(({ label, sub, value }) => (
+          <ToggleButton key={value} value={value} label={`${label} · ${sub}`} />
         ))}
-      </div>
-    </div>
+      </ToggleButtonGroup>
+    </VStack>
   );
 };
 

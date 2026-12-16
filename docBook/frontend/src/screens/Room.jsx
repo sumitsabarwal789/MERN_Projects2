@@ -392,7 +392,7 @@ export default function Room() {
   const rejoin = () => setSessionId(Date.now());
 
   // ---- Screens ----------------------------------------------------------------
-  const shell = "min-h-screen bg-gray-950 text-white pt-24 pb-10 px-4 sm:px-6 lg:px-10";
+  const shell = "min-h-screen text-primary pt-8 pb-10 px-4 sm:px-6 lg:px-10";
 
   if (!sessionId || phase === "error") {
     const ended = !sessionId;

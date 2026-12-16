@@ -1,7 +1,16 @@
 import { useContext, useState } from "react";
 import axios from "axios";
 import { UserContext } from "../../context/contexts";
-import { FiAlertCircle } from "react-icons/fi";
+import { VStack } from "@astryxdesign/core/VStack";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Button } from "@astryxdesign/core/Button";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Divider } from "@astryxdesign/core/Divider";
+import { PageBackdrop, PageContainer, PageHeader } from "../layout/Page";
+import Reveal from "../motion/Reveal";
 
 const Update = () => {
   const { url, firstName, lastName } = useContext(UserContext);
@@ -29,9 +38,7 @@ const Update = () => {
     }
   }
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const setField = (name) => (value) => setFormData((d) => ({ ...d, [name]: value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -88,103 +95,52 @@ const Update = () => {
   };
 
   return (
-    <>
-      <section className="bg-gray-900 h-full flex space-x-10 justify-center lg:justify-between">
-        <div className="min-w-[690px] hidden lg:block">
-          <img src="/image1.png" className="h-full" alt="DocBook" />
-        </div>
-
-        <div className="max-w-7xl pb-16 pt-20 rounded-xl shadow-md pr-10 lg:pr-32 lg:mx-auto">
-          <h1 className="text-4xl font-bold text-center my-6 bg-clip-text text-transparent bg-gradient-to-b from-neutral-50 to-neutral-400">
-            Update User Details
-          </h1>
-
-          {message && <p className="text-green-600 mb-4">{message}</p>}
-          {error && <p className="text-red-600 mb-4">{error}</p>}
-
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-4 border-[6px] rounded-xl p-8 border-green-600 text-base"
-          >
-            <h3 className="text-neutral-400 flex">
-              <span className="flex font-bold">
-                Note{" "}
-                <FiAlertCircle className="h-4 w-4 text-neutral-400 mx-1 mt-[5px]" />
-              </span>
-              : You can update one detail or all user details together
-            </h3>
-            <div>
-              <label className="block text-sm text-gray-300 mb-1">
-                First Name
-              </label>
-              <input
-                type="text"
-                name="firstName"
-                value={formData.firstName}
-                onChange={handleChange}
-                placeholder="First Name"
-                className="w-full p-2 border rounded bg-gray-800 text-white border-gray-600 focus:border-green-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-300 mb-1">
-                Last Name
-              </label>
-              <input
-                type="text"
-                name="lastName"
-                value={formData.lastName}
-                onChange={handleChange}
-                placeholder="Last Name"
-                className="w-full p-2 border rounded bg-gray-800 text-white border-gray-600 focus:border-green-500 focus:outline-none"
-              />
-            </div>
-
-            <h3 className="text-lg font-medium pt-4 text-neutral-400">
-              Change Password
-            </h3>
-            <div>
-              <label className="block text-sm text-gray-300 mb-1">
-                Current Password
-              </label>
-              <input
-                type="password"
-                name="oldPassword"
-                value={formData.oldPassword}
-                onChange={handleChange}
-                placeholder="Current Password"
-                className="w-full p-2 border rounded bg-gray-800 text-white border-gray-600 focus:border-green-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm text-gray-300 mb-1">
-                New Password
-              </label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="New Password"
-                className="w-full p-2 border rounded bg-gray-800 text-white border-gray-600 focus:border-green-500 focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className={`w-full py-2 rounded transition mt-6 ${
-                loading
-                  ? "bg-slate-600 cursor-not-allowed"
-                  : "bg-green-600 hover:bg-green-700 hover:scale-105"
-              } text-white`}
-            >
-              {loading ? "Updating..." : "Update Profile"}
-            </button>
-          </form>
-        </div>
-      </section>
-    </>
+    <VStack className="relative isolate">
+      <PageBackdrop />
+      <PageContainer>
+        <PageHeader
+          eyebrow="Account"
+          title="Update your details"
+          description="Change one detail or all of them at once. Leave a field as it is to keep it."
+        />
+        <Reveal>
+          <Card padding={8} elevation="med" maxWidth={560} className="mx-auto w-full">
+            <form onSubmit={handleSubmit}>
+              <VStack gap={5}>
+                <VStack gap={3}>
+                  <Heading level={2}>Profile</Heading>
+                  <Grid columns={{ minWidth: 180, repeat: "fit" }} gap={4}>
+                    <TextInput label="First name" autoComplete="given-name" value={formData.firstName} onChange={setField("firstName")} />
+                    <TextInput label="Last name" autoComplete="family-name" value={formData.lastName} onChange={setField("lastName")} />
+                  </Grid>
+                </VStack>
+                <Divider />
+                <VStack gap={3}>
+                  <Heading level={2}>Change password</Heading>
+                  <TextInput
+                    label="Current password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={formData.oldPassword}
+                    onChange={setField("oldPassword")}
+                  />
+                  <TextInput
+                    label="New password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={formData.password}
+                    onChange={setField("password")}
+                  />
+                </VStack>
+                {message && <Banner status="success" title={message} />}
+                {error && <Banner status="error" title={error} />}
+                <Button label="Save changes" type="submit" variant="primary" size="lg" width="100%" isLoading={loading} />
+              </VStack>
+            </form>
+          </Card>
+        </Reveal>
+      </PageContainer>
+    </VStack>
   );
 };
 
