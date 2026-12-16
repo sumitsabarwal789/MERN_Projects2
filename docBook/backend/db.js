@@ -64,6 +64,7 @@ const bookingSchema = new mongoose.Schema(
     doctorName: String,
     date: String, // YYYY-MM-DD, the day the patient picked
     time: String, // the slot label, e.g. "9AM-12PM"
+    mode: { type: String, enum: ["offline", "online"], default: "offline" }, // at the hospital, or video
     fee: Number, // rupees, read from the Razorpay order
     orderId: String,
     paymentId: { type: String, required: true, unique: true },

@@ -1,5 +1,6 @@
 // The hospital and doctor a patient picked for a video consultation.
-// Shape: { hospitalId, hospitalName, doctorId, doctorName, specialization }
+// It always comes from a paid online booking.
+// Shape: { bookingId, hospitalId, hospitalName, doctorId, doctorName, specialization?, date, time }
 
 const SELECTION_KEY = "consult-selection";
 const roomKey = (code) => `consult-doctor:${code}`;
@@ -7,13 +8,13 @@ const roomKey = (code) => `consult-doctor:${code}`;
 const read = (key) => {
   try {
     const value = JSON.parse(sessionStorage.getItem(key));
-    return value?.hospitalId && value?.doctorId != null ? value : null;
+    return value?.bookingId ? value : null;
   } catch {
     return null;
   }
 };
 
-/** The doctor chosen on the doctors page, waiting for a room to be opened. */
+/** The booking picked in My bookings, waiting for a room to be opened. */
 export const loadSelection = () => read(SELECTION_KEY);
 export const saveSelection = (consult) => sessionStorage.setItem(SELECTION_KEY, JSON.stringify(consult));
 

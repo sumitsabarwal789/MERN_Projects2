@@ -175,7 +175,7 @@ export default function Room() {
     if (code) sessionStorage.setItem(roleKey(code), role);
   }, [code, role]);
 
-  const consultId = consult ? `${consult.hospitalId}|${consult.doctorId}` : "";
+  const consultId = consult?.bookingId || "";
   useEffect(() => {
     if (code && role === "patient" && consult) saveRoomConsult(code, consult);
     // consultId stands in for the object, which is re-read every render.
@@ -309,9 +309,14 @@ export default function Room() {
       <Card padding={10} maxWidth={520} className="surface-glass mx-auto w-full">
         <EmptyState
           icon={<Icon icon={Stethoscope} />}
-          title="Choose a doctor first"
-          description='Video consultations are with a specific doctor. Find a hospital, open "View doctors", then pick "Video consult" on the doctor you want.'
-          actions={<Button label="Find a hospital" variant="primary" icon={<Icon icon={Search} />} onClick={() => navigate("/search")} />}
+          title="Book a video consultation first"
+          description='Pick a doctor, choose "Video" and pay the online fee. Then start the call from My bookings.'
+          actions={
+            <HStack gap={3} justify="center" wrap="wrap">
+              <Button label="My bookings" onClick={() => navigate("/bookings")} />
+              <Button label="Find a doctor" variant="primary" icon={<Icon icon={Search} />} onClick={() => navigate("/search")} />
+            </HStack>
+          }
         />
       </Card>,
       "max-w-3xl"

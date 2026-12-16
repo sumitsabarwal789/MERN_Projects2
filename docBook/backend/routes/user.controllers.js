@@ -45,7 +45,7 @@ router.post("/signUp", async (req, res) => {
     const newUser = await User.create({ firstName, lastName, email, password });
 
     const token = jwt.sign(
-      { id: newUser._id, email: newUser.email },
+      { userId: newUser._id, email: newUser.email },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
     );

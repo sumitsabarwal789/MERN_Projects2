@@ -16,6 +16,7 @@ import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Divider } from "@astryxdesign/core/Divider";
 import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 import { ArrowRight, Building2, GraduationCap, Stethoscope, Video } from "lucide-react";
 import Accordion from "./Accordian";
 import NextThreeDaysPicker from "./Date";
@@ -23,9 +24,17 @@ import { useHospitalDoctorStore } from "../store";
 import { UserContext } from "../../context/contexts";
 import { PageBackdrop, PageContainer, PageHeader } from "../layout/Page";
 import Reveal from "../motion/Reveal";
-import { saveSelection } from "../../screens/consult/consultSelection";
 
-function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, setSelectedTime, onBook, onConsult }) {
+const MODE_COPY = {
+  offline: { label: "Hospital visit", icon: Building2, book: "Book hospital visit", hint: "See the doctor in person at the hospital." },
+  online: { label: "Video consult", icon: Video, book: "Book video consult", hint: "Consult from home over video. Start the call from My bookings." },
+};
+
+const feesOf = (doctor) => doctor.fees || { offline: doctor.fee, online: doctor.fee };
+
+function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, setSelectedTime, onBook }) {
+  const [mode, setMode] = useState("offline");
+  const fees = feesOf(doctor);
   const time = selectedTime[doctor.id];
   const canBook = !!time && isSubmitted;
 
@@ -45,12 +54,61 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
         </HStack>
 
         <HStack gap={2} wrap="wrap">
-          <Token label={`₹ ${doctor.fee}`} size="sm" />
           {doctor.qualification && <Token label={doctor.qualification} icon={<Icon icon={GraduationCap} />} size="sm" />}
           {doctor.sample && <Token label="Sample profile" size="sm" />}
         </HStack>
 
         <Divider />
+
+        <VStack gap={2}>
+          <Text type="label" color="secondary">
+            Consultation fees
+          </Text>
+          <HStack gap={2} align="stretch">
+            {["offline", "online"].map((m) => (
+              <VStack
+                key={m}
+                gap={0.5}
+                padding={3}
+                className={`flex-1 rounded-md border border-border transition-colors ${mode === m ? "bg-accent-muted" : ""}`}
+              >
+                <HStack gap={1.5} align="center">
+                  <Icon icon={MODE_COPY[m].icon} size="sm" color={mode === m ? "accent" : "secondary"} />
+                  <Text type="supporting" color="secondary">
+                    {MODE_COPY[m].label}
+                  </Text>
+                </HStack>
+                <Text size="xl" weight="bold" hasTabularNumbers>
+                  ₹{Number(fees[m]).toLocaleString("en-IN")}
+                </Text>
+                {m === "online" && fees.online < fees.offline && (
+                  <Text type="supporting" color="accent">
+                    Save ₹{(fees.offline - fees.online).toLocaleString("en-IN")}
+                  </Text>
+                )}
+              </VStack>
+            ))}
+          </HStack>
+        </VStack>
+
+        <VStack gap={2}>
+          <Text type="label" color="secondary">
+            Consultation type
+          </Text>
+          <SegmentedControl label={`Consultation type for ${doctor.name}`} value={mode} onChange={setMode} layout="fill">
+            {["offline", "online"].map((m) => (
+              <SegmentedControlItem
+                key={m}
+                value={m}
+                label={MODE_COPY[m].label}
+                icon={<Icon icon={MODE_COPY[m].icon} />}
+              />
+            ))}
+          </SegmentedControl>
+          <Text type="supporting" color="secondary">
+            {MODE_COPY[mode].hint}
+          </Text>
+        </VStack>
 
         <Accordion onFormSubmit={onFormSubmit} />
         <NextThreeDaysPicker />
@@ -77,26 +135,17 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
         <VStack gap={2} className="mt-auto pt-2">
           {email ? (
             <Button
-              label="Book appointment"
+              label={`${MODE_COPY[mode].book} · ₹${Number(fees[mode]).toLocaleString("en-IN")}`}
               variant="primary"
               width="100%"
               endContent={<Icon icon={ArrowRight} />}
               isDisabled={!canBook}
               disabledMessage={!isSubmitted ? "Save patient details first" : "Pick a time first"}
-              onClick={onBook}
+              onClick={() => onBook(mode, fees[mode])}
             />
           ) : (
             <Button label="Sign in to book" variant="primary" width="100%" href="/SignIn" />
           )}
-          <Button
-            label={`Video consult with ${doctor.name}`}
-            variant="ghost"
-            width="100%"
-            icon={<Icon icon={Video} />}
-            isDisabled={!email}
-            disabledMessage="Sign in to start a consultation"
-            onClick={onConsult}
-          />
         </VStack>
       </VStack>
     </Card>
@@ -212,22 +261,12 @@ export default function Doctors() {
                   onFormSubmit={setIsSubmitted}
                   selectedTime={selectedTime}
                   setSelectedTime={setSelectedTime}
-                  onBook={() => {
+                  onBook={(mode, fee) => {
                     setDoctorId(doctor.id);
                     setDoctorName(doctor.name);
-                    navigate("/payment", { state: { amount: doctor.fee } });
-                  }}
-                  onConsult={() => {
-                    if (!email) return;
-                    const consult = {
-                      hospitalId: String(hospitalId),
-                      hospitalName: hospitalName || "",
-                      doctorId: doctor.id,
-                      doctorName: doctor.name,
-                      specialization: doctor.specialization || "",
-                    };
-                    saveSelection(consult);
-                    navigate("/confirm", { state: { consult } });
+                    navigate("/payment", {
+                      state: { mode, fee, hospitalId: String(hospitalId), hospitalName, doctorId: doctor.id, doctorName: doctor.name },
+                    });
                   }}
                 />
               </Reveal>

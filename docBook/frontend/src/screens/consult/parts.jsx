@@ -74,6 +74,9 @@ export function DevicePickers({ media }) {
   );
 }
 
+const formatDay = (iso) =>
+  iso ? new Date(`${iso}T00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) : "";
+
 /** Who the consultation is with. */
 export function ConsultDoctor({ consult, action }) {
   return (
@@ -91,6 +94,11 @@ export function ConsultDoctor({ consult, action }) {
         <Text type="supporting" color="secondary" maxLines={2}>
           {consult.hospitalName}
         </Text>
+        {(consult.date || consult.time) && (
+          <Text type="supporting" color="secondary" maxLines={1}>
+            Booked for {[formatDay(consult.date), consult.time].filter(Boolean).join(" · ")}
+          </Text>
+        )}
       </VStack>
       {action}
     </HStack>

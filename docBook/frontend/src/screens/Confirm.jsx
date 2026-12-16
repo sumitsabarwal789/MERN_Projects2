@@ -12,7 +12,7 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { ArrowLeft, ArrowRight, Building2, Check, Copy, KeyRound, RefreshCw, Search, Stethoscope, User, Video, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, CalendarCheck, Check, Copy, KeyRound, RefreshCw, Search, Stethoscope, User, Video, X } from "lucide-react";
 import { useSocket } from "../context/contexts";
 import { useHospitalDoctorStore } from "../components/store";
 import { PageBackdrop } from "../components/layout/Page";
@@ -135,7 +135,7 @@ export default function Confirm() {
                     description={
                       consult
                         ? `Open a room for your consultation with ${consult.doctorName}.`
-                        : "Pick a hospital and a doctor, then open a room for them."
+                        : "Start the video consultation you booked and paid for."
                     }
                     onClick={() => setRole("patient")}
                   />
@@ -152,12 +152,12 @@ export default function Confirm() {
                 <VStack gap={4}>
                   <EmptyState
                     icon={<Icon icon={Building2} />}
-                    title="Choose a doctor first"
-                    description='A video consultation is with a specific doctor. Find a hospital, open "View doctors", then pick "Video consult" on the doctor you want.'
+                    title="Book a video consultation first"
+                    description='Pick a doctor, choose "Video" and pay the online fee. Then start the call from My bookings.'
                     actions={
                       <HStack gap={3} justify="center" wrap="wrap">
-                        <Button label="Back" icon={<Icon icon={ArrowLeft} />} onClick={back} className="shrink-0" />
-                        <Button label="Find a hospital" variant="primary" icon={<Icon icon={Search} />} onClick={() => navigate("/search")} />
+                        <Button label="My bookings" icon={<Icon icon={CalendarCheck} />} onClick={() => navigate("/bookings")} />
+                        <Button label="Find a doctor" variant="primary" icon={<Icon icon={Search} />} onClick={() => navigate("/search")} />
                       </HStack>
                     }
                   />
@@ -170,10 +170,7 @@ export default function Confirm() {
                     <Text type="label" color="secondary">
                       Consultation with
                     </Text>
-                    <ConsultDoctor
-                      consult={consult}
-                      action={<Button label="Change" variant="ghost" size="sm" onClick={() => navigate("/doctors", { state: { hospitalId: consult.hospitalId } })} />}
-                    />
+                    <ConsultDoctor consult={consult} />
                   </VStack>
                   <VStack gap={1}>
                     <Heading level={2}>Your consultation code</Heading>
