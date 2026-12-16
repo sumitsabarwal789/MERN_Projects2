@@ -23,6 +23,7 @@ import { useHospitalDoctorStore } from "../store";
 import { UserContext } from "../../context/contexts";
 import { PageBackdrop, PageContainer, PageHeader } from "../layout/Page";
 import Reveal from "../motion/Reveal";
+import { saveSelection } from "../../screens/consult/consultSelection";
 
 function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, setSelectedTime, onBook, onConsult }) {
   const time = selectedTime[doctor.id];
@@ -88,7 +89,7 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
             <Button label="Sign in to book" variant="primary" width="100%" href="/SignIn" />
           )}
           <Button
-            label="Start a live video consultation"
+            label={`Video consult with ${doctor.name}`}
             variant="ghost"
             width="100%"
             icon={<Icon icon={Video} />}
@@ -216,7 +217,18 @@ export default function Doctors() {
                     setDoctorName(doctor.name);
                     navigate("/payment", { state: { amount: doctor.fee } });
                   }}
-                  onConsult={() => email && navigate("/confirm")}
+                  onConsult={() => {
+                    if (!email) return;
+                    const consult = {
+                      hospitalId: String(hospitalId),
+                      hospitalName: hospitalName || "",
+                      doctorId: doctor.id,
+                      doctorName: doctor.name,
+                      specialization: doctor.specialization || "",
+                    };
+                    saveSelection(consult);
+                    navigate("/confirm", { state: { consult } });
+                  }}
                 />
               </Reveal>
             ))}

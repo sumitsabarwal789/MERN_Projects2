@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Card } from "@astryxdesign/core/Card";
@@ -11,11 +11,14 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Banner } from "@astryxdesign/core/Banner";
-import { ArrowLeft, ArrowRight, Check, Copy, KeyRound, RefreshCw, Stethoscope, User, Video, X } from "lucide-react";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { ArrowLeft, ArrowRight, Building2, Check, Copy, KeyRound, RefreshCw, Search, Stethoscope, User, Video, X } from "lucide-react";
 import { useSocket } from "../context/contexts";
 import { useHospitalDoctorStore } from "../components/store";
 import { PageBackdrop } from "../components/layout/Page";
 import Reveal from "../components/motion/Reveal";
+import { loadSelection, saveRoomConsult } from "./consult/consultSelection";
+import { ConsultDoctor } from "./consult/parts";
 
 // Readable codes like "k7f-q2m-x9p" (no 0/o/1/l/i to avoid mix-ups).
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -45,18 +48,21 @@ function RoleCard({ icon, title, description, onClick }) {
 
 export default function Confirm() {
   const navigate = useNavigate();
+  const location = useLocation();
   const socket = useSocket();
+  const [consult] = useState(() => location.state?.consult || loadSelection());
   const { joiningCode, setJoiningCode } = useHospitalDoctorStore();
 
-  const [role, setRole] = useState("");
+  // Coming from a doctor's card means you're the patient.
+  const [role, setRole] = useState(() => (location.state?.consult ? "patient" : ""));
   const [doctorCode, setDoctorCode] = useState("");
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (role === "patient" && !joiningCode) setJoiningCode(generateCode());
-  }, [role, joiningCode, setJoiningCode]);
+    if (role === "patient" && consult && !joiningCode) setJoiningCode(generateCode());
+  }, [role, consult, joiningCode, setJoiningCode]);
 
   const copyCode = async () => {
     try {
@@ -68,8 +74,11 @@ export default function Confirm() {
     }
   };
 
-  const startAsPatient = () =>
-    navigate(`/room/${joiningCode}`, { state: { role: "patient" } });
+  const startAsPatient = () => {
+    if (!consult) return;
+    saveRoomConsult(joiningCode, consult);
+    navigate(`/room/${joiningCode}`, { state: { role: "patient", consult } });
+  };
 
   const joinAsDoctor = (e) => {
     e.preventDefault();
@@ -86,7 +95,7 @@ export default function Confirm() {
       if (!res.exists)
         return setError("No active consultation for this code. Make sure the patient is waiting in their room.");
       if (res.full) return setError("This consultation already has a doctor.");
-      navigate(`/room/${code}`, { state: { role: "doctor" } });
+      navigate(`/room/${code}`, { state: { role: "doctor", consult: res.consult } });
     });
   };
 
@@ -123,7 +132,11 @@ export default function Confirm() {
                   <RoleCard
                     icon={User}
                     title="I'm a patient"
-                    description="Open a consultation room and share its code with your doctor."
+                    description={
+                      consult
+                        ? `Open a room for your consultation with ${consult.doctorName}.`
+                        : "Pick a hospital and a doctor, then open a room for them."
+                    }
                     onClick={() => setRole("patient")}
                   />
                   <RoleCard
@@ -135,8 +148,33 @@ export default function Confirm() {
                 </VStack>
               )}
 
-              {role === "patient" && (
+              {role === "patient" && !consult && (
                 <VStack gap={4}>
+                  <EmptyState
+                    icon={<Icon icon={Building2} />}
+                    title="Choose a doctor first"
+                    description='A video consultation is with a specific doctor. Find a hospital, open "View doctors", then pick "Video consult" on the doctor you want.'
+                    actions={
+                      <HStack gap={3} justify="center" wrap="wrap">
+                        <Button label="Back" icon={<Icon icon={ArrowLeft} />} onClick={back} className="shrink-0" />
+                        <Button label="Find a hospital" variant="primary" icon={<Icon icon={Search} />} onClick={() => navigate("/search")} />
+                      </HStack>
+                    }
+                  />
+                </VStack>
+              )}
+
+              {role === "patient" && consult && (
+                <VStack gap={4}>
+                  <VStack gap={2}>
+                    <Text type="label" color="secondary">
+                      Consultation with
+                    </Text>
+                    <ConsultDoctor
+                      consult={consult}
+                      action={<Button label="Change" variant="ghost" size="sm" onClick={() => navigate("/doctors", { state: { hospitalId: consult.hospitalId } })} />}
+                    />
+                  </VStack>
                   <VStack gap={1}>
                     <Heading level={2}>Your consultation code</Heading>
                     <Text color="secondary">
@@ -167,7 +205,7 @@ export default function Confirm() {
                   </HStack>
                   {error && <Banner status="error" title={error} />}
                   <HStack gap={3}>
-                    <Button label="Back" icon={<Icon icon={ArrowLeft} />} onClick={back} />
+                    <Button label="Back" icon={<Icon icon={ArrowLeft} />} onClick={back} className="shrink-0" />
                     <Button
                       label="Open my room"
                       variant="primary"
@@ -203,7 +241,7 @@ export default function Confirm() {
                     />
                     {error && <Banner status="error" title={error} />}
                     <HStack gap={3}>
-                      <Button label="Back" icon={<Icon icon={ArrowLeft} />} onClick={back} />
+                      <Button label="Back" icon={<Icon icon={ArrowLeft} />} onClick={back} className="shrink-0" />
                       <Button
                         label={checking ? "Checking code…" : "Join consultation"}
                         type="submit"
