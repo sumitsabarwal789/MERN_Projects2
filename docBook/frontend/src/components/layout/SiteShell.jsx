@@ -1,5 +1,5 @@
-import { useContext, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router";
+import { useContext, useEffect, useState } from "react";
+import { Outlet, useLocation, useNavigate, useNavigationType } from "react-router";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -104,8 +104,19 @@ function AccountMenu() {
   );
 }
 
+// Opening a page through a link starts it at the top. Back and Forward keep the browser's
+// own scroll position, and links to a #section scroll to that section instead.
+function useScrollToTopOnNavigate(pathname, hash) {
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType === "POP" || hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash, navigationType]);
+}
+
 export default function SiteShell() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  useScrollToTopOnNavigate(pathname, hash);
   const { mode, toggleMode } = useColorMode();
 
   return (
