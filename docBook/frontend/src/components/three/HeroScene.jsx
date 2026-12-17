@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Float, Lightformer, RoundedBox } from "@react-three/drei";
-import { MathUtils } from "three";
+import { ContactShadows, Environment, Float, Lightformer, RoundedBox, Sparkles } from "@react-three/drei";
+import { AdditiveBlending, DoubleSide, MathUtils } from "three";
 import { useReducedMotion } from "motion/react";
 
 // Resolves a CSS color token (e.g. --color-accent) to a concrete color three.js can use,
@@ -73,6 +73,44 @@ function Orb({ position, scale, color }) {
   );
 }
 
+// Holographic rings orbiting the cross, and a scanner ring that sweeps up and down over it.
+function HoloRings({ color, still }) {
+  const outer = useRef();
+  const inner = useRef();
+  const scan = useRef();
+  useFrame((state, dt) => {
+    if (still) return;
+    const t = state.clock.elapsedTime;
+    if (outer.current) outer.current.rotation.z += dt * 0.25;
+    if (inner.current) inner.current.rotation.z -= dt * 0.4;
+    if (scan.current) {
+      // Ease in and out at the ends of each sweep, like a scanner.
+      const y = Math.sin(t * 0.9) * 1.5;
+      scan.current.position.y = y;
+      scan.current.material.opacity = 0.55 - Math.abs(y) * 0.25;
+    }
+  });
+
+  const line = { color, transparent: true, toneMapped: false, blending: AdditiveBlending, depthWrite: false };
+  return (
+    <group>
+      <mesh ref={outer} rotation={[1.25, 0.25, 0]}>
+        <torusGeometry args={[2.45, 0.012, 8, 160]} />
+        <meshBasicMaterial {...line} opacity={0.7} />
+      </mesh>
+      <mesh ref={inner} rotation={[1.9, -0.5, 0]}>
+        {/* An open arc, so the two rings read as different instruments. */}
+        <torusGeometry args={[2.05, 0.02, 4, 48, Math.PI * 1.6]} />
+        <meshBasicMaterial {...line} opacity={0.5} />
+      </mesh>
+      <mesh ref={scan} rotation={[-Math.PI / 2, 0, 0]} position={[0, still ? -0.4 : 0, 0]}>
+        <ringGeometry args={[1.55, 1.62, 96]} />
+        <meshBasicMaterial {...line} side={DoubleSide} opacity={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
 export default function HeroScene() {
   const still = useReducedMotion();
   const accent = useMemo(() => readTokenColor("--color-accent", "rgb(16, 185, 129)"), []);
@@ -92,6 +130,9 @@ export default function HeroScene() {
       <Float speed={speed} rotationIntensity={0.5} floatIntensity={1.1}>
         <Cross color={accent} still={still} />
       </Float>
+
+      <HoloRings color={accent} still={still} />
+      <Sparkles count={70} scale={[7, 5, 3]} size={2.2} speed={still ? 0 : 0.35} opacity={0.8} color={accent} />
 
       <Float speed={speed * 1.2} rotationIntensity={1.2} floatIntensity={1.6}>
         <Capsule position={[-1.9, -0.4, 0.6]} rotation={[0.6, 0.2, 0.9]} />
