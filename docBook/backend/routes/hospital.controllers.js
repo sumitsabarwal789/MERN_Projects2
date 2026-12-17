@@ -184,15 +184,13 @@ router.get("/hospitals/:id", async (req, res) => {
 });
 
 // GET /api/hospitals/:id/doctors -> { hospital, doctors, sample }
+// The id "online" lists doctors who registered for online consultations (not sample data).
 router.get("/hospitals/:id/doctors", async (req, res) => {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ error: "Invalid hospital id" });
-  }
-  const found = await doctorsForHospital(req.params.id);
+  const found = await doctorsForHospital(req.params.id).catch(() => null);
   if (!found) return res.status(404).json({ error: "Hospital not found" });
-  const { hospital, doctors } = found;
+  const { hospital, doctors, sample } = found;
 
-  res.json({ hospital, doctors, sample: true });
+  res.json({ hospital, doctors, sample });
 });
 
 /* ---------- Legacy endpoints (kept for older clients) ---------- */

@@ -9,7 +9,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Token } from "@astryxdesign/core/Token";
-import { ArrowRight, Building2, CalendarCheck, CreditCard, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
+import { ArrowRight, Building2, CalendarCheck, CircleCheck, CreditCard, IndianRupee, KeyRound, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 import Reveal from "../motion/Reveal";
 import { FocusIn, HeroBackdrop } from "./HeroFx";
@@ -110,7 +110,7 @@ function Hero({ stats }) {
         <FocusIn delay={0.6}>
           <HStack gap={3} wrap="wrap">
             <Button label="Find a hospital" variant="primary" size="lg" href="/search" endContent={<Icon icon={ArrowRight} />} />
-            <Button label="Video consult" size="lg" href="/confirm" icon={<Icon icon={Video} />} />
+            <Button label="Video consult" size="lg" href="/online-doctors" icon={<Icon icon={Video} />} />
           </HStack>
         </FocusIn>
       </VStack>
@@ -372,6 +372,61 @@ function ConsultBand() {
   );
 }
 
+// What a doctor gets from registering, in the order they'd ask about it.
+const DOCTOR_PERKS = [
+  { icon: IndianRupee, title: "Your fee, your hours", body: "Set your video consultation fee and the time slots you're free." },
+  { icon: KeyRound, title: "No codes to chase", body: "When a patient opens their room, the key appears on your dashboard with a Join button." },
+  { icon: CircleCheck, title: "Stay in control", body: "Pause new bookings whenever you need to, and edit your profile any time." },
+];
+
+function DoctorInvite() {
+  return (
+    <Reveal>
+      <Card padding={0} className="surface-glass relative overflow-hidden">
+        <VStack aria-hidden className="glow-accent animate-glow-drift pointer-events-none absolute -bottom-32 -left-24 size-96 opacity-60" />
+        <VStack gap={8} className="relative p-8 sm:p-12">
+          <HStack gap={6} align="end" justify="between" wrap="wrap">
+            <VStack gap={3} className="max-w-xl">
+              <HStack gap={2} align="center">
+                <Icon icon={Stethoscope} color="accent" />
+                <Text weight="semibold" color="accent">
+                  For doctors
+                </Text>
+              </HStack>
+              <Heading level={2} type="display-3" textWrap="balance">
+                Consult patients over video, from anywhere
+              </Heading>
+              <Text color="secondary" textWrap="pretty">
+                Register in a few minutes and you&apos;re listed for patients across India to book. No hospital
+                affiliation needed.
+              </Text>
+            </VStack>
+            <HStack gap={3} wrap="wrap">
+              <Button label="Register as a doctor" variant="primary" size="lg" href="/settings/doctor" endContent={<Icon icon={ArrowRight} />} />
+              <Button label="See online doctors" variant="ghost" size="lg" href="/online-doctors" />
+            </HStack>
+          </HStack>
+          <Grid columns={{ minWidth: 240 }} gap={6}>
+            {DOCTOR_PERKS.map((p) => (
+              <HStack key={p.title} gap={3} align="start">
+                <HStack justify="center" align="center" className="size-10 shrink-0 rounded-md bg-accent-muted">
+                  <Icon icon={p.icon} color="accent" />
+                </HStack>
+                <VStack gap={0.5}>
+                  <Text weight="semibold">{p.title}</Text>
+                  <Text type="supporting" color="secondary" textWrap="pretty">
+                    {p.body}
+                  </Text>
+                </VStack>
+              </HStack>
+            ))}
+          </Grid>
+        </VStack>
+      </Card>
+    </Reveal>
+  );
+}
+
 export default function Home() {
   const { url } = useContext(UserContext);
   const stats = useDirectoryStats(url);
@@ -385,6 +440,7 @@ export default function Home() {
         <Features stats={stats} />
         <HowItWorks />
         <ConsultBand />
+        <DoctorInvite />
       </VStack>
     </VStack>
   );

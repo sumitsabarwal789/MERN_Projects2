@@ -9,7 +9,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
-import { ArrowRight, CalendarCheck, ChevronRight, FileText, Info, UserRound } from "lucide-react";
+import { ArrowRight, CalendarCheck, ChevronRight, FileText, Info, Stethoscope, UserRound } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 import { PageBackdrop, PageContainer, PageHeader } from "../layout/Page";
 import Reveal from "../motion/Reveal";
@@ -20,6 +20,12 @@ import { BookingList, SignInToSeeBookings } from "../Bookings/Bookings";
 
 const ITEMS = [
   { href: "/settings/update", icon: UserRound, title: "Account", description: "Update your name or change your password." },
+  {
+    href: "/settings/doctor",
+    icon: Stethoscope,
+    title: "Doctor profile",
+    description: "Register to give video consultations, and get the room key for each booked call.",
+  },
   { href: "/about", icon: Info, title: "About", description: "Learn more about DocBook." },
   { href: "/license", icon: FileText, title: "License agreement", description: "The terms DocBook is offered under." },
 ];
