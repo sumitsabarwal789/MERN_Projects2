@@ -12,6 +12,7 @@ import { Token } from "@astryxdesign/core/Token";
 import { ArrowRight, Building2, CalendarCheck, CreditCard, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 import Reveal from "../motion/Reveal";
+import { FocusIn, HeroBackdrop } from "./HeroFx";
 import { useDirectoryStats } from "../../lib/useDirectoryStats";
 
 const HeroScene = lazy(() => import("../three/HeroScene"));
@@ -32,71 +33,89 @@ const STEPS = [
 
 // Real directory numbers from the API; the strip hides itself if they can't be loaded.
 
-function HeroVisual() {
+// A floating readout beside the 3D scene, framed with sci-fi corner brackets.
+function HudChip({ icon, title, detail, className, from, delay }) {
+  return (
+    <motion.div
+      className={`absolute hidden sm:block ${className}`}
+      initial={{ opacity: 0, x: from, filter: "blur(8px)" }}
+      animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+      transition={{ delay, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <HStack gap={3} align="center" padding={3} className="surface-glass hud-frame rounded-md shadow-lg">
+        <HStack justify="center" align="center" className="size-9 shrink-0 rounded-md bg-accent-muted">
+          <Icon icon={icon} color="accent" />
+        </HStack>
+        <VStack gap={0}>
+          <Text type="supporting" weight="semibold">
+            {title}
+          </Text>
+          <Text type="supporting" color="secondary" hasTabularNumbers>
+            {detail}
+          </Text>
+        </VStack>
+      </HStack>
+    </motion.div>
+  );
+}
+
+function HeroVisual({ stats }) {
   return (
     <VStack className="relative aspect-square w-full max-w-xl">
-      <VStack aria-hidden className="glow-accent absolute inset-1/8 opacity-90" />
+      <VStack aria-hidden className="glow-accent animate-glow-breathe absolute inset-1/8" />
       <Suspense fallback={null}>
         <HeroScene />
       </Suspense>
-      {/* Floating glass chips give the scene a sense of depth and purpose. */}
-      <motion.div
-        className="absolute left-0 top-1/8 hidden sm:block"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.9, duration: 0.8 }}
-      >
-        <HStack gap={2} align="center" padding={3} className="surface-glass rounded-md shadow-lg">
-          <Icon icon={ShieldCheck} color="accent" />
-          <Text type="supporting" weight="medium">
-            Verified hospitals
-          </Text>
-        </HStack>
-      </motion.div>
-      <motion.div
-        className="absolute bottom-1/8 right-0 hidden sm:block"
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 1.1, duration: 0.8 }}
-      >
-        <HStack gap={2} align="center" padding={3} className="surface-glass rounded-md shadow-lg">
-          <Icon icon={Video} color="accent" />
-          <Text type="supporting" weight="medium">
-            Video consults
-          </Text>
-        </HStack>
-      </motion.div>
+      <HudChip
+        icon={ShieldCheck}
+        title="Verified hospitals"
+        detail={stats ? `${stats.hospitals.toLocaleString("en-IN")} listed` : "Across India"}
+        className="left-0 top-1/8"
+        from={-24}
+        delay={1.2}
+      />
+      <HudChip
+        icon={Video}
+        title="Video consults"
+        detail="Private, peer to peer"
+        className="bottom-1/8 right-0"
+        from={24}
+        delay={1.4}
+      />
     </VStack>
   );
 }
 
-function Hero() {
+function Hero({ stats }) {
   return (
     <Grid columns={{ minWidth: 320, max: 2 }} gap={10} align="center">
       <VStack gap={6}>
-        <Reveal>
+        <FocusIn delay={0.05}>
           <Token label="Healthcare, simplified" icon={<Icon icon={Sparkles} />} size="md" />
-        </Reveal>
-        <Reveal delay={0.05}>
-          <Heading level={1} type="display-1" textWrap="balance">
-            Care that <span className="text-gradient-accent">comes to you.</span>
-          </Heading>
-        </Reveal>
-        <Reveal delay={0.1}>
+        </FocusIn>
+        <Heading level={1} type="display-1" textWrap="balance">
+          <FocusIn as="span" delay={0.15} className="inline-block">
+            Care that
+          </FocusIn>{" "}
+          <FocusIn as="span" delay={0.3} className="inline-block">
+            <span className="text-gradient-accent">comes to you.</span>
+          </FocusIn>
+        </Heading>
+        <FocusIn delay={0.45}>
           <Text type="large" color="secondary" textWrap="pretty" className="max-w-xl">
             Find the right hospital, book a doctor in minutes, or consult over video from home. No queues, no
             phone tag.
           </Text>
-        </Reveal>
-        <Reveal delay={0.15}>
+        </FocusIn>
+        <FocusIn delay={0.6}>
           <HStack gap={3} wrap="wrap">
             <Button label="Find a hospital" variant="primary" size="lg" href="/search" endContent={<Icon icon={ArrowRight} />} />
             <Button label="Video consult" size="lg" href="/confirm" icon={<Icon icon={Video} />} />
           </HStack>
-        </Reveal>
+        </FocusIn>
       </VStack>
       <HStack justify="center">
-        <HeroVisual />
+        <HeroVisual stats={stats} />
       </HStack>
     </Grid>
   );
@@ -191,8 +210,8 @@ function Features({ stats }) {
           <Card padding={8} height="100%" className="group surface-glass relative overflow-hidden transition duration-300 hover:ring-accent-soft">
             <VStack aria-hidden className="glow-accent pointer-events-none absolute -right-24 -top-24 size-72 opacity-60" />
             <VStack gap={6} height="100%" className="relative">
-              <TileLabel icon={Building2}>Hospitals of every kind</TileLabel>
               <VStack gap={3}>
+                <TileLabel icon={Building2}>Hospitals of every kind</TileLabel>
                 <Heading level={3} type="display-3" textWrap="balance">
                   {hospitals ? (
                     <>
@@ -249,7 +268,8 @@ function Features({ stats }) {
                     <Text type="supporting" color="secondary" textWrap="pretty">
                       {t.body}
                     </Text>
-                    <HStack className="pt-1">
+                    {/* Ghost buttons carry side padding; pull it back so the label lines up with the text above. */}
+                    <HStack className="-ml-3 pt-1">
                       <Button label={t.cta} variant="ghost" size="sm" href={t.href} endContent={<Icon icon={ArrowRight} />} />
                     </HStack>
                   </VStack>
@@ -358,11 +378,9 @@ export default function Home() {
 
   return (
     <VStack gap={0} className="relative isolate">
-      <VStack aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-screen overflow-hidden">
-        <VStack className="bg-grid absolute inset-0" />
-      </VStack>
+      <HeroBackdrop />
       <VStack className="mx-auto w-full max-w-6xl gap-24 px-5 pb-10 pt-10 sm:px-8 lg:pt-16">
-        <Hero />
+        <Hero stats={stats} />
         {stats && <Stats stats={stats} />}
         <Features stats={stats} />
         <HowItWorks />

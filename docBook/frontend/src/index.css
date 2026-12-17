@@ -247,3 +247,63 @@
     animation: none;
   }
 }
+
+/* ---- Home hero: futuristic layer --------------------------------------------------- */
+
+/* A grid floor tipped back in perspective, its lines sliding slowly toward the viewer. */
+@keyframes grid-floor-scroll {
+  to {
+    background-position: 0 64px;
+  }
+}
+@utility bg-grid-floor {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-accent) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-accent) 30%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(520px) rotateX(64deg);
+  transform-origin: center bottom;
+  mask-image: linear-gradient(to top, black 5%, transparent 80%);
+  animation: grid-floor-scroll 2.8s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Soft light that follows the pointer. JS sets --mx and --my on the element. */
+@utility bg-spotlight {
+  background: radial-gradient(
+    520px circle at var(--mx, 70%) var(--my, 30%),
+    color-mix(in oklab, var(--color-accent) 16%, transparent),
+    transparent 65%
+  );
+}
+
+/* Sci-fi corner brackets drawn over a panel, without touching its own background. */
+@utility hud-frame {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    --c: var(--color-accent);
+    --l: 12px;
+    --w: 1.5px;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l) no-repeat;
+  }
+}
+
+/* Glow for the heartbeat trace. */
+@utility glow-stroke {
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--color-accent) 80%, transparent));
+}

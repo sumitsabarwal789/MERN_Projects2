@@ -401,7 +401,13 @@ const ThankYou = () => {
                     )}
 
                     <HStack gap={2} justify="center" wrap="wrap">
-                      {isOnline && !consult ? (
+                      {!isOnline ? (
+                        // Hospital visit: the booking lives in My bookings, so lead there and keep home as a second option.
+                        <>
+                          <Button label="Go to My bookings" variant="primary" icon={<Icon icon={CalendarCheck} />} href="/bookings" />
+                          <Button label="Back to home" icon={<Icon icon={ArrowLeft} />} onClick={() => navigate("/")} />
+                        </>
+                      ) : !consult ? (
                         <Button label="Go to My bookings" variant="primary" icon={<Icon icon={CalendarCheck} />} href="/bookings" />
                       ) : (
                         <Button label="Back to home" variant="primary" icon={<Icon icon={ArrowLeft} />} onClick={() => navigate("/")} />
