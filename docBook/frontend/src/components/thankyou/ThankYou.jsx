@@ -3,8 +3,6 @@ import {
   useEffect,
   useContext,
   useRef,
-  useMemo,
-  useCallback,
 } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -157,93 +155,9 @@ const ThankYou = () => {
     }))
   );
 
-  const isDataMissing = useMemo(() => {
-    const ageString = String(patientData.age);
-
-    const emailMissing = !patientData.email || patientData.email.trim() === "";
-    const nameMissing =
-      !patientData.patientName || patientData.patientName.trim() === "";
-    const ageMissing = !ageString || ageString.trim() === "";
-    const noMissing =
-      !patientData.patientNo || String(patientData.patientNo).trim() === "";
-
-    return emailMissing || nameMissing || ageMissing || noMissing;
-  }, [patientData]);
-
-  const populateMissingData = useCallback(() => {
-    try {
-      const updatedData = {
-        email:
-          userContext?.email && userContext.email.trim() !== ""
-            ? userContext.email
-            : "patient@example.com",
-        patientName:
-          userContext?.patientName && userContext.patientName.trim() !== ""
-            ? userContext.patientName
-            : userContext?.firstName && userContext.firstName.trim() !== ""
-            ? `${userContext.firstName} ${userContext.lastName || ""}`.trim()
-            : "Patient",
-        age:
-          userContext?.age && String(userContext.age).trim() !== ""
-            ? userContext.age
-            : "30",
-        patientNo:
-          userContext?.patientNo && String(userContext.patientNo).trim() !== ""
-            ? userContext.patientNo
-            : "12345",
-      };
-
-      Object.keys(updatedData).forEach((key) => {
-        if (!updatedData[key] || String(updatedData[key]).trim() === "") {
-          if (key === "email") updatedData[key] = "patient@example.com";
-          else if (key === "patientName") updatedData[key] = "Patient";
-          else if (key === "age") updatedData[key] = "30";
-          else if (key === "patientNo") updatedData[key] = "12345";
-        }
-      });
-
-      setPatientData(updatedData);
-
-      if (import.meta.env.DEV) {
-        console.log("Patient data populated successfully:", updatedData);
-      }
-    } catch (error) {
-      console.error("Error populating patient data:", error);
-
-      const fallbackData = {
-        email: "patient@example.com",
-        patientName: "Patient",
-        age: "30",
-        patientNo: "12345",
-      };
-      setPatientData(fallbackData);
-    }
-  }, [userContext]);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    if (isDataMissing && isMounted) {
-      if (import.meta.env.DEV) {
-        console.log("Auto-filling missing patient data");
-      }
-
-      const timer = setTimeout(() => {
-        if (isMounted) {
-          populateMissingData();
-        }
-      }, 100);
-
-      return () => {
-        isMounted = false;
-        clearTimeout(timer);
-      };
-    }
-
-    return () => {
-      isMounted = false;
-    };
-  }, [isDataMissing, populateMissingData]);
+  // Patient details come from the form filled in before payment. Nothing is invented
+  // when they're missing: the page says so instead.
+  const hasPatientDetails = Boolean(String(patientData.patientName || "").trim() || String(patientData.patientNo || "").trim());
 
   // What was just paid for comes first; the store and session copies are fallbacks.
   const paid = location.state?.booking || location.state?.consult || {};
@@ -251,10 +165,6 @@ const ThankYou = () => {
   const shownHospital = paid.hospitalName || hospitalName || sessionStorage.getItem("hospital_name");
   const shownDate = paid.date || passDate || sessionStorage.getItem("pass_date");
   const shownTime = paid.time || selectedTime || sessionStorage.getItem("selected_time");
-
-  const navigateToPatientDetails = () => {
-    navigate("/search");
-  };
 
   return (
     <>
@@ -341,25 +251,19 @@ const ThankYou = () => {
 
                 {consult && <ConsultRedirect consult={consult} />}
 
-                {isDataMissing ? (
-                  <VStack gap={3}>
-                    <Banner
-                      status="warning"
-                      title="Some patient details are missing"
-                      description="Your appointment was booked, but we need these details for your medical records."
-                    />
-                    <HStack gap={2} justify="center" wrap="wrap">
-                      <Button label="Update patient details" variant="primary" onClick={navigateToPatientDetails} />
-                      <Button label="Continue anyway" onClick={populateMissingData} />
-                    </HStack>
-                  </VStack>
-                ) : (
-                  <VStack gap={5}>
+                {!hasPatientDetails && (
+                  <Banner
+                    status="warning"
+                    title="Patient details weren't saved with this booking"
+                    description="Your appointment is still confirmed. Bring the patient's name, age and phone number with you."
+                  />
+                )}
+                <VStack gap={5}>
                     <MetadataList columns={2}>
-                      <MetadataListItem label="Patient">{patientData.patientName}</MetadataListItem>
-                      <MetadataListItem label="Email">{patientData.email}</MetadataListItem>
-                      <MetadataListItem label="Age">{patientData.age}</MetadataListItem>
-                      <MetadataListItem label="Patient no.">{patientData.patientNo}</MetadataListItem>
+                      <MetadataListItem label="Patient">{patientData.patientName || "–"}</MetadataListItem>
+                      <MetadataListItem label="Email">{patientData.email || "–"}</MetadataListItem>
+                      <MetadataListItem label="Age">{patientData.age || "–"}</MetadataListItem>
+                      <MetadataListItem label="Patient no.">{patientData.patientNo || "–"}</MetadataListItem>
                       <MetadataListItem label="Date" icon={<Icon icon={CalendarDays} />}>
                         {shownDate || "–"}
                       </MetadataListItem>
@@ -414,8 +318,7 @@ const ThankYou = () => {
                       )}
                       <Button label="Book another" variant="ghost" href="/search" />
                     </HStack>
-                  </VStack>
-                )}
+                </VStack>
               </VStack>
             </Card>
           </Reveal>
