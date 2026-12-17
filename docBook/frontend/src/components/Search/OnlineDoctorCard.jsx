@@ -10,7 +10,8 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
-import { ArrowRight, BadgeCheck, Clock, Languages, Video } from "lucide-react";
+import { ArrowRight, BadgeCheck, Clock, Languages, ShieldCheck, Video } from "lucide-react";
+import { Token } from "@astryxdesign/core/Token";
 import Reveal from "../motion/Reveal";
 import BookingSteps from "./BookingSteps";
 import { parseSlot } from "../../lib/consultWindow";
@@ -152,6 +153,12 @@ export default function OnlineDoctorCard({ doctor, email, isSubmitted, onFormSub
                   <MetadataListItem label="Doctor ID">{doctor.doctorId || "–"}</MetadataListItem>
                   <MetadataListItem label="Certificates">UG and PG on file</MetadataListItem>
                 </MetadataList>
+                {/* Only sent by the server to admins: the sample doctor this profile was claimed from. */}
+                {doctor.adminId && (
+                  <HStack>
+                    <Token label={`Admin · registered with ${doctor.adminId}`} icon={<Icon icon={ShieldCheck} />} size="sm" />
+                  </HStack>
+                )}
 
                 <Collapsible defaultIsOpen={false} trigger={<Text weight="medium">How a video consult works</Text>}>
                   <VStack gap={2} className="pt-2">
