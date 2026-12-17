@@ -332,6 +332,21 @@ function ProfileSummary({ profile, onEdit, onToggleActive, isToggling }) {
             <Button label="Edit profile" size="sm" onClick={onEdit} />
           </HStack>
         </HStack>
+        {profile.doctorId && (
+          <HStack gap={3} align="center" padding={3} className="rounded-md border border-border bg-body">
+            <VStack gap={0} className="flex-1">
+              <Text type="label" color="secondary">
+                Your doctor ID
+              </Text>
+              <Text size="xl" weight="semibold" color="accent" className="font-mono tracking-wider">
+                {profile.doctorId}
+              </Text>
+            </VStack>
+            <Text type="supporting" color="secondary" className="max-w-56">
+              Unique to you. Quote it when you contact DocBook support.
+            </Text>
+          </HStack>
+        )}
         <MetadataList columns={2}>
           <MetadataListItem label="Name shown to patients">Dr. {profile.fullName || "–"}</MetadataListItem>
           <MetadataListItem label="Mobile (private)">{profile.phone || "–"}</MetadataListItem>

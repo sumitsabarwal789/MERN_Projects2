@@ -13,6 +13,7 @@ import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
 import { CalendarCheck, LayoutDashboard, LogOut, Moon, Search, Stethoscope, Sun } from "lucide-react";
 import { UserContext, useColorMode } from "../../context/contexts";
 import Footer from "./Footer";
+import DoctorNotifications from "./DoctorNotifications";
 
 const NAV = [
   { label: "Home", href: "/", match: (p) => p === "/" },
@@ -137,6 +138,7 @@ export default function SiteShell() {
                 icon={<Icon icon={mode === "dark" ? Sun : Moon} />}
                 onClick={toggleMode}
               />
+              <DoctorNotifications />
               <AccountMenu />
             </HStack>
           }

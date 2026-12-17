@@ -64,9 +64,11 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
                   .join(" · ")}
               </Text>
             )}
-            {doctor.registrationNo && (
+            {(doctor.doctorId || doctor.registrationNo) && (
               <Text type="supporting" color="secondary" maxLines={1}>
-                Reg. no. {doctor.registrationNo}
+                {[doctor.doctorId && `ID ${doctor.doctorId}`, doctor.registrationNo && `Reg. no. ${doctor.registrationNo}`]
+                  .filter(Boolean)
+                  .join(" · ")}
               </Text>
             )}
             {doctor.qualification && (

@@ -97,6 +97,7 @@ async function findConsult(bookingId, token) {
         specialization: doctor?.specialization || "",
         date: booking.date,
         time: booking.time,
+        patientName: booking.patient?.fullname || "",
       },
     };
   } catch {
@@ -104,8 +105,18 @@ async function findConsult(bookingId, token) {
   }
 }
 
+// Sockets of a signed-in registered doctor join this channel to hear about their rooms.
+const doctorChannel = (profileId) => `doctor:${profileId}`;
+
 export function attachConsult(io) {
   const rooms = new Map();
+
+  // Tells a registered doctor (in every tab they have open) that a room for one of
+  // their bookings opened or closed. Hospital sample doctors have no channel.
+  const notifyDoctor = (consult, event, payload) => {
+    if (consult?.hospitalId !== ONLINE_HOSPITAL_ID || !mongoose.isValidObjectId(consult.doctorId)) return;
+    io.to(doctorChannel(consult.doctorId)).emit(event, payload);
+  };
 
   const sameRoom = (socket, otherId) =>
     !!socket.data.room && socket.data.room === io.sockets.sockets.get(otherId)?.data.room;
@@ -114,6 +125,7 @@ export function attachConsult(io) {
     const room = rooms.get(code);
     if (room?.consult?.bookingId && roomByBooking.get(room.consult.bookingId) === code) {
       roomByBooking.delete(room.consult.bookingId);
+      notifyDoctor(room.consult, "doctor:room-closed", { bookingId: room.consult.bookingId, code });
     }
     rooms.delete(code);
   };
@@ -136,6 +148,25 @@ export function attachConsult(io) {
 
   io.on("connection", (socket) => {
     socket.data.room = null;
+
+    // A registered doctor's browser listens for its patients' rooms. Re-sent after reconnects.
+    socket.on("doctor:subscribe", async ({ token } = {}, ack) => {
+      const reply = typeof ack === "function" ? ack : () => {};
+      const userId = userIdFrom(token);
+      const profile = userId && (await DoctorProfile.findOne({ user: userId }, { _id: 1 }).lean().catch(() => null));
+      if (!profile) return reply({ ok: false });
+      if (socket.data.doctorChannel && socket.data.doctorChannel !== doctorChannel(profile._id)) {
+        socket.leave(socket.data.doctorChannel);
+      }
+      socket.data.doctorChannel = doctorChannel(profile._id);
+      socket.join(socket.data.doctorChannel);
+      reply({ ok: true });
+    });
+
+    socket.on("doctor:unsubscribe", () => {
+      if (socket.data.doctorChannel) socket.leave(socket.data.doctorChannel);
+      socket.data.doctorChannel = null;
+    });
 
     // Lets the doctor validate a code before entering the room.
     socket.on("room:check", ({ joiningCode } = {}, ack) => {
@@ -176,6 +207,13 @@ export function attachConsult(io) {
           room = { members: new Map(), history: [], createdAt: Date.now(), consult };
           rooms.set(code, room);
           roomByBooking.set(consult.bookingId, code);
+          notifyDoctor(consult, "doctor:room-opened", {
+            bookingId: consult.bookingId,
+            code,
+            patientName: consult.patientName,
+            date: consult.date,
+            time: consult.time,
+          });
         }
       }
 
