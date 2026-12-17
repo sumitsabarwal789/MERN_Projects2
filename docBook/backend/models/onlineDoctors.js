@@ -8,6 +8,23 @@ import { Counter, DoctorDocument, DoctorProfile } from "../db.js";
 export const ONLINE_HOSPITAL_ID = "online";
 export const ONLINE_HOSPITAL = { _id: ONLINE_HOSPITAL_ID, name: "Online consultation" };
 
+// What a profile still needs before patients can see it (the form's required fields).
+const REQUIRED_FIELDS = [
+  ["fullName", "full name"],
+  ["phone", "mobile number"],
+  ["experienceYears", "years of experience"],
+  ["languages", "languages"],
+  ["specialization", "specialty"],
+  ["qualification", "qualifications"],
+  ["registrationNo", "registration number"],
+  ["onlineFee", "video consultation fee"],
+  ["timings", "time slots"],
+];
+const isFilled = (v) => (Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== "");
+
+/** Labels of the required details a profile is missing, e.g. ["mobile number", "time slots"]. */
+export const missingFields = (profile) => REQUIRED_FIELDS.filter(([key]) => !isFilled(profile?.[key])).map(([, label]) => label);
+
 // Every registered doctor's unique, readable id: DOC-00001, DOC-00002, …
 export const formatDoctorId = (n) => (n ? `DOC-${String(n).padStart(5, "0")}` : null);
 
@@ -55,7 +72,7 @@ export function toDirectoryDoctor(profile) {
     experienceYears: profile.experienceYears ?? null,
     languages: profile.languages ?? [],
     about: profile.about || "",
-    timings: DOCTOR_SLOTS.filter((s) => profile.timings.includes(s)),
+    timings: DOCTOR_SLOTS.filter((s) => (profile.timings ?? []).includes(s)),
     fees: { offline: 0, online: profile.onlineFee },
     onlineOnly: true,
   };
@@ -64,6 +81,20 @@ export function toDirectoryDoctor(profile) {
 // Listed doctors: active, with both degree certificates uploaded. Booking goes through
 // this list too (via the fee quote), so an unlisted doctor can't be booked either.
 export async function listOnlineDoctors() {
+  return (await listedProfiles()).map(toDirectoryDoctor);
+}
+
+/**
+ * For sample doctors who registered online (claimed their SD- id) and are listed:
+ * a Map of sample id -> their online profile id. Server-side only; sample ids stay private.
+ */
+export async function listedSampleClaims() {
+  const listed = await listedProfiles();
+  return new Map(listed.filter((p) => p.sampleId).map((p) => [p.sampleId, String(p._id)]));
+}
+
+// Profiles patients can see and book: active, complete, with both certificates.
+async function listedProfiles() {
   const complete = await DoctorDocument.aggregate([
     { $group: { _id: "$profile", kinds: { $addToSet: "$kind" } } },
     { $match: { kinds: { $all: REQUIRED_DEGREES } } },
@@ -72,6 +103,7 @@ export async function listOnlineDoctors() {
     .populate("user", "firstName lastName")
     .sort({ createdAt: 1 })
     .lean();
-  const numbered = await Promise.all(profiles.filter((p) => p.user).map(async (p) => (p.doctorNo ? p : { ...p, ...(await ensureDoctorNo(p)), user: p.user })));
-  return numbered.map(toDirectoryDoctor);
+  // Only complete profiles are listed; a profile claimed from a sample doctor may still be missing details.
+  const ready = profiles.filter((p) => p.user && missingFields(p).length === 0);
+  return Promise.all(ready.map(async (p) => (p.doctorNo ? p : { ...p, ...(await ensureDoctorNo(p)), user: p.user })));
 }

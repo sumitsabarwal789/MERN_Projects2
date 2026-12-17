@@ -307,3 +307,78 @@
 @utility glow-stroke {
   filter: drop-shadow(0 0 6px color-mix(in oklab, var(--color-accent) 80%, transparent));
 }
+
+/* ---- Online doctor card: 3D orbit rings around the avatar ---------------------------- */
+@keyframes orbit-spin-a {
+  from {
+    transform: rotateX(70deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateZ(360deg);
+  }
+}
+@keyframes orbit-spin-b {
+  from {
+    transform: rotateY(70deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateY(70deg) rotateZ(0deg);
+  }
+}
+/* A ring drawn as a partial border, so its bright arc reads as something moving round. */
+@utility orbit-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  border: 2px solid var(--color-accent);
+  border-left-color: transparent;
+  border-bottom-color: color-mix(in oklab, var(--color-accent) 25%, transparent);
+  box-shadow: 0 0 12px -2px color-mix(in oklab, var(--color-accent) 60%, transparent);
+  pointer-events: none;
+  transform: rotateX(70deg);
+  animation: orbit-spin-a 6s linear infinite;
+  &.orbit-ring-b {
+    inset: -16px;
+    transform: rotateY(70deg);
+    animation: orbit-spin-b 9s linear infinite;
+    opacity: 0.75;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* ---- Online consult benefits: a light beam sweeping across the panel ------------------ */
+@keyframes scan-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+@utility scan-beam {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 25%;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--color-accent) 8%, transparent) 60%,
+    color-mix(in oklab, var(--color-accent) 22%, transparent) 90%,
+    transparent
+  );
+  animation: scan-sweep 7s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+/* Soft accent glow behind a benefit's icon. */
+@utility icon-halo {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-accent) 45%, transparent),
+    0 0 24px -4px color-mix(in oklab, var(--color-accent) 70%, transparent),
+    inset 0 0 12px -4px color-mix(in oklab, var(--color-accent) 60%, transparent);
+}
