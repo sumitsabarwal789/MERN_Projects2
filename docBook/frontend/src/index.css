@@ -77,63 +77,6 @@
     0 24px 60px -24px color-mix(in oklab, var(--color-accent) 45%, transparent);
 }
 
-/* Long-form documents (terms, privacy, license): styles plain headings, paragraphs and lists. */
-/* Unlayered on purpose: the theme styles bare h2/p from outside any layer, which would beat a utility. */
-.prose-doc {
-  color: var(--color-text-secondary);
-  line-height: 1.75;
-
-  & > :first-child {
-    margin-top: 0;
-  }
-  & p,
-  & li {
-    color: var(--color-text-secondary);
-  }
-  & strong {
-    color: var(--color-text-primary);
-  }
-
-  & h2 {
-    color: var(--color-text-primary);
-    font-family: var(--font-family-heading);
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-    line-height: 1.3;
-    margin-top: var(--spacing-8);
-    margin-bottom: var(--spacing-3);
-  }
-  & h3 {
-    color: var(--color-text-primary);
-    font-weight: 600;
-    margin-top: var(--spacing-6);
-    margin-bottom: var(--spacing-2);
-  }
-  & p {
-    margin-bottom: var(--spacing-4);
-  }
-  & ul {
-    list-style: disc;
-    padding-inline-start: var(--spacing-6);
-    margin-bottom: var(--spacing-4);
-  }
-  & li {
-    margin-bottom: var(--spacing-2);
-  }
-  & li::marker {
-    color: var(--color-text-accent);
-  }
-  & strong {
-    color: var(--color-text-primary);
-    font-weight: 600;
-  }
-  & a {
-    color: var(--color-text-accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-}
-
 /* Celebration confetti on the booking confirmation page. */
 @keyframes confetti-fall {
   0% {
