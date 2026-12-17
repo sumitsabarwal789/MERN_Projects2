@@ -97,6 +97,8 @@ export const UserProvider = ({ children }) => {
           patientName: patient?.fullname || "",
           age: patient?.age || "",
           patientNo: patient?.patientNo || "",
+          // Lets the patient form share a newly saved patient with the rest of the app.
+          setPatient,
           url: url || "https://mern-projects2-docbook-backend.onrender.com",
           doctorsData,
           loading,

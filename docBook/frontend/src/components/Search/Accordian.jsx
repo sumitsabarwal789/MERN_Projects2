@@ -13,7 +13,7 @@ import { CircleCheck, UserRound } from "lucide-react";
 import { UserContext } from "../../context/contexts";
 
 const Accordion = ({ onFormSubmit }) => {
-  const { email, url } = useContext(UserContext);
+  const { email, url, setPatient } = useContext(UserContext);
   const [patientData, setPatientData] = useState({ fullname: "", age: "", contact: "" });
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -30,6 +30,9 @@ const Accordion = ({ onFormSubmit }) => {
       const response = await axios.post(`${url}/api/patients`, patientData);
       console.log("Response from server:", response.data);
       sessionStorage.setItem("jwtToken", response.data.token);
+      // The context loads the patient only when the app opens, before this form is filled in,
+      // so hand it the new patient directly; the thank-you page reads it from there.
+      if (response.data.patient) setPatient?.(response.data.patient);
       setIsSubmitted(true);
       onFormSubmit(true);
     } catch (error) {
