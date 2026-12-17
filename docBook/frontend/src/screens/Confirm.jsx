@@ -146,7 +146,7 @@ export default function Confirm() {
                   <RoleCard
                     icon={Stethoscope}
                     title="I'm a doctor"
-                    description="Join a patient's room using the code they shared."
+                    description="Join with the code your patient shared. Registered doctors find the key under Doctor profile in their account."
                     onClick={() => setRole("doctor")}
                   />
                 </VStack>
@@ -161,7 +161,7 @@ export default function Confirm() {
                     actions={
                       <HStack gap={3} justify="center" wrap="wrap">
                         <Button label="My bookings" icon={<Icon icon={CalendarCheck} />} onClick={() => navigate("/bookings")} />
-                        <Button label="Find a doctor" variant="primary" icon={<Icon icon={Search} />} onClick={() => navigate("/search")} />
+                        <Button label="Find an online doctor" variant="primary" icon={<Icon icon={Search} />} onClick={() => navigate("/online-doctors")} />
                       </HStack>
                     }
                   />

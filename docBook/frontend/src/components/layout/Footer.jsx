@@ -13,6 +13,7 @@ const COLUMNS = [
     title: "Care",
     links: [
       { label: "Find a hospital", href: "/search" },
+      { label: "Online doctors", href: "/online-doctors" },
       { label: "Video consultation", href: "/confirm" },
       { label: "Create an account", href: "/SignUp" },
     ],

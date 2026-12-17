@@ -1,9 +1,10 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
-import { Booking } from "./db.js";
+import { Booking, DoctorProfile } from "./db.js";
 import { doctorsForHospital } from "./models/doctorsDirectory.js";
 import { consultStatus, consultWindow, formatIST } from "./lib/consultWindow.js";
+import { ONLINE_HOSPITAL_ID } from "./models/onlineDoctors.js";
 
 /**
  * Live consultation signaling over socket.io.
@@ -23,6 +24,28 @@ const ROLES = new Set(["patient", "doctor"]);
 const MAX_HISTORY = 200;
 const MAX_MESSAGE_LENGTH = 2000;
 const CODE_PATTERN = /^[a-z0-9-]{3,40}$/;
+
+// bookingId -> the code of the room the patient opened for it, while that room is open.
+// Lets a registered doctor's dashboard show the key without the patient sending it.
+const roomByBooking = new Map();
+
+/** The code of the open room for a booking, or null. */
+export const activeRoomCode = (bookingId) => roomByBooking.get(String(bookingId)) ?? null;
+
+const userIdFrom = (token) => {
+  try {
+    return jwt.verify(String(token || ""), process.env.JWT_SECRET).userId;
+  } catch {
+    return null;
+  }
+};
+
+// A room for a registered doctor's booking may only be joined by that doctor.
+async function isBookedDoctor(consult, token) {
+  const userId = userIdFrom(token);
+  if (!userId || !mongoose.isValidObjectId(consult.doctorId)) return false;
+  return !!(await DoctorProfile.exists({ _id: consult.doctorId, user: userId }));
+}
 
 /**
  * The consultation a patient may open: their own confirmed online booking, on its
@@ -87,6 +110,14 @@ export function attachConsult(io) {
   const sameRoom = (socket, otherId) =>
     !!socket.data.room && socket.data.room === io.sockets.sockets.get(otherId)?.data.room;
 
+  const deleteRoom = (code) => {
+    const room = rooms.get(code);
+    if (room?.consult?.bookingId && roomByBooking.get(room.consult.bookingId) === code) {
+      roomByBooking.delete(room.consult.bookingId);
+    }
+    rooms.delete(code);
+  };
+
   const leaveRoom = (socket) => {
     const code = socket.data.room;
     if (!code) return;
@@ -97,7 +128,7 @@ export function attachConsult(io) {
     if (!room) return;
     room.members.delete(socket.id);
     socket.to(code).emit("user:left", { id: socket.id });
-    if (room.members.size === 0) rooms.delete(code);
+    if (room.members.size === 0) deleteRoom(code);
   };
 
   const roleTaken = (room, role, socketId) =>
@@ -144,6 +175,19 @@ export function attachConsult(io) {
         if (!room) {
           room = { members: new Map(), history: [], createdAt: Date.now(), consult };
           rooms.set(code, room);
+          roomByBooking.set(consult.bookingId, code);
+        }
+      }
+
+      if (role === "doctor" && room.consult?.hospitalId === ONLINE_HOSPITAL_ID) {
+        const allowed = await isBookedDoctor(room.consult, token);
+        if (!socket.connected) return;
+        if (!allowed) {
+          return socket.emit(
+            "room:join:error",
+            "Only the doctor this consultation was booked with can join. Sign in with your doctor account.",
+            "not-your-patient"
+          );
         }
       }
 
@@ -198,7 +242,7 @@ export function attachConsult(io) {
           member.data.room = null;
         }
       }
-      rooms.delete(code);
+      deleteRoom(code);
     });
 
     // Chat and shared notes. The server stamps who sent it and when, so neither side

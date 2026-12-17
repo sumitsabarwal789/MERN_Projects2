@@ -10,14 +10,20 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Text } from "@astryxdesign/core/Text";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
-import { CalendarCheck, LayoutDashboard, LogOut, Moon, Search, Sun } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, LogOut, Moon, Search, Stethoscope, Sun } from "lucide-react";
 import { UserContext, useColorMode } from "../../context/contexts";
 import Footer from "./Footer";
 
 const NAV = [
   { label: "Home", href: "/", match: (p) => p === "/" },
   { label: "Find care", href: "/search", match: (p) => ["/search", "/doctors", "/payment", "/thanks"].includes(p) },
-  { label: "Video consult", href: "/confirm", match: (p) => p === "/confirm" || p.startsWith("/room") },
+  {
+    label: "Video consult",
+    href: "/confirm",
+    match: (p) => p === "/confirm" || p === "/online-doctors" || p.startsWith("/room"),
+  },
+  // Doctor registration, and the dashboard where registered doctors get their room keys.
+  { label: "For doctors", href: "/settings/doctor", match: (p) => p === "/settings/doctor" },
   { label: "About", href: "/about", match: (p) => p === "/about" },
   { label: "Contact", href: "/contacts", match: (p) => p === "/contacts" },
 ];
@@ -77,6 +83,7 @@ function AccountMenu() {
         { label: "Find a hospital", icon: Search, onClick: () => navigate("/search") },
         { label: "Dashboard", icon: LayoutDashboard, onClick: () => navigate("/settings") },
         { label: "My bookings", icon: CalendarCheck, onClick: () => navigate("/bookings") },
+        { label: "Doctor profile", icon: Stethoscope, onClick: () => navigate("/settings/doctor") },
         { type: "divider" },
         {
           label: isLoggingOut ? "Signing out…" : "Sign out",

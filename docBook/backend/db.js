@@ -85,9 +85,46 @@ const contactMessageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// A signed-in user who has registered to give online (video) consultations.
+// Online only: these doctors aren't attached to a hospital.
+const doctorProfileSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+    fullName: String, // as shown to patients, without "Dr."; older profiles fall back to the account name
+    phone: String, // private: never shown to patients
+    experienceYears: Number,
+    languages: [String],
+    about: String,
+    specialization: { type: String, required: true },
+    qualification: { type: String, required: true },
+    registrationNo: { type: String, required: true },
+    onlineFee: { type: Number, required: true }, // rupees
+    timings: { type: [String], required: true }, // slot labels, e.g. "9AM-12PM"
+    isActive: { type: Boolean, default: true }, // false hides the doctor from patients
+  },
+  { timestamps: true }
+);
+
+// A doctor's degree certificate (UG or PG), kept apart from the profile so listing
+// doctors never loads file bytes. One file per kind per doctor; private to the doctor.
+const doctorDocumentSchema = new mongoose.Schema(
+  {
+    profile: { type: mongoose.Schema.Types.ObjectId, ref: "DoctorProfile", required: true },
+    kind: { type: String, enum: ["ug", "pg"], required: true },
+    filename: { type: String, required: true },
+    mimeType: { type: String, enum: ["application/pdf", "image/jpeg"], required: true },
+    size: { type: Number, required: true }, // bytes
+    data: { type: Buffer, required: true },
+  },
+  { timestamps: true }
+);
+doctorDocumentSchema.index({ profile: 1, kind: 1 }, { unique: true });
+
 const User = mongoose.model("User", userSchema);
 const Patient = mongoose.model("Patient", patientSchema);
 const Booking = mongoose.model("Booking", bookingSchema);
 const ContactMessage = mongoose.model("ContactMessage", contactMessageSchema);
+const DoctorProfile = mongoose.model("DoctorProfile", doctorProfileSchema);
+const DoctorDocument = mongoose.model("DoctorDocument", doctorDocumentSchema);
 
-export { User, Patient, Booking, ContactMessage };
+export { User, Patient, Booking, ContactMessage, DoctorProfile, DoctorDocument };

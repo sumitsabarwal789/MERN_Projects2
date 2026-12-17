@@ -33,7 +33,9 @@ const feesOf = (doctor) => doctor.fees || { offline: doctor.fee, online: doctor.
 const rupees = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 
 function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, setSelectedTime, onBook }) {
-  const [mode, setMode] = useState("offline");
+  // Registered online doctors only take video consultations.
+  const modes = doctor.onlineOnly ? ["online"] : ["offline", "online"];
+  const [mode, setMode] = useState(modes[0]);
   const fees = feesOf(doctor);
   const time = selectedTime[doctor.id];
   const canBook = !!time && isSubmitted;
@@ -52,6 +54,21 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
             <Text type="supporting" weight="semibold" color="accent">
               {doctor.specialization}
             </Text>
+            {(doctor.experienceYears != null || doctor.languages?.length > 0) && (
+              <Text type="supporting" color="secondary" maxLines={1}>
+                {[
+                  doctor.experienceYears != null && `${doctor.experienceYears} yrs experience`,
+                  doctor.languages?.length > 0 && doctor.languages.join(", "),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Text>
+            )}
+            {doctor.registrationNo && (
+              <Text type="supporting" color="secondary" maxLines={1}>
+                Reg. no. {doctor.registrationNo}
+              </Text>
+            )}
             {doctor.qualification && (
               <HStack gap={1.5} align="center">
                 <Icon icon={GraduationCap} size="sm" color="secondary" className="shrink-0" />
@@ -63,10 +80,16 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
           </VStack>
         </HStack>
 
+        {doctor.about && (
+          <Text type="supporting" color="secondary" textWrap="pretty" maxLines={3}>
+            {doctor.about}
+          </Text>
+        )}
+
         {/* How, and what it costs */}
         <SelectableCardGroup label="Consultation" isLabelHidden value={mode} onChange={setMode}>
-          <Grid columns={2} gap={3} className="w-full">
-            {["offline", "online"].map((m) => (
+          <Grid columns={modes.length} gap={3} className="w-full">
+            {modes.map((m) => (
               <SelectableCard key={m} value={m} label={`${MODE_COPY[m].label}, ${rupees(fees[m])}`} padding={4}>
                 <VStack gap={2}>
                   <HStack gap={2} align="center">
@@ -78,8 +101,8 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
                   <Text size="2xl" weight="bold" hasTabularNumbers>
                     {rupees(fees[m])}
                   </Text>
-                  <Text type="supporting" color={m === "online" && saving > 0 ? "accent" : "secondary"}>
-                    {m === "online" && saving > 0 ? `Save ${rupees(saving)}` : MODE_COPY[m].where}
+                  <Text type="supporting" color={m === "online" && saving > 0 && !doctor.onlineOnly ? "accent" : "secondary"}>
+                    {m === "online" && saving > 0 && !doctor.onlineOnly ? `Save ${rupees(saving)}` : MODE_COPY[m].where}
                   </Text>
                 </VStack>
               </SelectableCard>
@@ -159,7 +182,8 @@ function DoctorSkeleton({ index }) {
   );
 }
 
-export default function Doctors() {
+// hospitalId "online" lists the doctors who registered for online consultations.
+export default function Doctors({ hospitalId: fixedHospitalId }) {
   const { setDoctorName, selectedTime, setSelectedTime, setDoctorId } = useHospitalDoctorStore();
   const { email, url } = useContext(UserContext);
   const location = useLocation();
@@ -167,7 +191,8 @@ export default function Doctors() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const hospitalId = location.state?.hospitalId || sessionStorage.getItem("hospital_id");
+  const hospitalId = fixedHospitalId || location.state?.hospitalId || sessionStorage.getItem("hospital_id");
+  const isOnlineList = hospitalId === "online";
   const hospitalName = data?.hospital?.name || location.state?.hospitalName;
 
   useEffect(() => {
@@ -178,12 +203,12 @@ export default function Doctors() {
         setData(response.data);
       } catch (error) {
         console.error("Error fetching data:", error);
-        setError("Failed to load doctors for this hospital.");
+        setError(isOnlineList ? "Failed to load online doctors." : "Failed to load doctors for this hospital.");
         setData({ doctors: [] });
       }
     };
     getDataFromServer();
-  }, [url, hospitalId]);
+  }, [url, hospitalId, isOnlineList]);
 
   if (!hospitalId) {
     return (
@@ -207,10 +232,14 @@ export default function Doctors() {
       <PageBackdrop />
       <PageContainer>
         <PageHeader
-          eyebrow="Book a doctor"
-          title={hospitalName ? `Doctors at ${hospitalName}` : "Doctors"}
-          description="Save the patient's details, pick a day and time, then book."
-          actions={<Button label="Back to search" variant="ghost" href="/search" />}
+          eyebrow={isOnlineList ? "Video consultations" : "Book a doctor"}
+          title={isOnlineList ? "Online doctors" : hospitalName ? `Doctors at ${hospitalName}` : "Doctors"}
+          description={
+            isOnlineList
+              ? "Doctors who consult over video. Save the patient's details, pick a day and time, then book."
+              : "Save the patient's details, pick a day and time, then book."
+          }
+          actions={<Button label={isOnlineList ? "Find a hospital instead" : "Back to search"} variant="ghost" href="/search" />}
         />
 
         {data?.sample && (
@@ -233,8 +262,12 @@ export default function Doctors() {
             <Card padding={10}>
               <EmptyState
                 icon={<Icon icon={Stethoscope} />}
-                title="No doctors listed yet"
-                description="This hospital hasn't added any doctors. Try another hospital nearby."
+                title={isOnlineList ? "No online doctors yet" : "No doctors listed yet"}
+                description={
+                  isOnlineList
+                    ? "No doctors have registered for video consultations yet. Doctors can register from their account."
+                    : "This hospital hasn't added any doctors. Try another hospital nearby."
+                }
                 actions={<Button label="Back to search" href="/search" />}
               />
             </Card>

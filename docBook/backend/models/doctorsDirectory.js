@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { fileURLToPath } from "url";
 import { Hospital } from "./hospital.js";
 import { sampleDoctorsFor } from "./sampleDoctors.js";
+import { ONLINE_HOSPITAL, ONLINE_HOSPITAL_ID, listOnlineDoctors } from "./onlineDoctors.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const doctorsPath = path.join(__dirname, "../woodland.json");
@@ -11,9 +12,13 @@ const doctorsPath = path.join(__dirname, "../woodland.json");
 /**
  * The doctors listed for a hospital: the hand-made list in woodland.json when the
  * hospital is in it, otherwise a stable set of sample doctors.
+ * The id "online" lists the doctors who registered for online consultations.
  * Returns null when the id isn't a known hospital.
  */
 export async function doctorsForHospital(hospitalId) {
+  if (hospitalId === ONLINE_HOSPITAL_ID) {
+    return { hospital: ONLINE_HOSPITAL, doctors: (await listOnlineDoctors()).map(withFees), sample: false };
+  }
   if (!mongoose.isValidObjectId(hospitalId)) return null;
   const hospital = await Hospital.findById(hospitalId, { name: 1 }).lean();
   if (!hospital) return null;
@@ -26,7 +31,7 @@ export async function doctorsForHospital(hospitalId) {
     key ? listed[key].map((d) => ({ ...d, name: d.name.trim(), sample: true })) : sampleDoctorsFor(String(hospital._id))
   ).map(withFees);
 
-  return { hospital, doctors };
+  return { hospital, doctors, sample: true };
 }
 
 export const MODES = ["offline", "online"];

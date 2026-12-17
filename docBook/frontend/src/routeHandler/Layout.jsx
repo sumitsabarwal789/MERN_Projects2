@@ -16,6 +16,7 @@ import Room from "../screens/Room";
 import Settings from "../components/NavControl/Settings";
 import Update from "../components/NavControl/Update";
 import Bookings from "../components/Bookings/Bookings";
+import DoctorAccount from "../components/NavControl/DoctorAccount";
 
 function AuthLayout() {
   return (
@@ -26,6 +27,7 @@ function AuthLayout() {
 
       <Route path="/search" element={<SearchInput />} />
       <Route path="/doctors" element={<Doctors />} />
+      <Route path="/online-doctors" element={<Doctors hospitalId="online" />} />
 
       <Route path="/thanks" element={<ThankYou />} />
       <Route path="/payment" element={<Checkout />} />
@@ -43,6 +45,7 @@ function AuthLayout() {
       {/* settings route */}
       <Route path="/settings" element={<Settings />}></Route>
       <Route path="/settings/update" element={<Update />}></Route>
+      <Route path="/settings/doctor" element={<DoctorAccount />} />
       <Route path="/bookings" element={<Bookings />} />
     </Routes>
   );
