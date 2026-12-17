@@ -58,7 +58,7 @@ function OrbitAvatar({ name }) {
         align="center"
         className="absolute -right-1 -bottom-1 size-6 rounded-full bg-accent text-on-accent ring-2 ring-surface"
       >
-        <Icon icon={Video} size="xs" />
+        <Icon icon={Video} size="xsm" />
       </HStack>
     </HStack>
   );

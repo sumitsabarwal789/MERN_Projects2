@@ -3,18 +3,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Float, Lightformer, RoundedBox, Sparkles } from "@react-three/drei";
 import { AdditiveBlending, DoubleSide, MathUtils } from "three";
 import { useReducedMotion } from "motion/react";
+import { readTokenColor } from "./tokenColor";
 
-// Resolves a CSS color token (e.g. --color-accent) to a concrete color three.js can use,
-// so the 3D scene follows the Astryx theme instead of hard-coding the brand color.
-function readTokenColor(token, fallback) {
-  if (typeof document === "undefined") return fallback;
-  const probe = document.createElement("span");
-  probe.style.color = `var(${token}, ${fallback})`;
-  document.body.appendChild(probe);
-  const color = getComputedStyle(probe).color;
-  probe.remove();
-  return color || fallback;
-}
 
 function Cross({ color, still }) {
   const group = useRef();

@@ -10,6 +10,7 @@ import PrivacyPolicy from "../Footer/PrivacyPolicy";
 import Licensing from "../Footer/License";
 import AboutDocBook from "../Footer/About";
 import Blog from "../Footer/Blog";
+import BlogPost from "../Footer/BlogPost";
 import ContactUs from "../Footer/Contact";
 import Confirm from "../screens/Confirm";
 import Room from "../screens/Room";
@@ -41,6 +42,7 @@ function AuthLayout() {
       <Route path="/license" element={<Licensing />} />
       <Route path="/about" element={<AboutDocBook />} />
       <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/contacts" element={<ContactUs />} />
 
       {/* settings route */}
