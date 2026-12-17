@@ -73,8 +73,21 @@ const bookingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// A message sent from the Contact page, kept so support can read and answer it.
+const contactMessageSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true },
+    email: { type: String, required: true },
+    topic: { type: String, enum: ["booking", "payment", "video", "account", "hospital", "other"], default: "other" },
+    message: { type: String, required: true },
+    status: { type: String, enum: ["new", "answered"], default: "new" },
+  },
+  { timestamps: true }
+);
+
 const User = mongoose.model("User", userSchema);
 const Patient = mongoose.model("Patient", patientSchema);
 const Booking = mongoose.model("Booking", bookingSchema);
+const ContactMessage = mongoose.model("ContactMessage", contactMessageSchema);
 
-export { User, Patient, Booking };
+export { User, Patient, Booking, ContactMessage };
