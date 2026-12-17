@@ -293,9 +293,68 @@ function ProfileForm({ initial, slots, accountName, onSaved, onCancel }) {
   );
 }
 
+// Register by claiming an existing sample doctor id (SD-…). Nothing else is needed now.
+function ClaimSampleDoctor({ onSaved }) {
+  const { url } = useContext(UserContext);
+  const [sampleId, setSampleId] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const claim = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (!/^SD-\d{4}$/i.test(sampleId.trim())) return setError("Enter your doctor ID, like SD-0001.");
+    setSaving(true);
+    try {
+      const { data } = await axios.post(`${url}/api/doctor/profile/claim`, { sampleId: sampleId.trim() }, authHeaders());
+      onSaved(data.profile);
+    } catch (err) {
+      setError(err.response?.data?.msg || "Couldn't register you. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card padding={6} className="surface-glass">
+      <form onSubmit={claim} noValidate>
+        <VStack gap={4}>
+          <VStack gap={1}>
+            <Heading level={2}>Already listed on DocBook?</Heading>
+            <Text type="supporting" color="secondary">
+              If DocBook has given you a doctor ID (it starts with SD-), register with it. Your details are copied from
+              your existing listing, and you can add anything missing afterwards.
+            </Text>
+          </VStack>
+          <HStack gap={3} align="end" wrap="wrap">
+            <VStack className="min-w-56 flex-1">
+              <TextInput
+                label="Your doctor ID"
+                placeholder="SD-0001"
+                value={sampleId}
+                onChange={(v) => setSampleId(v.toUpperCase())}
+                status={error ? { type: "error", message: error } : undefined}
+              />
+            </VStack>
+            <Button label="Register with this ID" type="submit" variant="primary" isLoading={saving} />
+          </HStack>
+        </VStack>
+      </form>
+    </Card>
+  );
+}
+
 function ProfileSummary({ profile, onEdit, onToggleActive, isToggling }) {
   const hasDegrees = !!(profile.degrees?.ug && profile.degrees?.pg);
-  const isListed = profile.isActive && hasDegrees;
+  const missing = profile.missing ?? [];
+  const isComplete = missing.length === 0;
+  const isListed = profile.isActive && hasDegrees && isComplete;
+  // The first thing standing between the doctor and being listed.
+  const notListedBecause = !isComplete
+    ? "Not listed yet: complete your profile"
+    : !hasDegrees
+      ? "Not listed yet: upload both degree certificates below"
+      : "Hidden from patients; new bookings are paused";
   return (
     <Card padding={6}>
       <VStack gap={5}>
@@ -308,15 +367,11 @@ function ProfileSummary({ profile, onEdit, onToggleActive, isToggling }) {
               <Heading level={2}>Your doctor profile</Heading>
               <HStack gap={2} align="center">
                 <StatusDot
-                  variant={isListed ? "success" : hasDegrees ? "neutral" : "warning"}
-                  label={isListed ? "Listed" : hasDegrees ? "Paused" : "Not listed yet"}
+                  variant={isListed ? "success" : hasDegrees && isComplete ? "neutral" : "warning"}
+                  label={isListed ? "Listed" : hasDegrees && isComplete ? "Paused" : "Not listed yet"}
                 />
                 <Text type="supporting" color="secondary">
-                  {isListed
-                    ? "Listed for patients to book"
-                    : !hasDegrees
-                      ? "Not listed yet: upload both degree certificates below"
-                      : "Hidden from patients; new bookings are paused"}
+                  {isListed ? "Listed for patients to book" : notListedBecause}
                 </Text>
               </HStack>
             </VStack>
@@ -354,30 +409,37 @@ function ProfileSummary({ profile, onEdit, onToggleActive, isToggling }) {
             {profile.experienceYears != null ? `${profile.experienceYears} years` : "–"}
           </MetadataListItem>
           <MetadataListItem label="Languages">{profile.languages?.length ? profile.languages.join(", ") : "–"}</MetadataListItem>
-          <MetadataListItem label="Specialty">{profile.specialization}</MetadataListItem>
-          <MetadataListItem label="Qualifications">{profile.qualification}</MetadataListItem>
-          <MetadataListItem label="Registration no.">{profile.registrationNo}</MetadataListItem>
-          <MetadataListItem label="Video consultation fee">{rupees(profile.onlineFee)}</MetadataListItem>
+          <MetadataListItem label="Specialty">{profile.specialization || "–"}</MetadataListItem>
+          <MetadataListItem label="Qualifications">{profile.qualification || "–"}</MetadataListItem>
+          <MetadataListItem label="Registration no.">{profile.registrationNo || "–"}</MetadataListItem>
+          <MetadataListItem label="Video consultation fee">
+            {profile.onlineFee != null ? rupees(profile.onlineFee) : "–"}
+          </MetadataListItem>
+          {profile.sampleId && <MetadataListItem label="Registered with">{profile.sampleId}</MetadataListItem>}
         </MetadataList>
         {profile.about && (
           <Text color="secondary" textWrap="pretty">
             {profile.about}
           </Text>
         )}
-        {!profile.fullName && (
+        {!isComplete && (
           <Banner
             status="warning"
-            title="Add your name and contact details"
-            description="Your profile was created before these were asked for. Edit your profile to add them."
+            title="Complete your profile to be listed for patients"
+            description={`Still needed: ${missing.join(", ")}. Choose Edit profile to add them.`}
           />
         )}
         <HStack gap={2} wrap="wrap" align="center">
           <Text type="label" color="secondary">
             Slots (IST)
           </Text>
-          {profile.timings.map((t) => (
-            <Token key={t} label={t} size="sm" />
-          ))}
+          {profile.timings?.length ? (
+            profile.timings.map((t) => <Token key={t} label={t} size="sm" />)
+          ) : (
+            <Text type="supporting" color="secondary">
+              None chosen yet
+            </Text>
+          )}
         </HStack>
       </VStack>
     </Card>
@@ -611,6 +673,7 @@ export default function DoctorAccount() {
           <Reveal>
             <VStack gap={8}>
               {error && <Banner status="error" title={error} />}
+              {!profile && !isEditing && <ClaimSampleDoctor onSaved={saved} />}
               {!profile || isEditing ? (
                 <ProfileForm
                   initial={profile}

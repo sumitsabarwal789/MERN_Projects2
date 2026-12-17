@@ -3,8 +3,8 @@ import path from "path";
 import mongoose from "mongoose";
 import { fileURLToPath } from "url";
 import { Hospital } from "./hospital.js";
-import { sampleDoctorsFor } from "./sampleDoctors.js";
-import { ONLINE_HOSPITAL, ONLINE_HOSPITAL_ID, listOnlineDoctors } from "./onlineDoctors.js";
+import { samplePoolDoctor, sampleDoctorsFor } from "./sampleDoctors.js";
+import { ONLINE_HOSPITAL, ONLINE_HOSPITAL_ID, listOnlineDoctors, listedSampleClaims } from "./onlineDoctors.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const doctorsPath = path.join(__dirname, "../woodland.json");
@@ -27,11 +27,38 @@ export async function doctorsForHospital(hospitalId) {
   const key = Object.keys(listed).find(
     (k) => k.replace(/\s+,/g, ",").trim().toLowerCase() === hospital.name.toLowerCase()
   );
+  const claims = await listedSampleClaims();
   const doctors = (
     key ? listed[key].map((d) => ({ ...d, name: d.name.trim(), sample: true })) : sampleDoctorsFor(String(hospital._id))
-  ).map(withFees);
+  )
+    .map(withFees)
+    .map((d) => withoutOnline(d, claims.get(d.adminId)));
 
   return { hospital, doctors, sample: true };
+}
+
+/**
+ * Sample doctors give hospital visits only: their video fee is 0, so the fee quote (and
+ * with it payment) refuses an online booking. One who registered online is booked over
+ * video through their online profile instead, whose id is given as onlineDoctorId.
+ */
+function withoutOnline(doctor, onlineProfileId) {
+  return {
+    ...doctor,
+    fees: { ...doctor.fees, online: 0 },
+    ...(onlineProfileId && { onlineDoctorId: onlineProfileId }),
+  };
+}
+
+/**
+ * A sample doctor by their admin id (SD-…): a placeholder doctor or one listed by hand in
+ * woodland.json. Returns { name, specialization, qualification, timings, fees } or null.
+ */
+export function findSampleDoctor(adminId) {
+  const id = String(adminId || "").trim().toUpperCase();
+  const listed = JSON.parse(fs.readFileSync(doctorsPath, "utf8"));
+  const found = Object.values(listed).flat().find((d) => d.adminId === id) || samplePoolDoctor(id);
+  return found ? withFees({ ...found, name: found.name.trim() }) : null;
 }
 
 export const MODES = ["offline", "online"];

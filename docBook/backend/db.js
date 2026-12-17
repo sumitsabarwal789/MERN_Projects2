@@ -91,16 +91,19 @@ const doctorProfileSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
     doctorNo: { type: Number, unique: true, sparse: true }, // shown as DOC-00001; set once, never reused
+    sampleId: { type: String, unique: true, sparse: true }, // the sample doctor (SD-…) this profile was claimed from
     fullName: String, // as shown to patients, without "Dr."; older profiles fall back to the account name
     phone: String, // private: never shown to patients
     experienceYears: Number,
     languages: [String],
     about: String,
-    specialization: { type: String, required: true },
-    qualification: { type: String, required: true },
-    registrationNo: { type: String, required: true },
-    onlineFee: { type: Number, required: true }, // rupees
-    timings: { type: [String], required: true }, // slot labels, e.g. "9AM-12PM"
+    // Required by the registration form; a profile claimed from a sample doctor may start
+    // without some of them, and isn't listed for patients until they're filled in.
+    specialization: String,
+    qualification: String,
+    registrationNo: String,
+    onlineFee: Number, // rupees
+    timings: [String], // slot labels, e.g. "9AM-12PM"
     isActive: { type: Boolean, default: true }, // false hides the doctor from patients
   },
   { timestamps: true }

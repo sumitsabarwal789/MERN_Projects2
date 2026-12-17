@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import "../db.js"; // ensures the MongoDB connection is opened
 import { Hospital, titleCase } from "../models/hospital.js";
 import { doctorsForHospital } from "../models/doctorsDirectory.js";
+import { forViewer, isAdminRequest } from "../lib/admin.js";
 
 const router = express.Router();
 
@@ -189,8 +190,8 @@ router.get("/hospitals/:id/doctors", async (req, res) => {
   const found = await doctorsForHospital(req.params.id).catch(() => null);
   if (!found) return res.status(404).json({ error: "Hospital not found" });
   const { hospital, doctors, sample } = found;
-
-  res.json({ hospital, doctors, sample });
+  // Sample doctors' ids (adminId) are for admins only.
+  res.json({ hospital, doctors: forViewer(doctors, await isAdminRequest(req)), sample });
 });
 
 /* ---------- Legacy endpoints (kept for older clients) ---------- */
@@ -203,9 +204,11 @@ router.get("/data", (req, res) => {
   }
 });
 
-router.get("/doctors", (req, res) => {
+router.get("/doctors", async (req, res) => {
   try {
-    res.json(readJson(doctorsPath));
+    const listed = readJson(doctorsPath);
+    const isAdmin = await isAdminRequest(req);
+    res.json(Object.fromEntries(Object.entries(listed).map(([k, docs]) => [k, forViewer(docs, isAdmin)])));
   } catch {
     res.status(500).json({ error: "Failed to read doctors" });
   }

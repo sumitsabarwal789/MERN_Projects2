@@ -13,12 +13,13 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
-import { ToggleButton, ToggleButtonGroup } from "@astryxdesign/core/ToggleButton";
 import { SelectableCard } from "@astryxdesign/core/SelectableCard";
 import { SelectableCardGroup } from "@astryxdesign/core/SelectableCardGroup";
-import { ArrowRight, Building2, GraduationCap, Stethoscope, Video } from "lucide-react";
-import Accordion from "./Accordian";
-import NextThreeDaysPicker from "./Date";
+import { ArrowRight, Building2, GraduationCap, ShieldCheck, Stethoscope, Video } from "lucide-react";
+import { Token } from "@astryxdesign/core/Token";
+import BookingSteps from "./BookingSteps";
+import OnlineDoctorCard from "./OnlineDoctorCard";
+import OnlineBenefits from "./OnlineBenefits";
 import { useHospitalDoctorStore } from "../store";
 import { UserContext } from "../../context/contexts";
 import { PageBackdrop, PageContainer, PageHeader } from "../layout/Page";
@@ -33,10 +34,11 @@ const feesOf = (doctor) => doctor.fees || { offline: doctor.fee, online: doctor.
 const rupees = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
 
 function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, setSelectedTime, onBook }) {
-  // Registered online doctors only take video consultations.
-  const modes = doctor.onlineOnly ? ["online"] : ["offline", "online"];
-  const [mode, setMode] = useState(modes[0]);
+  // Registered online doctors only take video consultations; sample doctors at a hospital
+  // only take hospital visits (the server gives them no video fee).
   const fees = feesOf(doctor);
+  const modes = doctor.onlineOnly ? ["online"] : fees.online > 0 ? ["offline", "online"] : ["offline"];
+  const [mode, setMode] = useState(modes[0]);
   const time = selectedTime[doctor.id];
   const canBook = !!time && isSubmitted;
   const saving = fees.offline - fees.online;
@@ -70,6 +72,12 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
                   .filter(Boolean)
                   .join(" · ")}
               </Text>
+            )}
+            {/* Only sent by the server to admins. */}
+            {doctor.adminId && (
+              <HStack className="pt-1">
+                <Token label={`Admin · ${doctor.adminId}`} icon={<Icon icon={ShieldCheck} />} size="sm" />
+              </HStack>
             )}
             {doctor.qualification && (
               <HStack gap={1.5} align="center">
@@ -111,30 +119,27 @@ function DoctorCard({ doctor, email, isSubmitted, onFormSubmit, selectedTime, se
             ))}
           </Grid>
         </SelectableCardGroup>
+        {!doctor.onlineOnly && !modes.includes("online") && (
+          <HStack gap={2} align="center" justify="between" wrap="wrap">
+            <HStack gap={2} align="center">
+              <Icon icon={Video} size="sm" color="secondary" />
+              <Text type="supporting" color="secondary">
+                {doctor.onlineDoctorId ? "Also consults over video" : "No video consultations with this doctor"}
+              </Text>
+            </HStack>
+            {doctor.onlineDoctorId && (
+              <Button label="Book a video consult" variant="ghost" size="sm" href="/online-doctors" endContent={<Icon icon={ArrowRight} />} />
+            )}
+          </HStack>
+        )}
 
         {/* Booking steps */}
-        <VStack gap={5} padding={4} className="rounded-lg border border-border bg-body">
-          <Accordion onFormSubmit={onFormSubmit} />
-          <NextThreeDaysPicker />
-          {doctor.timings?.length > 0 && (
-            <VStack gap={2}>
-              <Text type="label" color="secondary">
-                Pick a time
-              </Text>
-              <ToggleButtonGroup
-                label={`Times for ${doctor.name}`}
-                type="single"
-                size="sm"
-                value={time || null}
-                onChange={(t) => t && setSelectedTime(doctor.id, t)}
-              >
-                {doctor.timings.map((t) => (
-                  <ToggleButton key={t} value={t} label={t} />
-                ))}
-              </ToggleButtonGroup>
-            </VStack>
-          )}
-        </VStack>
+        <BookingSteps
+          doctor={doctor}
+          time={time}
+          onPickTime={(t) => setSelectedTime(doctor.id, t)}
+          onFormSubmit={onFormSubmit}
+        />
 
         <VStack gap={2} className="mt-auto">
           {email ? (
@@ -201,7 +206,11 @@ export default function Doctors({ hospitalId: fixedHospitalId }) {
     if (!hospitalId) return;
     const getDataFromServer = async () => {
       try {
-        const response = await axios.get(`${url}/api/hospitals/${hospitalId}/doctors`);
+        // Signed-in admins get extra details (sample doctor ids), so send the token when there is one.
+        const token = localStorage.getItem("jwtToken");
+        const response = await axios.get(`${url}/api/hospitals/${hospitalId}/doctors`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         setData(response.data);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -275,28 +284,46 @@ export default function Doctors({ hospitalId: fixedHospitalId }) {
             </Card>
           )
         ) : (
-          <Grid columns={{ minWidth: 320 }} gap={5}>
-            {doctors.map((doctor, i) => (
-              <Reveal key={doctor.id} delay={i * 0.05} className="h-full">
-                <DoctorCard
+          // Online doctor cards stretch to fill the row; hospital doctor cards keep their fixed columns.
+          <Grid columns={isOnlineList ? { minWidth: 360, repeat: "fit" } : { minWidth: 320 }} gap={5}>
+            {doctors.map((doctor, i) => {
+              const onBook = (mode, fee) => {
+                setDoctorId(doctor.id);
+                setDoctorName(doctor.name);
+                navigate("/payment", {
+                  state: { mode, fee, hospitalId: String(hospitalId), hospitalName, doctorId: doctor.id, doctorName: doctor.name },
+                });
+              };
+              return doctor.onlineOnly ? (
+                <OnlineDoctorCard
+                  key={doctor.id}
+                  index={i}
                   doctor={doctor}
                   email={email}
                   isSubmitted={isSubmitted}
                   onFormSubmit={setIsSubmitted}
-                  selectedTime={selectedTime}
-                  setSelectedTime={setSelectedTime}
-                  onBook={(mode, fee) => {
-                    setDoctorId(doctor.id);
-                    setDoctorName(doctor.name);
-                    navigate("/payment", {
-                      state: { mode, fee, hospitalId: String(hospitalId), hospitalName, doctorId: doctor.id, doctorName: doctor.name },
-                    });
-                  }}
+                  time={selectedTime[doctor.id]}
+                  onPickTime={(t) => setSelectedTime(doctor.id, t)}
+                  onBook={onBook}
                 />
-              </Reveal>
-            ))}
+              ) : (
+                <Reveal key={doctor.id} delay={i * 0.05} className="h-full">
+                  <DoctorCard
+                    doctor={doctor}
+                    email={email}
+                    isSubmitted={isSubmitted}
+                    onFormSubmit={setIsSubmitted}
+                    selectedTime={selectedTime}
+                    setSelectedTime={setSelectedTime}
+                    onBook={onBook}
+                  />
+                </Reveal>
+              );
+            })}
           </Grid>
         )}
+
+        {isOnlineList && <OnlineBenefits />}
       </PageContainer>
     </VStack>
   );

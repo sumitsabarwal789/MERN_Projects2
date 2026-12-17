@@ -2,7 +2,8 @@ import express from "express";
 import z from "zod";
 import { Booking, DoctorDocument, DoctorProfile } from "../db.js";
 import jwtMiddleware from "../middleware.js";
-import { DOCTOR_SLOTS, ONLINE_HOSPITAL_ID, degreesOf, ensureDoctorNo, formatDoctorId } from "../models/onlineDoctors.js";
+import { DOCTOR_SLOTS, ONLINE_HOSPITAL_ID, degreesOf, ensureDoctorNo, formatDoctorId, missingFields } from "../models/onlineDoctors.js";
+import { findSampleDoctor } from "../models/doctorsDirectory.js";
 import { consultStatus } from "../lib/consultWindow.js";
 import { activeRoomCode } from "../consult.js";
 
@@ -52,13 +53,14 @@ const profileBody = z.object({
 // The profile as the doctor sees it: numbered, with which degree certificates are on file.
 const withDegrees = async (profile) => {
   const p = await ensureDoctorNo(profile);
-  return p && { ...publicProfile(p), degrees: await degreesOf(p._id) };
+  return p && { ...publicProfile(p), degrees: await degreesOf(p._id), missing: missingFields(p) };
 };
 
 const publicProfile = (p) =>
   p && {
     id: String(p._id),
     doctorId: formatDoctorId(p.doctorNo),
+    sampleId: p.sampleId || null,
     fullName: p.fullName || "",
     phone: p.phone || "",
     experienceYears: p.experienceYears ?? null,
@@ -67,8 +69,8 @@ const publicProfile = (p) =>
     specialization: p.specialization,
     qualification: p.qualification,
     registrationNo: p.registrationNo,
-    onlineFee: p.onlineFee,
-    timings: p.timings,
+    onlineFee: p.onlineFee ?? null,
+    timings: p.timings ?? [],
     isActive: p.isActive,
   };
 
@@ -78,6 +80,51 @@ router.get("/doctor/profile", jwtMiddleware, async (req, res) => {
   const profile = await DoctorProfile.findOne({ user: req.user._id }).lean();
   const accountName = [req.user.firstName, req.user.lastName].filter(Boolean).join(" ");
   res.json({ profile: await withDegrees(profile), slots: DOCTOR_SLOTS, accountName });
+});
+
+/**
+ * Register using an existing sample doctor id (SD-…). The profile starts from that sample
+ * doctor's details; anything missing can be filled in later. Sample ids only, once each.
+ */
+router.post("/doctor/profile/claim", jwtMiddleware, async (req, res) => {
+  const sampleId = String(req.body?.sampleId || "").trim().toUpperCase();
+  if (/^DOC-\d+$/.test(sampleId)) {
+    return res.status(400).json({ msg: "Only sample doctor IDs (they start with SD-) can be used here." });
+  }
+  if (!/^SD-\d{4}$/.test(sampleId)) {
+    return res.status(400).json({ msg: "Enter a sample doctor ID like SD-0001." });
+  }
+  const sample = findSampleDoctor(sampleId);
+  if (!sample) return res.status(404).json({ msg: "There's no sample doctor with that ID. Check it and try again." });
+
+  if (await DoctorProfile.exists({ user: req.user._id })) {
+    return res.status(409).json({ msg: "This account is already registered as a doctor." });
+  }
+  if (await DoctorProfile.exists({ sampleId })) {
+    return res.status(409).json({ msg: "That doctor ID has already been used to register." });
+  }
+
+  const fee = Number(sample.fees?.online) || null;
+  try {
+    const created = await DoctorProfile.create({
+      user: req.user._id,
+      sampleId,
+      fullName: sample.name.replace(/^dr\.?\s+/i, "").trim(),
+      specialization: sample.specialization || undefined,
+      qualification: sample.qualification || undefined,
+      onlineFee: fee && fee >= 100 && fee <= 10000 ? fee : undefined,
+      // Only slots the online schedule offers carry over; the rest are picked later.
+      timings: DOCTOR_SLOTS.filter((s) => (sample.timings ?? []).includes(s)),
+      isActive: true,
+    });
+    res.status(201).json({ profile: await withDegrees(created.toObject()) });
+  } catch (err) {
+    if (err?.code === 11000) {
+      return res.status(409).json({ msg: "That doctor ID or this account is already registered." });
+    }
+    console.error("Error claiming sample doctor:", err);
+    res.status(500).json({ msg: "Couldn't register you. Please try again." });
+  }
 });
 
 // Pause or resume bookings without resubmitting the whole profile.

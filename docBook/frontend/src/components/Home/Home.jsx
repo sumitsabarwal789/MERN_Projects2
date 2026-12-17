@@ -242,7 +242,7 @@ function Features({ stats }) {
               icon: Stethoscope,
               label: "Doctors near you",
               title: "Know the fee before you book",
-              body: "Every doctor shows a hospital-visit fee and a video-consult fee, with timings, so you can pick what suits you.",
+              body: "Every doctor shows their fee and timings up front, so you can pick what suits you.",
               image: "/image1.png",
               cta: "Find a doctor",
               href: "/search",

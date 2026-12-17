@@ -51,7 +51,7 @@ const OFFERINGS = [
   {
     icon: BadgeIndianRupee,
     title: "Two clear fees",
-    body: "Every doctor lists a hospital-visit fee and a video-consult fee. The price you see is the price you pay.",
+    body: "Hospital doctors list their visit fee and online doctors their video-consult fee. The price you see is the price you pay.",
   },
   {
     icon: Lock,
