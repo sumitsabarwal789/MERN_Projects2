@@ -2,7 +2,7 @@ import express from "express";
 import z from "zod";
 import { Booking, DoctorDocument, DoctorProfile } from "../db.js";
 import jwtMiddleware from "../middleware.js";
-import { DOCTOR_SLOTS, ONLINE_HOSPITAL_ID, degreesOf } from "../models/onlineDoctors.js";
+import { DOCTOR_SLOTS, ONLINE_HOSPITAL_ID, degreesOf, ensureDoctorNo, formatDoctorId } from "../models/onlineDoctors.js";
 import { consultStatus } from "../lib/consultWindow.js";
 import { activeRoomCode } from "../consult.js";
 
@@ -49,12 +49,16 @@ const profileBody = z.object({
   isActive: z.boolean().optional(),
 });
 
-// The profile as the doctor sees it, with which degree certificates are on file.
-const withDegrees = async (p) => p && { ...publicProfile(p), degrees: await degreesOf(p._id) };
+// The profile as the doctor sees it: numbered, with which degree certificates are on file.
+const withDegrees = async (profile) => {
+  const p = await ensureDoctorNo(profile);
+  return p && { ...publicProfile(p), degrees: await degreesOf(p._id) };
+};
 
 const publicProfile = (p) =>
   p && {
     id: String(p._id),
+    doctorId: formatDoctorId(p.doctorNo),
     fullName: p.fullName || "",
     phone: p.phone || "",
     experienceYears: p.experienceYears ?? null,

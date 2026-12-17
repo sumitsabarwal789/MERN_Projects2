@@ -1,4 +1,4 @@
-import { DoctorDocument, DoctorProfile } from "../db.js";
+import { Counter, DoctorDocument, DoctorProfile } from "../db.js";
 
 /**
  * Doctors who registered themselves for online consultations. They sit under a
@@ -7,6 +7,26 @@ import { DoctorDocument, DoctorProfile } from "../db.js";
  */
 export const ONLINE_HOSPITAL_ID = "online";
 export const ONLINE_HOSPITAL = { _id: ONLINE_HOSPITAL_ID, name: "Online consultation" };
+
+// Every registered doctor's unique, readable id: DOC-00001, DOC-00002, …
+export const formatDoctorId = (n) => (n ? `DOC-${String(n).padStart(5, "0")}` : null);
+
+/**
+ * Gives a profile its doctor number if it doesn't have one yet (new registrations, and
+ * profiles made before numbers existed). Numbers come from an atomic counter, so no two
+ * doctors share one. Returns the profile with its number.
+ */
+export async function ensureDoctorNo(profile) {
+  if (!profile || profile.doctorNo) return profile;
+  const { seq } = await Counter.findOneAndUpdate({ _id: "doctorNo" }, { $inc: { seq: 1 } }, { upsert: true, new: true });
+  const updated = await DoctorProfile.findOneAndUpdate(
+    { _id: profile._id, doctorNo: { $exists: false } },
+    { $set: { doctorNo: seq } },
+    { new: true }
+  ).lean();
+  // If another request numbered it first, keep that number.
+  return updated ?? (await DoctorProfile.findById(profile._id).lean());
+}
 
 // Both degree certificates must be on file before a doctor is listed or bookable.
 export const REQUIRED_DEGREES = ["ug", "pg"];
@@ -27,6 +47,7 @@ const doctorName = (profile) =>
 export function toDirectoryDoctor(profile) {
   return {
     id: String(profile._id),
+    doctorId: formatDoctorId(profile.doctorNo),
     name: doctorName(profile),
     specialization: profile.specialization,
     qualification: profile.qualification,
@@ -51,5 +72,6 @@ export async function listOnlineDoctors() {
     .populate("user", "firstName lastName")
     .sort({ createdAt: 1 })
     .lean();
-  return profiles.filter((p) => p.user).map(toDirectoryDoctor);
+  const numbered = await Promise.all(profiles.filter((p) => p.user).map(async (p) => (p.doctorNo ? p : { ...p, ...(await ensureDoctorNo(p)), user: p.user })));
+  return numbered.map(toDirectoryDoctor);
 }

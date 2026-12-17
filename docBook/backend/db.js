@@ -90,6 +90,7 @@ const contactMessageSchema = new mongoose.Schema(
 const doctorProfileSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, unique: true },
+    doctorNo: { type: Number, unique: true, sparse: true }, // shown as DOC-00001; set once, never reused
     fullName: String, // as shown to patients, without "Dr."; older profiles fall back to the account name
     phone: String, // private: never shown to patients
     experienceYears: Number,
@@ -120,11 +121,15 @@ const doctorDocumentSchema = new mongoose.Schema(
 );
 doctorDocumentSchema.index({ profile: 1, kind: 1 }, { unique: true });
 
+// Named counters (e.g. the next doctor number). Kept apart from mongoose-sequence's own collection.
+const counterSchema = new mongoose.Schema({ _id: String, seq: { type: Number, default: 0 } }, { collection: "docbook_counters" });
+
 const User = mongoose.model("User", userSchema);
 const Patient = mongoose.model("Patient", patientSchema);
 const Booking = mongoose.model("Booking", bookingSchema);
 const ContactMessage = mongoose.model("ContactMessage", contactMessageSchema);
 const DoctorProfile = mongoose.model("DoctorProfile", doctorProfileSchema);
 const DoctorDocument = mongoose.model("DoctorDocument", doctorDocumentSchema);
+const Counter = mongoose.model("Counter", counterSchema);
 
-export { User, Patient, Booking, ContactMessage, DoctorProfile, DoctorDocument };
+export { User, Patient, Booking, ContactMessage, DoctorProfile, DoctorDocument, Counter };
