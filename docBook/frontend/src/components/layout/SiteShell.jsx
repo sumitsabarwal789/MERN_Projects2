@@ -10,7 +10,8 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Text } from "@astryxdesign/core/Text";
 import { DropdownMenu } from "@astryxdesign/core/DropdownMenu";
-import { CalendarCheck, LayoutDashboard, LogOut, Moon, Search, Stethoscope, Sun } from "lucide-react";
+import { CalendarCheck, LayoutDashboard, LogOut, Moon, Search, ShieldCheck, Stethoscope, Sun } from "lucide-react";
+import { useIsAdmin } from "../../lib/useIsAdmin";
 import { UserContext, useColorMode } from "../../context/contexts";
 import Footer from "./Footer";
 import DoctorNotifications from "./DoctorNotifications";
@@ -47,6 +48,7 @@ function AccountMenu() {
   const { email, firstName, lastName } = useContext(UserContext);
   const navigate = useNavigate();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const isAdmin = useIsAdmin();
 
   if (!email) {
     return (
@@ -85,6 +87,7 @@ function AccountMenu() {
         { label: "Dashboard", icon: LayoutDashboard, onClick: () => navigate("/settings") },
         { label: "My bookings", icon: CalendarCheck, onClick: () => navigate("/bookings") },
         { label: "Doctor profile", icon: Stethoscope, onClick: () => navigate("/settings/doctor") },
+        ...(isAdmin ? [{ label: "Admin panel", icon: ShieldCheck, onClick: () => navigate("/admin") }] : []),
         { type: "divider" },
         {
           label: isLoggingOut ? "Signing out…" : "Sign out",

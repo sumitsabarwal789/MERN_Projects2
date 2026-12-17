@@ -2,7 +2,17 @@ import express from "express";
 import z from "zod";
 import { Booking, DoctorDocument, DoctorProfile } from "../db.js";
 import jwtMiddleware from "../middleware.js";
-import { DOCTOR_SLOTS, ONLINE_HOSPITAL_ID, degreesOf, ensureDoctorNo, formatDoctorId, missingFields } from "../models/onlineDoctors.js";
+import {
+  DOCTOR_SLOTS,
+  ONLINE_HOSPITAL_ID,
+  REVIEWED_FIELDS,
+  approvalOf,
+  degreesOf,
+  ensureDoctorNo,
+  formatDoctorId,
+  missingFields,
+} from "../models/onlineDoctors.js";
+import { sendDocument } from "../lib/sendDocument.js";
 import { findSampleDoctor } from "../models/doctorsDirectory.js";
 import { consultStatus } from "../lib/consultWindow.js";
 import { activeRoomCode } from "../consult.js";
@@ -72,7 +82,20 @@ const publicProfile = (p) =>
     onlineFee: p.onlineFee ?? null,
     timings: p.timings ?? [],
     isActive: p.isActive,
+    approval: approvalOf(p),
+    reviewNote: approvalOf(p) === "rejected" ? p.reviewNote || "" : "",
+    reviewedAt: p.reviewedAt || null,
   };
+
+// Back to the review queue: after a rejected doctor edits anything, or after an approved
+// doctor changes a detail an admin checked (or replaces a certificate).
+const backToPending = { approval: "pending", reviewNote: "", reviewedAt: null, reviewedBy: null };
+const needsReReview = (before, next) => {
+  const state = approvalOf(before);
+  if (state === "rejected") return true;
+  if (state !== "approved") return false;
+  return REVIEWED_FIELDS.some((k) => String(before[k] ?? "").trim() !== String(next[k] ?? "").trim());
+};
 
 // The signed-in user's doctor profile, or null if they haven't registered.
 // accountName pre-fills the name field on the registration form.
@@ -150,6 +173,7 @@ router.put("/doctor/profile", jwtMiddleware, async (req, res) => {
     });
   }
   try {
+    const before = await DoctorProfile.findOne({ user: req.user._id }).lean();
     const profile = await DoctorProfile.findOneAndUpdate(
       { user: req.user._id },
       {
@@ -157,6 +181,7 @@ router.put("/doctor/profile", jwtMiddleware, async (req, res) => {
           ...parsed.data,
           timings: [...new Set(parsed.data.timings)],
           languages: [...new Set(parsed.data.languages.map((l) => l[0].toUpperCase() + l.slice(1)))],
+          ...(before && needsReReview(before, parsed.data) && backToPending),
         },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -221,7 +246,7 @@ function sniffType(buf) {
 const documentInfo = (d) => ({ kind: d.kind, filename: d.filename, mimeType: d.mimeType, size: d.size, uploadedAt: d.updatedAt });
 
 async function ownProfile(req, res) {
-  const profile = await DoctorProfile.findOne({ user: req.user._id }, { _id: 1 }).lean();
+  const profile = await DoctorProfile.findOne({ user: req.user._id }, { _id: 1, approval: 1 }).lean();
   if (!profile) res.status(404).json({ msg: "Register as a doctor first." });
   return profile;
 }
@@ -267,6 +292,8 @@ router.put(
         { $set: { filename, mimeType: type.mimeType, size: buf.length, data: buf } },
         { upsert: true, new: true, projection: { data: 0 } }
       ).lean();
+      // A new certificate has to be checked again.
+      if (approvalOf(profile) !== "pending") await DoctorProfile.updateOne({ _id: profile._id }, { $set: backToPending });
       res.json({ document: documentInfo(doc) });
     } catch (err) {
       console.error("Error saving degree certificate:", err);
@@ -281,16 +308,7 @@ router.get("/doctor/documents/:kind", checkKind, jwtMiddleware, async (req, res)
   if (!profile) return;
   const doc = await DoctorDocument.findOne({ profile: profile._id, kind: req.params.kind }).lean();
   if (!doc) return res.status(404).json({ msg: "No file uploaded yet." });
-  // .lean() returns a BSON Binary; its .buffer holds the bytes.
-  const bytes = Buffer.from(doc.data.buffer ?? doc.data);
-  res.set({
-    "Content-Type": doc.mimeType,
-    "Content-Length": bytes.length,
-    "Content-Disposition": `inline; filename="${doc.filename.replace(/"/g, "")}"`,
-    "X-Content-Type-Options": "nosniff",
-    "Cache-Control": "private, no-store",
-  });
-  res.send(bytes);
+  sendDocument(res, doc);
 });
 
 // No delete: both certificates are required, so a file can be replaced but not removed.
