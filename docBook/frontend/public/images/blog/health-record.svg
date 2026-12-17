@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A clipboard with a health record, a pill bottle and a stethoscope">
+  <rect width="480" height="300" fill="#EAF2F7"/>
+  <circle cx="90" cy="230" r="80" fill="#DCE9F2"/>
+  <!-- clipboard -->
+  <rect x="150" y="50" width="160" height="210" rx="12" fill="#3D5A6E"/>
+  <rect x="164" y="70" width="132" height="178" rx="6" fill="#FFFFFF"/>
+  <rect x="196" y="40" width="68" height="26" rx="8" fill="#1F3B4D"/>
+  <circle cx="186" cy="100" r="12" fill="#D3EDE2"/>
+  <path d="M180 100h12M186 94v12" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+  <g stroke-linecap="round">
+    <path d="M206 96h70M206 108h46" stroke="#CBD5E1" stroke-width="6"/>
+    <path d="M180 138h96M180 158h80M180 178h90M180 198h64M180 218h84" stroke="#E2E8F0" stroke-width="6"/>
+  </g>
+  <g fill="#EF6F6C"><circle cx="180" cy="138" r="4"/></g>
+  <!-- pill bottle -->
+  <rect x="330" y="120" width="60" height="96" rx="10" fill="#F5B754"/>
+  <rect x="324" y="104" width="72" height="22" rx="6" fill="#FFFFFF"/>
+  <rect x="340" y="148" width="40" height="40" rx="4" fill="#FFFFFF"/>
+  <path d="M352 168h16M360 160v16" stroke="#F5B754" stroke-width="4" stroke-linecap="round"/>
+  <rect x="404" y="196" width="34" height="14" rx="7" fill="#10B981" transform="rotate(-25 421 203)"/>
+  <rect x="404" y="196" width="17" height="14" rx="7" fill="#FFFFFF" transform="rotate(-25 421 203)"/>
+  <!-- stethoscope -->
+  <path d="M60 70v40a34 34 0 0 0 68 0V70" stroke="#1F3B4D" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M94 144v40a30 30 0 0 0 60 0" stroke="#1F3B4D" stroke-width="6" fill="none"/>
+  <circle cx="60" cy="66" r="6" fill="#1F3B4D"/><circle cx="128" cy="66" r="6" fill="#1F3B4D"/>
+  <circle cx="154" cy="178" r="14" fill="#10B981" stroke="#1F3B4D" stroke-width="5"/>
+</svg>

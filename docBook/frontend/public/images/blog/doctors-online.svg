@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A doctor at a desk with a laptop, a degree certificate on the wall and an approved badge">
+  <rect width="480" height="300" fill="#E6F4EE"/>
+  <rect x="0" y="236" width="480" height="64" fill="#C9E4D8"/>
+  <!-- certificate on wall -->
+  <rect x="320" y="40" width="110" height="80" rx="4" fill="#FFFFFF" stroke="#F5B754" stroke-width="5"/>
+  <path d="M340 64h70M346 78h58M352 92h46" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="404" cy="104" r="9" fill="#EF6F6C"/>
+  <!-- doctor -->
+  <path d="M120 236c0-56 30-84 70-84s70 28 70 84z" fill="#FFFFFF"/>
+  <path d="M176 156l14 26 14-26" fill="#10B981"/>
+  <rect x="180" y="128" width="20" height="26" fill="#8D5A3B"/>
+  <circle cx="190" cy="104" r="30" fill="#A86E45"/>
+  <path d="M160 104c0-22 13-34 30-34s30 12 30 32c-2 4-4 6-6 6 0-10-6-16-14-18-10 6-26 8-40 14z" fill="#2B2B33"/>
+  <path d="M158 118c2-6 4-10 6-12M222 118c-2-6-4-10-6-12" stroke="#2B2B33" stroke-width="3"/>
+  <circle cx="180" cy="108" r="2.5" fill="#2B2B33"/><circle cx="200" cy="108" r="2.5" fill="#2B2B33"/>
+  <path d="M182 120q8 5 16 0" stroke="#2B2B33" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M164 166c-6 18-4 34 8 40" stroke="#1F3B4D" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="173" cy="208" r="7" fill="#1F3B4D"/>
+  <!-- desk and laptop -->
+  <rect x="40" y="226" width="400" height="14" rx="4" fill="#B98B5E"/>
+  <path d="M236 160h140l10 66H226z" fill="#1F3B4D"/>
+  <rect x="246" y="170" width="120" height="48" rx="3" fill="#DDF1E8"/>
+  <circle cx="306" cy="190" r="10" fill="#C68B63"/>
+  <path d="M290 218c0-10 7-16 16-16s16 6 16 16z" fill="#F5B754"/>
+  <!-- approved badge -->
+  <circle cx="90" cy="80" r="34" fill="#10B981"/>
+  <path d="M74 80l11 11 21-21" stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
