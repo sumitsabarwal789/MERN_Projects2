@@ -19,6 +19,8 @@ import { PageBackdrop } from "../components/layout/Page";
 import Reveal from "../components/motion/Reveal";
 import { generateCode, loadSelection, saveRoomConsult } from "./consult/consultSelection";
 import { ConsultDoctor } from "./consult/parts";
+import { consultStatus, consultWindow, formatIST } from "../lib/consultWindow";
+import { useNow } from "../lib/useNow";
 
 
 function RoleCard({ icon, title, description, onClick }) {
@@ -53,6 +55,14 @@ export default function Confirm() {
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
   const [copied, setCopied] = useState(false);
+  // The room opens only on the booking's date, within its time slot. The server checks too.
+  const now = useNow();
+  const callStatus = consult ? consultStatus(consult.date, consult.time, now) : null;
+  const slotMessage = {
+    early: consult && callStatus === "early" ? `Your consultation opens at ${formatIST(consultWindow(consult.date, consult.time).startsAt)} (IST). Come back to My bookings then.` : "",
+    ended: "The time slot for this consultation has passed.",
+    unknown: "This booking has no time slot, so its consultation can't be opened.",
+  }[callStatus];
 
   useEffect(() => {
     if (role === "patient" && consult && !joiningCode) setJoiningCode(generateCode());
@@ -69,7 +79,7 @@ export default function Confirm() {
   };
 
   const startAsPatient = () => {
-    if (!consult) return;
+    if (!consult || callStatus !== "open") return;
     saveRoomConsult(joiningCode, consult);
     navigate(`/room/${joiningCode}`, { state: { role: "patient", consult } });
   };
@@ -194,6 +204,7 @@ export default function Confirm() {
                       onClick={() => setJoiningCode(generateCode())}
                     />
                   </HStack>
+                  {slotMessage && <Banner status="warning" title={slotMessage} />}
                   {error && <Banner status="error" title={error} />}
                   <HStack gap={3}>
                     <Button label="Back" icon={<Icon icon={ArrowLeft} />} onClick={back} className="shrink-0" />
@@ -203,7 +214,7 @@ export default function Confirm() {
                       width="100%"
                       endContent={<Icon icon={ArrowRight} />}
                       onClick={startAsPatient}
-                      isDisabled={!joiningCode}
+                      isDisabled={!joiningCode || callStatus !== "open"}
                     />
                   </HStack>
                 </VStack>

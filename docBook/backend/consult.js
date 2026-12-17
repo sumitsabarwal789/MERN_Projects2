@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { Booking } from "./db.js";
 import { doctorsForHospital } from "./models/doctorsDirectory.js";
+import { consultStatus, consultWindow, formatIST } from "./lib/consultWindow.js";
 
 /**
  * Live consultation signaling over socket.io.
@@ -24,7 +25,8 @@ const MAX_MESSAGE_LENGTH = 2000;
 const CODE_PATTERN = /^[a-z0-9-]{3,40}$/;
 
 /**
- * The consultation a patient may open: their own confirmed online booking.
+ * The consultation a patient may open: their own confirmed online booking, on its
+ * date and within its time slot (India Standard Time).
  * Returns { consult } or { error, code }.
  */
 async function findConsult(bookingId, token) {
@@ -42,6 +44,24 @@ async function findConsult(bookingId, token) {
   try {
     const booking = await Booking.findOne({ _id: bookingId, user: userId, mode: "online", status: "confirmed" }).lean();
     if (!booking) return notBooked;
+
+    const status = consultStatus(booking.date, booking.time);
+    if (status === "early") {
+      const { startsAt } = consultWindow(booking.date, booking.time);
+      return {
+        error: `Your video consultation opens at ${formatIST(startsAt)} (IST). Join it from My bookings then.`,
+        code: "too-early",
+      };
+    }
+    if (status === "ended") {
+      return { error: "The time slot for this video consultation has passed.", code: "ended" };
+    }
+    if (status === "unknown") {
+      return {
+        error: "This booking has no date and time slot, so its consultation can't be opened. Contact support.",
+        code: "no-slot",
+      };
+    }
     const found = await doctorsForHospital(booking.hospitalId).catch(() => null);
     const doctor = found?.doctors.find((d) => String(d.id) === String(booking.doctorId));
     return {

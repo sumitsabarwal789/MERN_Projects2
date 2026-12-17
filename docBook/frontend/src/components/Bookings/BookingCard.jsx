@@ -9,6 +9,8 @@ import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Button } from "@astryxdesign/core/Button";
 import { Building2, Clock, UserRound, Video } from "lucide-react";
 import { parseISODate } from "../../lib/dates";
+import { consultStatus, consultWindow, formatIST } from "../../lib/consultWindow";
+import { useNow } from "../../lib/useNow";
 import { saveSelection } from "../../screens/consult/consultSelection";
 
 function relativeDay(date, today) {
@@ -25,8 +27,12 @@ export function BookingCard({ booking, today, isUpcoming }) {
   const relative = isUpcoming ? relativeDay(booking.date, today) : null;
   const cancelled = booking.status === "cancelled";
   const isOnline = booking.mode === "online";
-  const canStartCall = isOnline && isUpcoming && !cancelled;
   const navigate = useNavigate();
+  const now = useNow();
+  // A video consult can be joined only on its date, within its time slot.
+  const showsCall = isOnline && isUpcoming && !cancelled;
+  const callStatus = showsCall ? consultStatus(booking.date, booking.time, now) : null;
+  const opensAt = callStatus === "early" ? consultWindow(booking.date, booking.time).startsAt : null;
 
   const startCall = () => {
     const consult = {
@@ -102,9 +108,24 @@ export function BookingCard({ booking, today, isUpcoming }) {
               </HStack>
             )}
           </HStack>
-          {canStartCall && (
-            <HStack className="pt-1">
-              <Button label="Start video consult" variant="primary" size="sm" icon={<Icon icon={Video} />} onClick={startCall} />
+          {showsCall && (
+            <HStack gap={3} align="center" wrap="wrap" className="pt-1">
+              {(callStatus === "open" || callStatus === "early") && (
+                <Button
+                  label="Join video consult"
+                  variant="primary"
+                  size="sm"
+                  icon={<Icon icon={Video} />}
+                  onClick={startCall}
+                  isDisabled={callStatus !== "open"}
+                />
+              )}
+              <Text type="supporting" color="secondary">
+                {callStatus === "open" && "Your time slot has started."}
+                {callStatus === "early" && `Opens at ${formatIST(opensAt)} (IST)`}
+                {callStatus === "ended" && "The time slot for this consultation has passed."}
+                {callStatus === "unknown" && "This booking has no time slot, so the call can't be opened."}
+              </Text>
             </HStack>
           )}
         </VStack>
