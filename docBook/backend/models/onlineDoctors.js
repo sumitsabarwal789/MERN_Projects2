@@ -75,6 +75,8 @@ export function toDirectoryDoctor(profile) {
     timings: DOCTOR_SLOTS.filter((s) => (profile.timings ?? []).includes(s)),
     fees: { offline: 0, online: profile.onlineFee },
     onlineOnly: true,
+    // The sample doctor (SD-…) this profile was claimed from; the API strips it for non-admins.
+    ...(profile.sampleId && { adminId: profile.sampleId }),
   };
 }
 
