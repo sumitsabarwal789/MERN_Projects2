@@ -17,6 +17,7 @@ import Settings from "../components/NavControl/Settings";
 import Update from "../components/NavControl/Update";
 import Bookings from "../components/Bookings/Bookings";
 import DoctorAccount from "../components/NavControl/DoctorAccount";
+import AdminPanel from "../components/Admin/AdminPanel";
 
 function AuthLayout() {
   return (
@@ -46,6 +47,7 @@ function AuthLayout() {
       <Route path="/settings" element={<Settings />}></Route>
       <Route path="/settings/update" element={<Update />}></Route>
       <Route path="/settings/doctor" element={<DoctorAccount />} />
+      <Route path="/admin" element={<AdminPanel />} />
       <Route path="/bookings" element={<Bookings />} />
     </Routes>
   );

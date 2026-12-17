@@ -22,6 +22,12 @@ const REQUIRED_FIELDS = [
 ];
 const isFilled = (v) => (Array.isArray(v) ? v.length > 0 : v != null && String(v).trim() !== "");
 
+/** "pending", "approved" or "rejected". Profiles from before approvals existed count as pending. */
+export const approvalOf = (profile) => profile?.approval || "pending";
+
+// Details an admin checks. Changing any of them after a review sends the profile back for review.
+export const REVIEWED_FIELDS = ["fullName", "specialization", "qualification", "registrationNo"];
+
 /** Labels of the required details a profile is missing, e.g. ["mobile number", "time slots"]. */
 export const missingFields = (profile) => REQUIRED_FIELDS.filter(([key]) => !isFilled(profile?.[key])).map(([, label]) => label);
 
@@ -101,7 +107,7 @@ async function listedProfiles() {
     { $group: { _id: "$profile", kinds: { $addToSet: "$kind" } } },
     { $match: { kinds: { $all: REQUIRED_DEGREES } } },
   ]);
-  const profiles = await DoctorProfile.find({ isActive: true, _id: { $in: complete.map((c) => c._id) } })
+  const profiles = await DoctorProfile.find({ isActive: true, approval: "approved", _id: { $in: complete.map((c) => c._id) } })
     .populate("user", "firstName lastName")
     .sort({ createdAt: 1 })
     .lean();

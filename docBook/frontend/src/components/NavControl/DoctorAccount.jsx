@@ -348,13 +348,22 @@ function ProfileSummary({ profile, onEdit, onToggleActive, isToggling }) {
   const hasDegrees = !!(profile.degrees?.ug && profile.degrees?.pg);
   const missing = profile.missing ?? [];
   const isComplete = missing.length === 0;
-  const isListed = profile.isActive && hasDegrees && isComplete;
+  const approval = profile.approval || "pending";
+  const isApproved = approval === "approved";
+  const isSubmitted = hasDegrees && isComplete; // ready for an admin to review
+  const isListed = profile.isActive && isSubmitted && isApproved;
   // The first thing standing between the doctor and being listed.
-  const notListedBecause = !isComplete
-    ? "Not listed yet: complete your profile"
-    : !hasDegrees
-      ? "Not listed yet: upload both degree certificates below"
-      : "Hidden from patients; new bookings are paused";
+  const status = isListed
+    ? { variant: "success", label: "Listed", text: "Approved and listed for patients to book" }
+    : !isComplete
+      ? { variant: "warning", label: "Not listed yet", text: "Not listed yet: complete your profile" }
+      : !hasDegrees
+        ? { variant: "warning", label: "Not listed yet", text: "Not listed yet: upload both degree certificates below" }
+        : approval === "rejected"
+          ? { variant: "error", label: "Not approved", text: "Not approved: see the reason below" }
+          : approval === "pending"
+            ? { variant: "warning", label: "Waiting for approval", text: "Waiting for an admin to check your details and certificates" }
+            : { variant: "neutral", label: "Paused", text: "Hidden from patients; new bookings are paused" };
   return (
     <Card padding={6}>
       <VStack gap={5}>
@@ -366,12 +375,9 @@ function ProfileSummary({ profile, onEdit, onToggleActive, isToggling }) {
             <VStack gap={0.5}>
               <Heading level={2}>Your doctor profile</Heading>
               <HStack gap={2} align="center">
-                <StatusDot
-                  variant={isListed ? "success" : hasDegrees && isComplete ? "neutral" : "warning"}
-                  label={isListed ? "Listed" : hasDegrees && isComplete ? "Paused" : "Not listed yet"}
-                />
+                <StatusDot variant={status.variant} label={status.label} />
                 <Text type="supporting" color="secondary">
-                  {isListed ? "Listed for patients to book" : notListedBecause}
+                  {status.text}
                 </Text>
               </HStack>
             </VStack>
@@ -421,6 +427,20 @@ function ProfileSummary({ profile, onEdit, onToggleActive, isToggling }) {
           <Text color="secondary" textWrap="pretty">
             {profile.about}
           </Text>
+        )}
+        {isSubmitted && approval === "pending" && (
+          <Banner
+            status="info"
+            title="Waiting for approval"
+            description="An admin is checking your details and degree certificates. Patients can book you once you're approved. Changing your name, specialty, qualifications or registration number, or replacing a certificate, sends your profile for review again."
+          />
+        )}
+        {approval === "rejected" && (
+          <Banner
+            status="error"
+            title="Your request wasn't approved"
+            description={`${profile.reviewNote ? `Reason: ${profile.reviewNote} ` : ""}Edit your profile or replace a certificate to send it for review again.`}
+          />
         )}
         {!isComplete && (
           <Banner

@@ -28,3 +28,10 @@ export async function isAdminRequest(req) {
 /** Removes admin-only fields from doctor records unless the viewer is an admin. */
 export const forViewer = (doctors, isAdmin) =>
   isAdmin ? doctors : doctors.map(({ adminId: _hidden, ...rest }) => rest);
+
+/** Whether a signed-in user (req.user from jwtMiddleware) is an admin. */
+export const isAdminUser = (user) => !!user?.email && adminEmails().has(String(user.email).toLowerCase());
+
+/** Route guard to put after jwtMiddleware: refuses anyone who isn't an admin. */
+export const requireAdmin = (req, res, next) =>
+  isAdminUser(req.user) ? next() : res.status(403).json({ msg: "Only admins can do this." });

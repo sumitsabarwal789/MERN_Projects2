@@ -105,6 +105,12 @@ const doctorProfileSchema = new mongoose.Schema(
     onlineFee: Number, // rupees
     timings: [String], // slot labels, e.g. "9AM-12PM"
     isActive: { type: Boolean, default: true }, // false hides the doctor from patients
+    // An admin approves a doctor before patients can book them. Profiles saved before
+    // approvals existed have no value, which counts as pending.
+    approval: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+    reviewNote: String, // the reason given when a request is rejected; shown to the doctor
+    reviewedAt: Date,
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true }
 );
