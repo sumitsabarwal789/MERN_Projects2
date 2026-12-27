@@ -106,7 +106,9 @@ router.post("/order", async (req, res) => {
             return res.status(500).send("Error");
         }
 
-        res.json({ ...order, fee: quote.fee, mode });
+        // keyId is Razorpay's public key id. Checkout must open with the key that made the
+        // order, so it comes from here rather than being written into the frontend.
+        res.json({ ...order, fee: quote.fee, mode, keyId: process.env.RAZORPAY_API_KEY });
     } catch (err) {
         console.log(err);
         res.status(500).send("Error");
