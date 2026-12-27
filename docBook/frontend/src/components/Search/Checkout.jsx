@@ -61,7 +61,7 @@ export default function Checkout() {
       });
 
       const order = await response.json();
-      if (!response.ok || !order.id) {
+      if (!response.ok || !order.id || !order.keyId) {
         setError(order.error || "Couldn't start the payment. Please try again.");
         setIsPaying(false);
         return;
@@ -69,7 +69,7 @@ export default function Checkout() {
       setAmount(order.fee);
 
       const options = {
-        key: "rzp_test_8kA5TtTfWJMWL0",
+        key: order.keyId,
         amount: order.amount,
         currency,
         name: "DocBook Corp",
